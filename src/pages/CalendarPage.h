@@ -2,6 +2,7 @@
 
 #include "data/Catalog.h"
 #include <QDate>
+#include <QMap>
 #include <QWidget>
 
 class QLabel;
@@ -15,7 +16,9 @@ public:
 private:
     void showDate(QDate date);
     void refreshRecord();
-    int recordIndex(QDate date) const;
+    QList<int> recorded(QDate date) const;
+    void appendOutfit(int index, const QString& source);
+    QMap<QDate, int> plans_;
 
     const Catalog& catalog_;
     QDate selected_;

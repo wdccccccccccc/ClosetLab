@@ -25,6 +25,8 @@ struct Outfit {
     QString name, reason;
     QStringList items;
     QDate date;
+    QString scene;
+    QStringList tags;
 };
 
 class Catalog {

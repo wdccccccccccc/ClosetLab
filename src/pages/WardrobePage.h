@@ -23,6 +23,7 @@ private:
     QLineEdit* search_;
     QComboBox* category_;
     QComboBox* brand_;
+    QComboBox* color_;
     QLabel* count_;
     QScrollArea* scroll_;
     QGridLayout* grid_;

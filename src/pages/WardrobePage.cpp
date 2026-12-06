@@ -50,19 +50,25 @@ WardrobePage::WardrobePage(const Catalog& catalog, QWidget* parent)
     category_->addItem(QStringLiteral("全部"));
     brand_ = new QComboBox;
     brand_->addItem(QStringLiteral("全部品牌"));
-    QStringList brands;
+    color_ = new QComboBox;
+    color_->addItem(QStringLiteral("全部颜色"));
+    QStringList brands, colors;
     for (const auto& garment : catalog_.garments) {
         const auto group = garment.filterCategory();
         if (!group.isEmpty() && category_->findText(group) < 0) category_->addItem(group);
+        const auto color = garment.color.trimmed();
+        if (!color.isEmpty() && !colors.contains(color)) colors.append(color);
         const auto brand = garment.brand.trimmed();
         if (!brand.isEmpty() && !brands.contains(brand)) brands.append(brand);
     }
     brands.sort(Qt::CaseInsensitive);
     brand_->addItems(brands);
-    filters->addWidget(label(QStringLiteral("分类"), "muted"));
+    colors.sort(Qt::CaseInsensitive);
+    color_->addItems(colors);
+    category_->setItemText(0, QStringLiteral("全部分类"));
     filters->addWidget(category_);
-    filters->addWidget(label(QStringLiteral("品牌"), "muted"));
     filters->addWidget(brand_);
+    filters->addWidget(color_);
     page->addLayout(filters);
     count_ = label({}, "muted");
     page->addWidget(count_);
@@ -81,6 +87,7 @@ WardrobePage::WardrobePage(const Catalog& catalog, QWidget* parent)
     connect(search_, &QLineEdit::textChanged, this, &WardrobePage::refresh);
     connect(category_, &QComboBox::currentIndexChanged, this, &WardrobePage::refresh);
     connect(brand_, &QComboBox::currentIndexChanged, this, &WardrobePage::refresh);
+    connect(color_, &QComboBox::currentIndexChanged, this, &WardrobePage::refresh);
     scroll_->viewport()->installEventFilter(this);
     refresh();
 }
@@ -107,6 +114,7 @@ void WardrobePage::refresh() {
     for (const auto& garment : catalog_.garments) {
         if (category_->currentIndex() && category_->currentText() != garment.filterCategory()) continue;
         if (brand_->currentIndex() && brand_->currentText() != garment.brand.trimmed()) continue;
+        if (color_->currentIndex() && color_->currentText() != garment.color.trimmed()) continue;
         const auto tags = garment.tags();
         const auto searchable = garment.name + QLatin1Char(' ') + garment.id + QLatin1Char(' ') + tags.join(QLatin1Char(' '));
         if (!std::all_of(terms.begin(), terms.end(), [&searchable](const QString& term) {
@@ -117,21 +125,30 @@ void WardrobePage::refresh() {
         auto* stack = new QVBoxLayout(card);
         stack->setContentsMargins(12, 12, 12, 12);
         stack->setSpacing(6);
-        const QSize size(150, 200);
-        auto* image = label(garment.category, "muted");
+        auto* meta = new QHBoxLayout;
+        meta->addWidget(label(garment.filterCategory(), "kicker"));
+        auto* code = label(garment.id, "muted");
+        code->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+        meta->addWidget(code, 1);
+        stack->addLayout(meta);
+        const QSize size(146, 160);
+        auto* image = label(garment.category, "catalogImage");
+        image->setStyleSheet("background:#f4f1eb; border-radius:6px;");
         image->setAlignment(Qt::AlignCenter);
         image->setMinimumHeight(size.height());
         const auto pix = catalog_.pixmap(garment, size);
         if (!pix.isNull()) image->setPixmap(pix);
         stack->addWidget(image);
         stack->addWidget(label(garment.name, ""));
-        stack->addWidget(label(tags.join(QStringLiteral(" · ")), "muted"));
+        QStringList caption{garment.brand.trimmed(), garment.color.trimmed()};
+        caption.removeAll(QString());
+        stack->addWidget(label(caption.join(QStringLiteral("  /  ")), "muted"));
         grid_->addWidget(card, shown / columns_, shown % columns_);
         ++shown;
     }
-    count_->setText(QStringLiteral("当前显示 %1 / %2 件衣物").arg(shown).arg(catalog_.garments.size()));
+    count_->setText(QStringLiteral("COLLECTION   /   单品目录      %1 / %2 件").arg(shown).arg(catalog_.garments.size()));
     if (!shown) {
         grid_->addWidget(label(catalog_.garments.isEmpty() ? QStringLiteral("衣橱还是空的。点击“添加衣物”查看导入方法。")
-            : QStringLiteral("没有符合条件的衣物。试试其他关键词，或将分类和品牌切回全部。"), "muted"), 0, 0, 1, columns_);
+            : QStringLiteral("没有符合条件的衣物。试试其他关键词，或将分类、品牌和颜色切回全部。"), "muted"), 0, 0, 1, columns_);
     }
 }

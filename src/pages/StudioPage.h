@@ -13,6 +13,7 @@ class QSlider;
 class GarmentItem;
 
 class StudioPage final : public QWidget {
+    Q_OBJECT
 public:
     explicit StudioPage(const Catalog& catalog, QWidget* parent = nullptr);
     ~StudioPage() override;
@@ -24,6 +25,10 @@ private:
     GarmentItem* addItem(const Garment& garment, const QPointF& center);
     GarmentItem* selected() const;
     void refreshInspector();
+    void moveLayer(int offset);
+    QListWidget* layers_;
+    QPushButton* forward_;
+    QPushButton* backward_;
 
     const Catalog& catalog_;
     QGraphicsScene* scene_;

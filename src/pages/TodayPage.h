@@ -7,7 +7,8 @@
 
 class QLabel;
 class QPushButton;
-class QGridLayout;
+class EditorialFlatLay;
+class QListWidget;
 class QHBoxLayout;
 
 class TodayPage : public QWidget {
@@ -27,6 +28,11 @@ private:
     QLabel* reason_;
     QPushButton* favorite_;
     QPushButton* edit_;
-    QGridLayout* flatLay_;
+    QLabel* scene_;
+    QLabel* tags_;
+    QLabel* edition_;
+    QPushButton* contents_;
+    QListWidget* pieces_;
+    EditorialFlatLay* flatLay_;
     QHBoxLayout* alternatives_;
 };

@@ -10,7 +10,7 @@ find_package(Qt6 REQUIRED COMPONENTS Widgets)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 set(closet_ui_sources src/MainWindow.cpp src/widgets/Sidebar.cpp
-  src/data/Catalog.cpp src/widgets/GarmentItem.cpp src/pages/TodayPage.cpp
+  src/data/Catalog.cpp src/widgets/EditorialFlatLay.cpp src/widgets/GarmentItem.cpp src/pages/TodayPage.cpp
   src/pages/WardrobePage.cpp src/pages/StudioPage.cpp src/pages/CalendarPage.cpp
   src/pages/StylePage.cpp resources/styles.qrc)
 qt_add_executable(ClosetLab WIN32 src/main.cpp ${closet_ui_sources})

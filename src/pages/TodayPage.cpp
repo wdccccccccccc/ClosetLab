@@ -1,7 +1,8 @@
 #include "TodayPage.h"
 
 #include <QFrame>
-#include <QGridLayout>
+#include "widgets/EditorialFlatLay.h"
+#include <QListWidget>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QPixmap>
@@ -41,36 +42,33 @@ TodayPage::TodayPage(const Catalog& catalog, QWidget* parent)
     auto* page = new QVBoxLayout(body);
     page->setContentsMargins(28, 24, 28, 24);
     page->setSpacing(14);
-    page->addWidget(text(QStringLiteral("DAILY EDIT   /   每日穿搭"), "kicker"));
-    auto* header = new QHBoxLayout;
-    header->addWidget(text(QStringLiteral("欢迎回来，今天穿什么？"), "pageTitle"), 1);
-    auto* weather = new QFrame;
-    weather->setObjectName(QStringLiteral("card"));
-    auto* forecast = new QVBoxLayout(weather);
-    forecast->addWidget(text(QStringLiteral("WEATHER  /  天气"), "kicker"));
-    forecast->addWidget(text(QStringLiteral("未接入天气数据"), "muted"));
-    header->addWidget(weather);
-    page->addLayout(header);
+    auto* masthead = new QHBoxLayout;
+    masthead->addWidget(text(QStringLiteral("CLOSET LAB   /   THE DAILY EDIT"), "kicker"), 1);
+    edition_ = text({}, "kicker");
+    masthead->addWidget(text(QStringLiteral("天气未接入   /   衣橱精选"), "muted"));
+    masthead->addSpacing(14);
+    masthead->addWidget(edition_);
+    page->addLayout(masthead);
+    page->addWidget(text(QStringLiteral("今日穿搭手记"), "pageTitle"));
 
     auto* card = new QFrame;
     card->setObjectName(QStringLiteral("card"));
     auto* row = new QHBoxLayout(card);
     row->setContentsMargins(22, 20, 22, 20);
     row->setSpacing(24);
-    auto* gallery = new QVBoxLayout;
-    gallery->addWidget(text(QStringLiteral("FLAT LAY   /   搭配平铺"), "kicker"));
-    flatLay_ = new QGridLayout;
-    flatLay_->setSpacing(10);
-    gallery->addLayout(flatLay_);
-    gallery->addStretch();
-    row->addLayout(gallery, 3);
+    flatLay_ = new EditorialFlatLay(catalog_);
+    row->addWidget(flatLay_, 5);
     auto* details = new QVBoxLayout;
     details->setSpacing(12);
-    details->addWidget(text(QStringLiteral("今日推荐"), "kicker"));
-    name_ = text({}, "sectionTitle");
+    details->addWidget(text(QStringLiteral("LOOK NOTES   /   搭配档案"), "kicker"));
+    name_ = text({}, "pageTitle");
     details->addWidget(name_);
-    details->addSpacing(8);
-    details->addWidget(text(QStringLiteral("推荐理由"), "sectionTitle"));
+    tags_ = text({}, "kicker");
+    details->addWidget(tags_);
+    scene_ = text({}, "muted");
+    details->addWidget(scene_);
+    details->addSpacing(3);
+    details->addWidget(text(QStringLiteral("编辑思路"), "sectionTitle"));
     reason_ = text({}, "muted");
     details->addWidget(reason_);
     details->addStretch();
@@ -86,9 +84,23 @@ TodayPage::TodayPage(const Catalog& catalog, QWidget* parent)
     actions->addWidget(next);
     actions->addWidget(favorite_);
     details->addLayout(actions);
+    contents_ = new QPushButton(QStringLiteral("查看单品"));
+    contents_->setCheckable(true);
+    details->addWidget(contents_);
     row->addLayout(details, 2);
     page->addWidget(card);
-    page->addWidget(text(QStringLiteral("替代推荐"), "sectionTitle"));
+    pieces_ = new QListWidget;
+    pieces_->setAccessibleName(QStringLiteral("本套单品清单"));
+    pieces_->setViewMode(QListView::IconMode);
+    pieces_->setMovement(QListView::Static);
+    pieces_->setResizeMode(QListView::Adjust);
+    pieces_->setIconSize(QSize(54,54));
+    pieces_->setGridSize(QSize(130,98));
+    pieces_->setFixedHeight(118);
+    pieces_->hide();
+    page->addWidget(pieces_);
+    connect(contents_, &QPushButton::toggled, pieces_, &QWidget::setVisible);
+    page->addWidget(text(QStringLiteral("翻阅其他搭配"), "sectionTitle"));
     alternatives_ = new QHBoxLayout;
     page->addLayout(alternatives_);
     page->addStretch();
@@ -113,43 +125,36 @@ TodayPage::TodayPage(const Catalog& catalog, QWidget* parent)
 }
 
 void TodayPage::refresh() {
-    clear(flatLay_);
+    pieces_->clear();
+    contents_->setChecked(false);
     clear(alternatives_);
     const bool available = current_ < catalog_.outfits.size();
     favorite_->setEnabled(available);
     favorite_->setChecked(available && favorites_.contains(current_));
     favorite_->setText(favorite_->isChecked() ? QStringLiteral("已收藏") : QStringLiteral("收藏"));
     edit_->setEnabled(available);
+    contents_->setEnabled(available);
+    edition_->setText(QStringLiteral("LOOK   %1  /  %2").arg(available ? current_+1 : 0,2,10,QLatin1Char('0')).arg(catalog_.outfits.size(),2,10,QLatin1Char('0')));
     if (!available) {
+        flatLay_->setOutfit({});
+        tags_->clear(); scene_->clear();
         name_->setText(QStringLiteral("尚无搭配"));
         reason_->setText(QStringLiteral("添加衣物和搭配后，在这里查看每日推荐。"));
     } else {
         const auto& outfit = catalog_.outfits.at(current_);
         name_->setText(outfit.name);
         reason_->setText(outfit.reason.isEmpty() ? QStringLiteral("这套搭配尚未填写推荐理由。") : outfit.reason);
-        int index = 0;
+        flatLay_->setOutfit(outfit.items);
+        tags_->setText(outfit.tags.join(QStringLiteral("   /   ")));
+        scene_->setText(outfit.scene.isEmpty() ? QString() : QStringLiteral("场景  ·  %1").arg(outfit.scene));
+        contents_->setText(QStringLiteral("查看单品  ·  %1 件").arg(outfit.items.size()));
         for (const auto& id : outfit.items) {
             const auto* garment = catalog_.find(id);
             if (!garment) continue;
-            auto* tile = new QWidget;
-            auto* stack = new QVBoxLayout(tile);
-            stack->setContentsMargins(0, 0, 0, 0);
-            stack->setSpacing(4);
-            auto* image = text(garment->category, "muted");
-            image->setAlignment(Qt::AlignCenter);
-            const QSize size(144, 192);
-            image->setMinimumHeight(size.height());
-            const auto pix = catalog_.pixmap(*garment, size);
-            if (!pix.isNull()) image->setPixmap(pix);
-            stack->addWidget(image);
-            auto* caption = text(garment->name);
-            caption->setAlignment(Qt::AlignCenter);
-            stack->addWidget(caption);
-            flatLay_->addWidget(tile, index / 2, index % 2);
-            ++index;
+            auto* entry = new QListWidgetItem(QIcon(catalog_.pixmap(*garment, QSize(96,96))), garment->name + '\n' + garment->color, pieces_);
+            entry->setToolTip(garment->tags().join(QStringLiteral(" · ")));
         }
     }
-    if (!flatLay_->count()) flatLay_->addWidget(text(QStringLiteral("暂无可展示的衣物"), "muted"), 0, 0);
     for (int offset = 1; offset <= 3 && offset < catalog_.outfits.size(); ++offset) {
         const int index = (current_ + offset) % catalog_.outfits.size();
         auto* button = new QPushButton(catalog_.outfits.at(index).name);

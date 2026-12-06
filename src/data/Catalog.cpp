@@ -4,6 +4,8 @@
 #include <QDebug>
 #include <QDir>
 #include <QFile>
+#include <QImageReader>
+#include <QPixmapCache>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -46,16 +48,17 @@ Catalog::Catalog() {
         const auto o = value.toObject();
         Outfit outfit{o.value("name").toString(), o.value("reason").toString(), {},
                       QDate::fromString(o.value("date").toString(), Qt::ISODate)};
-        bool valid = true;
+        outfit.scene = o.value("scene").toString();
+        for (const auto tag : o.value("tags").toArray()) outfit.tags.append(tag.toString());
         for (const auto item : o.value("items").toArray()) {
             const auto id = item.toString();
             if (!ids.contains(id)) {
                 qWarning() << "Unknown garment in outfit:" << outfit.name << id;
-                valid = false;
+                continue;
             }
             outfit.items.append(id);
         }
-        if (valid && !outfit.items.isEmpty()) outfits.append(outfit);
+        if (!outfit.items.isEmpty()) outfits.append(outfit);
     }
 }
 
@@ -68,8 +71,32 @@ QPixmap Catalog::pixmap(const Garment& g, QSize size) const {
     if (size.isEmpty()) return {};
     const auto path = QDir::cleanPath(g.image);
     QPixmap source;
-    if (path.startsWith(QStringLiteral("images/"))) source.load(catalogDir().filePath(path));
-    if (!source.isNull()) return source.scaled(size, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+    const auto key = QStringLiteral("catalog:%1:%2:%3x%4").arg(g.id, path).arg(size.width()).arg(size.height());
+    if (QPixmapCache::find(key, &source)) return source;
+    auto read = [&](const QString& relative, QSize limit) {
+        QImageReader reader(catalogDir().filePath(relative));
+        const QSize native = reader.size();
+        if (!native.isValid()) return QPixmap();
+        reader.setScaledSize(native.scaled(limit, Qt::KeepAspectRatio));
+        return QPixmap::fromImage(reader.read());
+    };
+    if (!g.id.contains('/') && !g.id.contains('\\'))
+        source = read(QStringLiteral("images/products/cutouts/%1.png").arg(g.id), size);
+    if (source.isNull() && path.startsWith(QStringLiteral("images/"))) {
+        const int margin = qMax(1, qMin(size.width(), size.height()) / 24);
+        const QSize content(qMax(1, size.width() - 2 * margin), qMax(1, size.height() - 2 * margin));
+        const auto photo = read(path, content.boundedTo(QSize(720,720)));
+        if (!photo.isNull()) {
+            source = QPixmap((photo.size() + QSize(2 * margin, 2 * margin)).boundedTo(size));
+            source.fill(QColor("#faf5eb"));
+            QPainter paper(&source);
+            paper.drawPixmap((source.width()-photo.width())/2, (source.height()-photo.height())/2, photo);
+        }
+    }
+    if (!source.isNull()) {
+        QPixmapCache::insert(key, source);
+        return source;
+    }
     QPixmap placeholder(size);
     placeholder.fill(Qt::transparent);
     QPainter p(&placeholder);

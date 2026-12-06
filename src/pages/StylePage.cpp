@@ -25,6 +25,8 @@ QVBoxLayout* section(QVBoxLayout* page, const QString& title) {
     frame->setObjectName(QStringLiteral("card"));
     page->addWidget(frame);
     auto* box = new QVBoxLayout(frame);
+    box->setContentsMargins(18, 16, 18, 16);
+    box->setSpacing(10);
     box->addWidget(label(title, "sectionTitle"));
     return box;
 }
@@ -62,18 +64,19 @@ StylePage::StylePage(const Catalog& catalog, QWidget* parent) : QWidget(parent) 
     scroll->setWidget(body);
     auto* page = new QVBoxLayout(body);
     page->setContentsMargins(16, 16, 16, 16);
-    page->setSpacing(10);
+    page->setSpacing(16);
     page->addWidget(label(QStringLiteral("STYLE NOTES  /  PERSONAL EDIT"), "kicker"));
     page->addWidget(label(QStringLiteral("个人风格"), "pageTitle"));
-    page->addWidget(label(QStringLiteral("从常用色调与搭配中，发现衣橱的个人印记。"), "muted"));
-    auto* styles = section(page, QStringLiteral("风格偏好"));
-    styles->addWidget(label(QStringLiteral("尚未记录个人风格偏好。"), "muted"));
-    QMap<QString, int> categories, colors, uses;
+    page->addWidget(label(QStringLiteral("一份随衣橱生长的档案：从已收录的衣物与搭配，回看颜色、品牌与穿搭构思。"), "muted"));
+    QMap<QString, int> categories, colors, brands, uses;
+    int withColor = 0, withBrand = 0, dated = 0;
     for (const auto& garment : catalog.garments) {
         if (!garment.category.trimmed().isEmpty()) ++categories[garment.category.trimmed()];
-        if (!garment.color.trimmed().isEmpty()) ++colors[garment.color.trimmed()];
+        if (!garment.color.trimmed().isEmpty()) { ++colors[garment.color.trimmed()]; ++withColor; }
+        if (!garment.brand.trimmed().isEmpty()) { ++brands[garment.brand.trimmed()]; ++withBrand; }
     }
     for (const auto& outfit : catalog.outfits) {
+        if (outfit.date.isValid()) ++dated;
         QSet<QString> seen;
         for (const auto& id : outfit.items) {
             if (catalog.find(id) && !seen.contains(id)) {
@@ -82,12 +85,16 @@ StylePage::StylePage(const Catalog& catalog, QWidget* parent) : QWidget(parent) 
             }
         }
     }
-    auto* tags = section(page, QStringLiteral("衣橱标签"));
+    auto* tags = section(page, QStringLiteral("01   衣橱概览"));
+    tags->addWidget(label(QStringLiteral("%1 件衣物     /     %2 套搭配     /     %3 条有日期的搭配记录")
+        .arg(catalog.garments.size()).arg(catalog.outfits.size()).arg(dated), "sectionTitle"));
     QStringList chips;
     for (const auto& category : ranked(categories).mid(0, 6)) chips << QStringLiteral("%1 · %2 件").arg(category).arg(categories.value(category));
     tags->addWidget(label(chips.isEmpty() ? QStringLiteral("尚无分类标签") : chips.join(QStringLiteral("     /     ")), "muted"));
 
-    auto* palette = section(page, QStringLiteral("衣橱色板"));
+    auto* palette = section(page, QStringLiteral("02   颜色与品牌"));
+    palette->addWidget(label(QStringLiteral("%1 件已标注颜色，%2 件未标注。仅统计目录填写的色名。")
+        .arg(withColor).arg(catalog.garments.size() - withColor), "muted"));
     auto* grid = new QGridLayout;
     palette->addLayout(grid);
     int pos = 0;
@@ -98,14 +105,22 @@ StylePage::StylePage(const Catalog& catalog, QWidget* parent) : QWidget(parent) 
         dot->setFixedSize(18, 18);
         dot->setStyleSheet(QStringLiteral("background:%1;border:1px solid #bbafa2;border-radius:9px;").arg(fill.isValid() ? fill.name() : QStringLiteral("transparent")));
         cell->addWidget(dot);
-        cell->addWidget(label(color, "muted"), 1);
+        cell->addWidget(label(QStringLiteral("%1 · %2 件").arg(color).arg(colors.value(color)), "muted"), 1);
         grid->addLayout(cell, pos / 3, pos % 3);
         ++pos;
     }
     if (!pos) palette->addWidget(label(QStringLiteral("尚无颜色记录"), "muted"));
 
-    auto* favorites = section(page, QStringLiteral("搭配中常用的单品"));
-    favorites->addWidget(label(QStringLiteral("按单品在演示搭配中的出现次数排列，不代表实际穿着次数。"), "muted"));
+    QStringList brandList;
+    for (const auto& brand : ranked(brands).mid(0, 6))
+        brandList << QStringLiteral("%1 · %2 件").arg(brand).arg(brands.value(brand));
+    palette->addWidget(label(QStringLiteral("品牌资料"), "kicker"));
+    palette->addWidget(label(brandList.isEmpty() ? QStringLiteral("暂无品牌资料，不从图片或文件名推断品牌。") : brandList.join(QStringLiteral("     /     ")), "muted"));
+    if (withBrand && withBrand < catalog.garments.size())
+        palette->addWidget(label(QStringLiteral("另有 %1 件单品未标注品牌。").arg(catalog.garments.size() - withBrand), "muted"));
+
+    auto* favorites = section(page, QStringLiteral("03   出现在搭配中的单品"));
+    favorites->addWidget(label(QStringLiteral("按收录搭配中的出现套数排序，不代表穿着次数或个人喜好。"), "muted"));
     auto* row = new QHBoxLayout;
     favorites->addLayout(row);
     for (const auto& id : ranked(uses).mid(0, 3)) {
@@ -124,7 +139,16 @@ StylePage::StylePage(const Catalog& catalog, QWidget* parent) : QWidget(parent) 
         tile->addWidget(caption);
     }
     if (uses.isEmpty()) favorites->addWidget(label(QStringLiteral("暂无可统计的搭配单品"), "muted"));
-    auto* insights = section(page, QStringLiteral("统计分析"));
-    insights->addWidget(label(QStringLiteral("分析预留区 · 后续可按真实穿搭记录查看月度频次与风格变化。"), "muted"));
+    auto* notes = section(page, QStringLiteral("04   搭配手记"));
+    if (!dated) notes->addWidget(label(QStringLiteral("尚无带日期的搭配记录；以下收录内容不代表已经穿过。"), "muted"));
+    for (const auto& outfit : catalog.outfits) {
+        const QString stamp = outfit.date.isValid() ? outfit.date.toString(Qt::ISODate) : QStringLiteral("未标注日期");
+        notes->addWidget(label(QStringLiteral("%1   /   %2").arg(outfit.name, stamp), "sectionTitle"));
+        QStringList details = outfit.tags;
+        if (!outfit.scene.trimmed().isEmpty()) details.prepend(outfit.scene);
+        if (!details.isEmpty()) notes->addWidget(label(details.join(QStringLiteral("   /   ")), "kicker"));
+        if (!outfit.reason.trimmed().isEmpty()) notes->addWidget(label(outfit.reason, "muted"));
+    }
+    if (catalog.outfits.isEmpty()) notes->addWidget(label(QStringLiteral("目录中尚未收录搭配。"), "muted"));
     page->addStretch();
 }

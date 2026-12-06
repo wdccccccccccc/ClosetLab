@@ -2,6 +2,9 @@
 #include "widgets/GarmentItem.h"
 
 #include <QComboBox>
+#include <QCoreApplication>
+#include <QDir>
+#include <QFileInfo>
 #include <QFrame>
 #include <QGraphicsScene>
 #include <QGraphicsView>
@@ -91,11 +94,29 @@ StudioPage::StudioPage(const Catalog& catalog, QWidget* parent)
     left->addWidget(add_);
 
     auto* middle = panel(row, 52);
-    middle->addWidget(label("搭配画布", "sectionTitle"));
+    middle->addWidget(label("COMPOSITION   /   搭配画布", "kicker"));
+    auto* tools = new QHBoxLayout;
+    forward_ = new QPushButton("前移");
+    backward_ = new QPushButton("后移");
+    remove_ = new QPushButton("删除");
+    forward_->setToolTip("将选中单品向前移动一层");
+    backward_->setToolTip("将选中单品向后移动一层");
+    tools->addWidget(forward_);
+    tools->addWidget(backward_);
+    tools->addWidget(remove_);
+    tools->addStretch();
+    middle->addLayout(tools);
     scene_->setSceneRect(0, 0, 480, 600);
     middle->addWidget(new CanvasView(scene_), 1);
 
     auto* right = panel(row, 23);
+    right->addWidget(label("图层", "sectionTitle"));
+    right->addWidget(label("从前到后排列", "muted"));
+    layers_ = new QListWidget;
+    layers_->setMinimumHeight(64);
+    layers_->setTextElideMode(Qt::ElideRight);
+    layers_->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    right->addWidget(layers_, 1);
     right->addWidget(label("单品属性", "sectionTitle"));
     name_ = label({}, "sectionTitle");
     details_ = label({}, "muted");
@@ -111,9 +132,17 @@ StudioPage::StudioPage(const Catalog& catalog, QWidget* parent)
     rotation_->setRange(-180, 180);
     right->addWidget(rotationValue_);
     right->addWidget(rotation_);
-    right->addStretch();
-    remove_ = new QPushButton("删除选中单品");
-    right->addWidget(remove_);
+    connect(forward_, &QPushButton::clicked, this, [this] { moveLayer(-1); });
+    connect(backward_, &QPushButton::clicked, this, [this] { moveLayer(1); });
+    connect(layers_, &QListWidget::currentRowChanged, this, [this](int row) {
+        const auto items = scene_->items(Qt::DescendingOrder);
+        {
+            const QSignalBlocker block(scene_);
+            scene_->clearSelection();
+            if (row >= 0 && row < items.size()) items.at(row)->setSelected(true);
+        }
+        refreshInspector();
+    });
 
     connect(categories_, &QComboBox::currentIndexChanged, this, &StudioPage::refreshLibrary);
     connect(library_, &QListWidget::currentRowChanged, this, [this](int index) { add_->setEnabled(index >= 0); });
@@ -157,7 +186,18 @@ void StudioPage::refreshLibrary() {
 }
 
 GarmentItem* StudioPage::addItem(const Garment& garment, const QPointF& center) {
-    auto* item = new GarmentItem(garment.id, catalog_.pixmap(garment, QSize(156, 186)));
+    const QSize size(156, 186);
+    QPixmap pix;
+    if (QFileInfo(garment.id).fileName() == garment.id && !garment.id.contains(':')) {
+        const auto path = QDir(QCoreApplication::applicationDirPath()).filePath(
+            QStringLiteral("resources/catalog/images/products/cutouts/%1.png").arg(garment.id));
+        pix.load(path);
+    }
+    if (pix.isNull()) pix = catalog_.pixmap(garment, size);
+    else pix = pix.scaled(size, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+    auto* item = new GarmentItem(garment.id, pix);
+    const auto existing = scene_->items(Qt::DescendingOrder);
+    item->setZValue(existing.isEmpty() ? 0 : existing.first()->zValue() + 1);
     item->setPos(center);
     item->setToolTip(garment.name);
     scene_->addItem(item);
@@ -178,8 +218,33 @@ GarmentItem* StudioPage::selected() const {
     return items.size() == 1 ? qgraphicsitem_cast<GarmentItem*>(items.first()) : nullptr;
 }
 
+void StudioPage::moveLayer(int offset) {
+    auto* item = selected();
+    if (!item) return;
+    const auto order = scene_->items(Qt::DescendingOrder);
+    const auto next = order.indexOf(item) + offset;
+    if (next < 0 || next >= order.size()) return;
+    auto* neighbor = order.at(next);
+    const auto z = item->zValue();
+    item->setZValue(neighbor->zValue());
+    neighbor->setZValue(z);
+    refreshInspector();
+}
+
 void StudioPage::refreshInspector() {
-    const auto* item = selected();
+    auto* item = selected();
+    const auto order = scene_->items(Qt::DescendingOrder);
+    const int row = int(order.indexOf(item));
+    const QSignalBlocker layerBlock(layers_);
+    while (layers_->count() > order.size()) delete layers_->takeItem(layers_->count() - 1);
+    for (int i = 0; i < order.size(); ++i) {
+        if (layers_->count() == i) layers_->addItem(QString());
+        layers_->item(i)->setText(order.at(i)->toolTip());
+        layers_->item(i)->setToolTip(order.at(i)->toolTip());
+    }
+    layers_->setCurrentRow(row);
+    forward_->setEnabled(row > 0);
+    backward_->setEnabled(row >= 0 && row + 1 < order.size());
     const auto* garment = item ? catalog_.find(item->garmentId()) : nullptr;
     name_->setText(garment ? garment->name : QStringLiteral("未选中单品"));
     details_->setText(garment ? garment->tags().join(" · ")
@@ -195,7 +260,10 @@ void StudioPage::refreshInspector() {
 }
 
 void StudioPage::loadOutfit(const QStringList& ids) {
-    scene_->clear();
+    {
+        const QSignalBlocker block(scene_);
+        scene_->clear();
+    }
     QList<const Garment*> garments;
     for (const auto& id : ids) {
         if (const auto* garment = catalog_.find(id)) garments.append(garment);
