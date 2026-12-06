@@ -1,60 +1,51 @@
-# ClosetLab · 第一阶段
+# ClosetLab · 本地衣橱与穿搭手记
 
-C++17 / Qt 6 Widgets / Windows x64。原产品方案保留；本阶段不依赖网络、数据库或推理库。
+ClosetLab 是一个 C++17 / Qt 6 Widgets 桌面应用。内置搭配用于浏览和创作，个人衣物保存在本机，不需要账号、数据库服务或联网。
 
-## 构建与启动
+## 构建与启动（Windows x64）
 
-本机使用 Windows 11 x64 build 26300、CMake 4.4.3、MSVC 19.44.35230.0 和 SDK 10.0.26100.0。已安装 Qt Base 6.8.3（MSVC 2022 x64，含 Widgets），CMake 配置与 Debug、Release 构建均成功。Release 已显示应用主窗口；Debug 启动仍触发 Qt 容器越界断言。尚未完成页面交互验收。
-
-以下命令无需修改系统 PATH：
+需要 Visual Studio 2022 的 C++ 桌面工作负载、CMake ≥ 3.21 和匹配的 MSVC x64 Qt 6 Kit（含 Widgets；构建验收工具还需 Qt Test）。在工程根目录打开 PowerShell，按实际安装位置修改 `$qt`。以下命令仅修改当前终端的 PATH。
 
 ```powershell
 $qt = "$env:USERPROFILE\.local\share\Qt\6.8.3\msvc2022_64"
-Test-Path "$qt\lib\cmake\Qt6Widgets\Qt6WidgetsConfig.cmake"
-cmake -S . -B build-msvc -G 'Visual Studio 17 2022' -A x64 "-DCMAKE_PREFIX_PATH=$qt"
-cmake --build build-msvc --config Debug
-cmake --build build-msvc --config Release
 $env:Path = "$qt\bin;$env:Path"
-& .\build-msvc\Debug\ClosetLab.exe
-& .\build-msvc\Release\ClosetLab.exe
+cmake -S . -B build-phase2 -G 'Visual Studio 17 2022' -A x64 "-DCMAKE_PREFIX_PATH=$qt" -DCLOSETLAB_BUILD_ACCEPTANCE=ON
+cmake --build build-phase2 --config Debug
+cmake --build build-phase2 --config Release
+& .\build-phase2\Debug\ClosetLab.exe
 ```
 
-如使用 MinGW，Qt 和编译器必须来自同一匹配 Kit；不要将 MSVC 版 Qt 与本机 MSYS2 GCC 混用。若要将 Release 复制到其他机器，在该 Kit 环境下对复制出的 EXE 运行 `windeployqt --release`，并保留同级 `resources/catalog/`。
+如需启动 Release，将最后一行的 `Debug` 换为 `Release`。打包时使用该 Kit 的 `windeployqt --release` 部署 Release EXE，并保留 EXE 同级的 `resources/catalog/`。MinGW 和 MSVC 的 Qt Kit 不能混用。
 
-## 工程与新增文件清单
+## 数据保存在哪里？
 
-```text
-ClosetLab/
-├─ 产品方案.docx                     原件，只读参考
-├─ CMakeLists.txt、README.md、.gitignore
-├─ src/
-│  ├─ main.cpp、MainWindow.h/.cpp
-│  ├─ data/Catalog.h/.cpp
-│  ├─ widgets/Sidebar.h/.cpp、GarmentItem.h/.cpp
-│  └─ pages/TodayPage.h/.cpp、WardrobePage.h/.cpp、StudioPage.h/.cpp、
-│           CalendarPage.h/.cpp、StylePage.h/.cpp
-└─ resources/
-   ├─ styles.qrc、styles/main.qss
-   └─ catalog/catalog.json、images/
-      └─ dress.png、jacket.png、jeans.png、loafers.png、satchel.png、scarf.png、
-         shirt.png、skirt.png、sneakers.png、stripe.png、tote.png、trench.png
+| 数据 | 位置与用途 |
+| --- | --- |
+| 内置单品、图片和搭配 | 从 EXE 同级的 `resources/catalog/catalog.json` 和 `resources/catalog/images/` 读取。要调整示例库，编辑源码中的资源后重新构建。 |
+| 新增个人单品 | 写入 Qt 的 `AppLocalDataLocation`（Windows 通常为 `%LOCALAPPDATA%\ClosetLab`）下的 `wardrobe.json`。个人衣物与内置目录分开，重启时重新读取。 |
+| 用户选择的衣物图片 | 转为 PNG，保存在个人数据目录的 `imports/` 下。备份或迁移衣橱时，同时复制 `wardrobe.json` 和 `imports/`。 |
+
+## 五个页面
+
+- **今日**：浏览内置搭配的平铺图、单品与搭配思路，换一套或送到创作画布继续编辑。天气不是实时数据。
+- **衣橱**：搜索及筛选单品，按分类添加个人衣物，可附本地图片。包袋、配饰分别有子类别。
+- **创作**：从素材列表添加衣物，在画布中选择、拖动、缩放、旋转或删除。衣橱 JSON 保存的是单品记录，不是画布工程。
+- **日历**：按日期浏览已收录的搭配、安排计划。计划与实际穿着记录应分别理解。
+- **风格**：查看目录中的色彩、标签与搭配信息；示例搭配不能代表个人的实际穿着频率。
+
+`src/data/` 负责目录读写；`src/pages/` 实现五个页面；`src/widgets/` 包含导航、平铺图及可编辑画布单品。主程序与验收工具共享 `resources/styles/main.qss`，字体从系统已安装的字族回退，无需下载字体。
+
+## 验收
+
+在可显示窗口的 Windows 桌面会话中，沿用上面的 Qt 环境和构建目录。输出目录是参数，不依赖 EXE 的当前工作目录；两个配置分别保存截图，以免互相覆盖。
+
+```powershell
+foreach ($cfg in 'Debug','Release') {
+    & ".\build-phase2\$cfg\asset_acceptance.exe" ".\screenshots\acceptance\$cfg"
+    if ($LASTEXITCODE -ne 0) { throw "$cfg 验收失败（退出码 $LASTEXITCODE）" }
+}
 ```
 
-上表仅列本阶段应用使用的文件。除原方案外，表内均为本阶段新建。未改写其他素材或文档。
+工具覆盖 1100×720 与 1440×900 两种窗口尺寸、页面导航、搭配切换、衣橱筛选和创作画布交互。只检查本机 Qt 图像编解码支持时，可运行 `& .\build-phase2\Debug\asset_acceptance.exe --probe-only`；此模式不是页面验收。
 
-## 数据与页面
-
-- 应用启动时从 **EXE 同级** `resources/catalog/catalog.json` 读取衣物和搭配。资源随构建复制，不依赖当前工作目录。开发时请修改源码资源目录，避免下一次构建覆盖输出目录内的手工改动。
-- 新增衣物：图片放入 `images/`，在 `garments` 数组追加唯一 `id`、`name`、`category`、`color`、`brand`、相对 `image` 路径。`outfits` 通过 `items` 中的 ID 引用单品；重启读取更新。当前支持 Qt 能解码的文件，建议透明 PNG。重复 ID 跳过，缺失引用的搭配跳过，缺图或解码失败显示统一衣架占位。
-- 今日：静态天气示例、平铺推荐、换套、会话收藏、将当前推荐传给编辑器。
-- 衣橱：搜索、分类与品牌组合筛选、响应式图片网格。添加入口提供目录扩展说明，尚无图形化导入或持久化编辑。
-- 创作：素材分类、按钮或双击添加；独立图形项可点选、拖动、缩放、旋转和删除。直接进入创作页显示示例搭配；从首页编辑会替换画布。本阶段不保存画布。
-- 日历：按月点选，标记今天与演示记录；风格页：示例标签、衣橱色板、搭配出现次数和分析预留区。不是实际用户行为统计。
-
-## 本机验证及补验清单
-
-已独立解码 12 张 600×600 示例 PNG，检查衣物 ID 唯一及 4 套搭配引用。以上不等于 Qt 运行测试。
-
-安装 Kit 后分别启动 Debug/Release，检查首页默认选中；在 1440×900、1100×720 两种尺寸遍历五页，检查控件可达、无重叠。筛选衣物并恢复全部；切换首页搭配后进入编辑器，双击新增素材，点选拖动并验证位置与属性同步；切换月份及返回今天。临时将**构建目录副本**中一张 PNG 改名，重启并确认相关页面均显示衣架占位，随后复原。最后保留实际截图及运行日志，再判定本阶段验收。
-
-下一阶段优先将用户图片与随程序分发的示例库分离，补上本地导入、SQLite 持久化及可重开的搭配工程，再接入 PNG 导出和天气推荐。
+建议人工补验：添加一件带图的包袋，关闭并重启后核对名称、子类别与图片；检查两种尺寸下的标题换行、按钮可达性及页面截图。构建命令和检查项不是通过记录；以对应配置的退出码、实际日志和截图为准。

@@ -3,7 +3,8 @@
     {
       "id": "cap-478306",
       "name": "弯檐帽",
-      "category": "包包及配饰",
+      "category": "配饰",
+      "subcategory": "帽子",
       "color": "深灰色",
       "sourcePath": "assets/clothing/accessories/goods_09_478306_3x4.avif",
       "format": "AVIF",
@@ -19,7 +20,8 @@
     {
       "id": "pack-481359",
       "name": "方形双肩包",
-      "category": "包包及配饰",
+      "category": "包袋",
+      "subcategory": "双肩包",
       "color": "黑色",
       "sourcePath": "assets/clothing/bags/goods_09_481359_3x4.avif",
       "format": "AVIF",
@@ -35,7 +37,8 @@
     {
       "id": "bag-479281",
       "name": "双前袋肩包",
-      "category": "包包及配饰",
+      "category": "包袋",
+      "subcategory": "单肩包",
       "color": "橄榄绿",
       "sourcePath": "assets/clothing/bags/goods_57_479281_3x4.avif",
       "format": "AVIF",
@@ -51,7 +54,8 @@
     {
       "id": "bag-481610",
       "name": "半月形肩包",
-      "category": "包包及配饰",
+      "category": "包袋",
+      "subcategory": "单肩包",
       "color": "暗紫红色",
       "sourcePath": "assets/clothing/bags/goods_75_481610_3x4.avif",
       "format": "AVIF",

@@ -8,14 +8,12 @@
 
 struct Garment {
     QString id, name, category, color, brand, image;
-    QString filterCategory() const {
-        const auto value = category.trimmed();
-        if (value == QStringLiteral("包") || value == QStringLiteral("包包") || value == QStringLiteral("配饰"))
-            return QStringLiteral("包包及配饰");
-        return value;
-    }
+    QString subcategory, season, material;
+    QStringList styleTags;
+    QString filterCategory() const { return category.trimmed(); }
     QStringList tags() const {
-        QStringList result{category.trimmed(), color.trimmed(), brand.trimmed()};
+        QStringList result{filterCategory(), subcategory, color.trimmed(), brand.trimmed(), season, material};
+        result.append(styleTags);
         result.removeAll(QString());
         return result;
     }
@@ -31,9 +29,15 @@ struct Outfit {
 
 class Catalog {
 public:
-    Catalog();
+    explicit Catalog(const QString& userDataRoot = {});
     QList<Garment> garments;
     QList<Outfit> outfits;
     const Garment* find(const QString&) const;
     QPixmap pixmap(const Garment&, QSize) const;
+    QString imagePath(const Garment&) const;
+    static QStringList categories();
+    static QStringList subcategories(const QString& category);
+    bool addGarment(Garment garment, const QString& sourceImage, QString* id = nullptr, QString* error = nullptr);
+private:
+    QString userRoot_;
 };

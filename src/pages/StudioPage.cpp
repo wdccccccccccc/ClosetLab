@@ -2,9 +2,6 @@
 #include "widgets/GarmentItem.h"
 
 #include <QComboBox>
-#include <QCoreApplication>
-#include <QDir>
-#include <QFileInfo>
 #include <QFrame>
 #include <QGraphicsScene>
 #include <QGraphicsView>
@@ -77,14 +74,10 @@ StudioPage::StudioPage(const Catalog& catalog, QWidget* parent)
     auto* left = panel(row, 25);
     left->addWidget(label("素材库", "sectionTitle"));
     categories_ = new QComboBox;
-    categories_->addItem("全部分类");
-    for (const auto& garment : catalog_.garments) {
-        const auto category = garment.filterCategory();
-        if (!category.isEmpty() && categories_->findData(category) < 0)
-            categories_->addItem(category, category);
-    }
+    categories_->setObjectName("studioCategory");
     left->addWidget(categories_);
     library_ = new QListWidget;
+    library_->setObjectName("studioLibrary");
     library_->setIconSize(QSize(40, 50));
     library_->setTextElideMode(Qt::ElideRight);
     library_->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
@@ -164,8 +157,21 @@ StudioPage::StudioPage(const Catalog& catalog, QWidget* parent)
             refreshInspector();
         }
     });
-    refreshLibrary();
+    refreshInventory();
     refreshInspector();
+}
+
+void StudioPage::refreshInventory() {
+    const QSignalBlocker blocker(categories_);
+    const auto current = categories_->currentData();
+    categories_->clear();
+    categories_->addItem("全部分类");
+    for (const auto& g : catalog_.garments) {
+        const auto group = g.filterCategory();
+        if (!group.isEmpty() && categories_->findData(group) < 0) categories_->addItem(group, group);
+    }
+    categories_->setCurrentIndex(qMax(0, categories_->findData(current)));
+    refreshLibrary();
 }
 
 StudioPage::~StudioPage() {
@@ -187,14 +193,7 @@ void StudioPage::refreshLibrary() {
 
 GarmentItem* StudioPage::addItem(const Garment& garment, const QPointF& center) {
     const QSize size(156, 186);
-    QPixmap pix;
-    if (QFileInfo(garment.id).fileName() == garment.id && !garment.id.contains(':')) {
-        const auto path = QDir(QCoreApplication::applicationDirPath()).filePath(
-            QStringLiteral("resources/catalog/images/products/cutouts/%1.png").arg(garment.id));
-        pix.load(path);
-    }
-    if (pix.isNull()) pix = catalog_.pixmap(garment, size);
-    else pix = pix.scaled(size, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+    const auto pix = catalog_.pixmap(garment, size);
     auto* item = new GarmentItem(garment.id, pix);
     const auto existing = scene_->items(Qt::DescendingOrder);
     item->setZValue(existing.isEmpty() ? 0 : existing.first()->zValue() + 1);

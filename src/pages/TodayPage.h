@@ -2,7 +2,6 @@
 
 #include "data/Catalog.h"
 #include <QSet>
-#include <QStringList>
 #include <QWidget>
 
 class QLabel;
@@ -10,29 +9,34 @@ class QPushButton;
 class EditorialFlatLay;
 class QListWidget;
 class QHBoxLayout;
+class QStackedWidget;
+class QComboBox;
 
 class TodayPage : public QWidget {
     Q_OBJECT
 public:
     explicit TodayPage(const Catalog& catalog, QWidget* parent = nullptr);
-
+    void refreshInventory();
 signals:
     void editRequested(const QStringList& ids);
-
+    void viewGarmentRequested(const QString& id);
 private:
+    void loadLook(int index);
     void refresh();
+    void showPiece(const QString& id);
+    void refreshAccessories(bool rotate = false);
     const Catalog& catalog_;
     int current_ = 0;
+    QStringList ids_, originalIds_;
+    QString selected_, accessory_;
     QSet<int> favorites_;
-    QLabel* name_;
-    QLabel* reason_;
-    QPushButton* favorite_;
-    QPushButton* edit_;
-    QLabel* scene_;
-    QLabel* tags_;
-    QLabel* edition_;
-    QPushButton* contents_;
+    QSet<QString> seenAccessories_;
+    QLabel *name_, *reason_, *scene_, *tags_, *edition_, *pieceImage_, *pieceName_, *pieceInfo_;
+    QLabel *accImage_, *accName_, *accReason_, *accInfo_;
+    QPushButton *favorite_, *edit_, *contents_, *next_, *replace_, *accNext_, *accView_, *accOpen_, *accFavorite_;
+    QComboBox* candidates_;
     QListWidget* pieces_;
     EditorialFlatLay* flatLay_;
+    QStackedWidget* notes_;
     QHBoxLayout* alternatives_;
 };

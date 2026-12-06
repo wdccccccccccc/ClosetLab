@@ -12,14 +12,21 @@ class QScrollArea;
 class WardrobePage : public QWidget {
     Q_OBJECT
 public:
-    explicit WardrobePage(const Catalog& catalog, QWidget* parent = nullptr);
+    explicit WardrobePage(Catalog& catalog, QWidget* parent = nullptr);
+public slots:
+    void showGarment(const QString& id);
+signals:
+    void inventoryChanged();
 
 protected:
     bool eventFilter(QObject* watched, QEvent* event) override;
 
 private:
     void refresh();
-    const Catalog& catalog_;
+    void addGarment();
+    void populateFilters();
+    Catalog& catalog_;
+    QComboBox *subcategory_, *season_, *material_, *style_;
     QLineEdit* search_;
     QComboBox* category_;
     QComboBox* brand_;

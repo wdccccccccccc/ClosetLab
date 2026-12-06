@@ -3,5 +3,5 @@
 class Catalog;
 class MainWindow final : public QMainWindow {
 public:
-    explicit MainWindow(const Catalog& catalog);
+    explicit MainWindow(Catalog& catalog);
 };

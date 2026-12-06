@@ -28,6 +28,13 @@
 #include <QStackedWidget>
 #include <QTest>
 #include <QTimer>
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QPushButton>
+#include <QPainter>
+#include <QSettings>
+#include <QTemporaryDir>
+#include "widgets/EditorialFlatLay.h"
 
 namespace {
 void probeFormats() {
@@ -99,8 +106,10 @@ bool save(MainWindow& window, const QDir& out, const QString& name) {
 
 QList<QImage> flatLay(QWidget* today) {
     QList<QImage> images;
-    if (auto* canvas = today->findChild<QWidget*>("editorialFlatLay")) {
-        if (canvas->isVisible() && !canvas->visibleRegion().isEmpty()) images << canvas->grab().toImage();
+    if (auto* canvas = today->findChild<EditorialFlatLay*>()) {
+        auto* view = canvas->findChild<QGraphicsView*>();
+        if (view && view->viewport()->isVisible() && !view->viewport()->visibleRegion().isEmpty())
+            images << view->viewport()->grab().toImage();
     } else {
         for (auto* label : today->findChildren<QLabel*>())
             if (label->isVisible() && !label->visibleRegion().isEmpty() && !label->pixmap().isNull())
@@ -111,7 +120,10 @@ QList<QImage> flatLay(QWidget* today) {
 
 bool outfits(MainWindow& window, QWidget* today, const QDir& out) {
     QList<QList<QImage>> seen;
-    for (int i = 0; i < 3; ++i) {
+    auto* sheet = today->findChild<EditorialFlatLay*>();
+    if (!check(sheet, "missing editorial canvas")) return false;
+    QSet<QString> modes;
+    for (int i = 0; i < 4; ++i) {
         if (i) {
             auto* next = action(today, "换一套");
             if (!check(next, "missing next outfit action")) return false;
@@ -121,9 +133,10 @@ bool outfits(MainWindow& window, QWidget* today, const QDir& out) {
         if (!check(QTest::qWaitFor([&] { images = flatLay(today); return !images.isEmpty() && !seen.contains(images); }),
                    "outfit action did not produce a distinct flat lay")) return false;
         seen << images;
+        modes.insert(sheet->layoutMode());
         if (!save(window, out, QString("Today-outfit-%1").arg(i + 1))) return false;
     }
-    return true;
+    return check(modes == QSet<QString>{"center", "diagonal", "layered", "editorial"}, "four distinct real layout modes required: " + QStringList(modes.values()).join(", "));
 }
 
 bool filters(QWidget* wardrobe, const Catalog& catalog) {
@@ -158,6 +171,190 @@ bool filters(QWidget* wardrobe, const Catalog& catalog) {
     if (!check(matches(1), "clearing category did not restore search hit")) return false;
     search->clear();
     return check(matches(int(catalog.garments.size())), "clearing filters did not restore catalog");
+}
+
+QPoint hitPoint(QGraphicsView* view, QGraphicsItem* target) {
+    const QRect r = target ? view->mapFromScene(target->sceneBoundingRect()).boundingRect().intersected(view->viewport()->rect()) : view->viewport()->rect();
+    for (int y = r.top()+2; y <= r.bottom(); y += 4)
+        for (int x = r.left()+2; x <= r.right(); x += 4)
+            if (view->itemAt(x,y) == target) return {x,y};
+    return {-1,-1};
+}
+
+bool inspectLook(MainWindow& window, TodayPage* today, WardrobePage* wardrobe, QStackedWidget& pages,
+                 QButtonGroup& nav, const Catalog& catalog, const QDir& out) {
+    auto* view = today->findChild<QGraphicsView*>();
+    auto* name = today->findChild<QLabel*>("todayPieceName");
+    auto* list = today->findChild<QListWidget*>("todayPieceList");
+    auto* candidates = today->findChild<QComboBox*>("todayReplacementCandidates");
+    auto* clear = today->findChild<QAbstractButton*>("todayClearSelection");
+    auto* swap = today->findChild<QAbstractButton*>("todayReplacePiece");
+    auto* open = today->findChild<QAbstractButton*>("todayOpenPiece");
+    if (!check(view && view->scene() && name && list && candidates && clear && swap && open, "missing Today controls")) return false;
+    QString replaceId;
+    QSet<QString> seen, listed;
+    for (int i=0; i<list->count(); ++i) listed.insert(list->item(i)->data(Qt::UserRole).toString());
+    for (auto* item : view->scene()->items()) {
+        const auto id = item->data(0).toString();
+        if (id.isEmpty()) continue;
+        const auto* g = catalog.find(id);
+        const QPoint p = hitPoint(view,item);
+        if (!check(g && p.x() >= 0, "no hit region for " + id)) return false;
+        QTest::mouseClick(view->viewport(),Qt::LeftButton,{},p);
+        if (!check(item->isSelected() && name->isVisible() && name->text()==g->name, "wrong selected panel for " + id)) return false;
+        seen.insert(id); if (swap->isEnabled()) replaceId=id;
+    }
+    if (!check(seen==listed && !replaceId.isEmpty(), "scene IDs differ from outfit list or no replacement")) return false;
+    QTest::mouseClick(clear,Qt::LeftButton);
+    if (!check(!name->isVisible() && view->scene()->selectedItems().isEmpty(), "panel clear did not clear scene")) return false;
+    auto* item = view->scene()->items().first();
+    for (auto* it : view->scene()->items()) if (it->data(0).toString()==replaceId) item=it;
+    const QPoint p=hitPoint(view,item), blank=hitPoint(view,nullptr);
+    if (!check(blank.x()>=0,"no empty flat lay spot")) return false;
+    QTest::mouseClick(view->viewport(),Qt::LeftButton,{},p);
+    QTest::mouseClick(view->viewport(),Qt::LeftButton,{},blank);
+    if (!check(!name->isVisible() && view->scene()->selectedItems().isEmpty(), "blank click did not clear panel")) return false;
+    QTest::mouseClick(view->viewport(),Qt::LeftButton,{},p);
+    if (!save(window,out,"Today-selected-detail")) return false;
+    const auto fresh=candidates->currentData().toString();
+    if (!check(catalog.find(fresh) && !listed.contains(fresh) && catalog.find(fresh)->category==catalog.find(replaceId)->category,"invalid replacement candidate")) return false;
+    QTest::mouseClick(swap,Qt::LeftButton);
+    QSet<QString> after;
+    for (auto* it : view->scene()->items()) if (!it->data(0).toString().isEmpty()) after.insert(it->data(0).toString());
+    listed.remove(replaceId); listed.insert(fresh);
+    if (!check(after==listed && name->text()==catalog.find(fresh)->name, "replacement did not update scene/detail")) return false;
+    QTest::mouseClick(open,Qt::LeftButton);
+    auto* search=wardrobe->findChild<QLineEdit*>();
+    return check(pages.currentWidget()==wardrobe && nav.checkedId()==pages.indexOf(wardrobe) && search && search->text()==fresh,"wardrobe did not locate replaced piece") && navigate(pages,nav,today);
+}
+
+bool accessories(MainWindow& window, TodayPage* today, const Catalog& catalog, const QDir& out) {
+    auto* name=today->findChild<QLabel*>("todayAccessoryName");
+    auto* reason=today->findChild<QLabel*>("todayAccessoryReason");
+    auto* info=today->findChild<QLabel*>("todayAccessoryInfo");
+    auto* image=today->findChild<QLabel*>("todayAccessoryImage");
+    auto* next=today->findChild<QAbstractButton*>("todayNextAccessory");
+    auto* fav=today->findChild<QAbstractButton*>("todayFavoriteAccessory");
+    auto* details=today->findChild<QAbstractButton*>("todayViewAccessory");
+    if (!check(name && reason && info && image && next && fav && details,"missing accessory card controls")) return false;
+    QSet<QString> expected, seen;
+    for (const auto& g : catalog.garments) if (g.category=="配饰") expected.insert(g.id);
+    if (!check(expected.size()>=2 && next->isEnabled(),"not enough real accessory candidates")) return false;
+    for (int i=0; i<expected.size(); ++i) {
+        const auto id=name->property("garmentId").toString(); const auto* g=catalog.find(id);
+        if (!check(expected.contains(id) && !seen.contains(id) && g && name->text()==g->name && !reason->text().isEmpty() && !image->pixmap().isNull(),"invalid or repeated accessory pick: "+id)) return false;
+        if (!i) {
+            QTest::mouseClick(details,Qt::LeftButton);
+            if (!check(info->isVisible() && info->text().contains(g->subcategory),"accessory detail mismatch") || !save(window,out,"Today-accessories")) return false;
+            QTest::mouseClick(fav,Qt::LeftButton);
+            if (!check(QSettings().value("today/favoriteAccessoryIds").toStringList().contains(id),"favorite ID not persisted")) return false;
+        }
+        seen.insert(id); QTest::mouseClick(next,Qt::LeftButton);
+        if (!check(name->property("garmentId").toString()!=id,"next accessory repeated current item")) return false;
+    }
+    Catalog small=catalog; small.garments.clear(); small.outfits.clear();
+    TodayPage edge(small);
+    auto* edgeNext=edge.findChild<QAbstractButton*>("todayNextAccessory"); auto* edgeName=edge.findChild<QLabel*>("todayAccessoryName");
+    auto* edgeView=edge.findChild<QAbstractButton*>("todayViewAccessory");
+    if (!check(edgeNext && edgeName && edgeView && !edgeNext->isEnabled() && !edgeView->isEnabled() && edgeName->property("garmentId").toString().isEmpty(),"empty recommendation state")) return false;
+    const auto* one=catalog.find(*seen.begin()); small.garments.append(*one); edge.refreshInventory();
+    return check(!edgeNext->isEnabled() && edgeView->isEnabled() && edgeName->property("garmentId").toString()==one->id,"single recommendation state");
+}
+
+bool addAccessory(WardrobePage* wardrobe, Catalog& catalog, const QString& root, QString& id) {
+    auto* add=action(wardrobe,"添加衣物");
+    if (!check(add,"missing add clothing action")) return false;
+    QImage fixture(128,128,QImage::Format_ARGB32); fixture.fill(Qt::transparent);
+    { QPainter p(&fixture); p.setRenderHint(QPainter::Antialiasing); p.setPen(QPen(QColor("#927338"),10)); p.drawEllipse(QRectF(20,20,88,88)); }
+    const QString file=QDir(root).filePath("test-bracelet.png");
+    if (!check(fixture.save(file),"cannot prepare test bracelet image")) return false;
+    const auto before=catalog.garments.size(); bool entered=false;
+    QTimer::singleShot(0,wardrobe,[&] {
+        auto* dlg=qobject_cast<QDialog*>(QApplication::activeModalWidget());
+        if (!check(dlg,"no add dialog")) return;
+        auto* category=dlg->findChild<QComboBox*>("garmentCategory"); auto* sub=dlg->findChild<QComboBox*>("garmentSubcategory");
+        auto* buttons=dlg->findChild<QDialogButtonBox*>();
+        if (!check(category && sub && buttons && buttons->button(QDialogButtonBox::Save),"missing form controls")) {dlg->reject();return;}
+        for (const auto& group : QList<QPair<QString,QStringList>>{{"包袋",{"双肩包","单肩包","手提包","斜挎包","托特包"}},{"配饰",{"帽子","围巾","腰带","首饰","眼镜"}}}) {
+            category->setCurrentText(group.first);
+            QStringList actual; for (int i=0;i<sub->count();++i) actual<<sub->itemText(i);
+            actual.sort(); auto expected=group.second; expected.sort();
+            if (!check(actual==expected,"unexpected subcategories for "+group.first)) {dlg->reject();return;}
+        }
+        sub->setCurrentText("首饰");
+        for (const auto& field: QList<QPair<QString,QString>>{{"garmentName","验收手镯"},{"garmentColor","金色"},{"garmentMaterial","黄铜"},{"garmentSeason","四季"},{"garmentStyleTags","简约,通勤"},{"garmentImage",file}}) {
+            auto* input=dlg->findChild<QLineEdit*>(field.first); if (!check(input,"missing field "+field.first)) {dlg->reject();return;} input->setText(field.second);
+        }
+        QTest::mouseClick(buttons->button(QDialogButtonBox::Save),Qt::LeftButton);
+        entered=dlg->result()==QDialog::Accepted; if (!entered) dlg->reject();
+    });
+    QTest::mouseClick(add,Qt::LeftButton);
+    if (!check(entered && catalog.garments.size()==before+1,"form did not save bracelet")) return false;
+    id=catalog.garments.last().id;
+    Catalog reopened(root); const auto* g=reopened.find(id);
+    return check(g && g->name=="验收手镯" && g->category=="配饰" && g->subcategory=="首饰" && g->material=="黄铜" && g->season=="四季" && g->styleTags==QStringList{"简约","通勤"} && QImage(reopened.imagePath(*g))==fixture,"saved garment ID, image or metadata did not survive reload");
+}
+
+bool flatLayScale(const Catalog& catalog, const QString& bracelet, const QDir& out) {
+    QString bag, top;
+    for (const auto& g : catalog.garments) {
+        if (bag.isEmpty() && g.category=="包袋") bag=g.id;
+        if (top.isEmpty() && g.category=="上衣") top=g.id;
+    }
+    EditorialFlatLay sheet(catalog); sheet.resize(570,410); sheet.setOutfit({top,bag,bracelet}); sheet.show();
+    QApplication::processEvents(); auto* view=sheet.findChild<QGraphicsView*>();
+    if (!check(view && view->scene(),"missing accessory comparison canvas")) return false;
+    QMap<QString,int> pixels;
+    for (int y=0;y<view->viewport()->height();y+=2) for(int x=0;x<view->viewport()->width();x+=2) {
+        if (auto* item=view->itemAt(x,y)) ++pixels[item->data(0).toString()];
+    }
+    qInfo()<<"flat lay visible area samples bag / jewelry"<<pixels[bag]<<pixels[bracelet];
+    return check(pixels[bracelet]>0 && pixels[bracelet]<pixels[bag],"flat lay jewelry must be visible but smaller than bag") && check(sheet.grab().save(out.filePath("FlatLay-accessories.png")),"cannot save accessory comparison");
+}
+
+bool accessoryScale(MainWindow& window, StudioPage* studio, const Catalog& catalog, const QString& bracelet, const QDir& out) {
+    QString bag;
+    for (const auto& g : catalog.garments) if (g.category=="包袋") { bag=g.id; break; }
+    auto* list=studio->findChild<QListWidget*>("studioLibrary");
+    auto* add=action(studio,"添加到画布"); auto* view=studio->findChild<QGraphicsView*>();
+    if (!check(list && add && view && view->scene() && !bag.isEmpty(),"missing Studio library or bag")) return false;
+    studio->loadOutfit({});
+    QList<qreal> areas;
+    for (const auto& id : {bag,bracelet}) {
+        int row=-1; for(int i=0;i<list->count();++i) if(list->item(i)->data(Qt::UserRole).toString()==id) row=i;
+        if (!check(row>=0,"Studio did not refresh library with "+id)) return false;
+        list->setCurrentRow(row); QTest::mouseClick(add,Qt::LeftButton);
+        const auto selected=view->scene()->selectedItems();
+        auto* item=selected.size()==1 ? qgraphicsitem_cast<GarmentItem*>(selected.first()) : nullptr;
+        if (!check(item && item->garmentId()==id,"Studio failed to add intended size probe")) return false;
+        auto img=item->pixmap().toImage().convertToFormat(QImage::Format_ARGB32);
+        qreal opaque=0; for(int y=0;y<img.height();++y) {const auto* p=reinterpret_cast<const QRgb*>(img.constScanLine(y));for(int x=0;x<img.width();++x) opaque+=qAlpha(p[x])/255.;}
+        const auto t=item->sceneTransform(); areas<<opaque*qAbs(t.determinant())/qPow(item->pixmap().devicePixelRatio(),2);
+    }
+    qInfo()<<"Studio visible areas bag / jewelry"<<areas;
+    return check(areas.last()>0 && areas.last()<areas.first(),"jewelry must occupy less visible area than bag") && save(window,out,"Studio-accessories");
+}
+
+bool calendarActions(CalendarPage* page, const Catalog& catalog) {
+    auto day = [&](const QDate& date) -> QAbstractButton* {
+        QApplication::processEvents(); // Date changes rebuild the grid; wait for the new widgets to be shown.
+        for (auto* b : page->findChildren<QAbstractButton*>()) if (b->isVisible() && b->accessibleName()==date.toString(Qt::ISODate)) return b;
+        return nullptr;
+    };
+    const QDate now=QDate::currentDate(), date=now.addMonths(1);
+    auto* next=action(page,"下月"); if (!check(next,"missing calendar next month")) return false;
+    QTest::mouseClick(next,Qt::LeftButton);
+    auto* selected=day(date); if (!check(selected && selected->objectName()=="primary","calendar month did not advance")) return false;
+    QComboBox* choice=nullptr; for (auto* c:page->findChildren<QComboBox*>()) if (c->isVisible()) choice=c;
+    auto* plan=action(page,"安排到这天");
+    if (!check(choice && plan && choice->count()==catalog.outfits.size(),"calendar plan choices missing")) return false;
+    choice->setCurrentIndex(choice->count()-1); const auto name=choice->currentText(); QTest::mouseClick(plan,Qt::LeftButton);
+    selected=day(date); auto* remove=action(page,"移除计划");
+    if (!check(remove && selected && selected->toolTip()==name && !selected->icon().isNull(),"planned outfit missing from calendar day")) return false;
+    QTest::mouseClick(remove,Qt::LeftButton);
+    auto* back=action(page,"今天"); if (!check(back && !action(page,"移除计划"),"calendar plan was not removed")) return false;
+    QTest::mouseClick(back,Qt::LeftButton);
+    return check(day(now) && day(now)->objectName()=="primary","calendar did not return to today");
 }
 
 bool studioActions(QWidget* studio) {
@@ -223,11 +420,19 @@ int main(int argc, char** argv) {
     if (args.at(1) == "--probe-only") return 0;
     QDir out(args.at(1));
     if (!out.mkpath(".")) { qCritical() << "cannot create" << out.absolutePath(); return 2; }
+    QTemporaryDir isolated;
+    if (!check(isolated.isValid(), "cannot isolate acceptance data")) return 1;
+    qputenv("CLOSETLAB_DATA_DIR", isolated.path().toUtf8());
+    QSettings::setDefaultFormat(QSettings::IniFormat);
+    QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, isolated.path());
+    QSettings::setPath(QSettings::IniFormat, QSettings::SystemScope, isolated.path());
+    app.setOrganizationName("ClosetLab");
+    if (!check(QSettings().format()==QSettings::IniFormat && QDir::fromNativeSeparators(QSettings().fileName()).startsWith(isolated.path()+"/"), "refusing to write favorites outside isolated directory")) return 1;
     app.setStyle("Fusion");
     QFile qss(":/styles/main.qss");
     if (!qss.open(QIODevice::ReadOnly)) { qCritical() << qss.errorString(); return 1; }
     app.setStyleSheet(QString::fromUtf8(qss.readAll()));
-    Catalog catalog;
+    Catalog catalog(isolated.path());
     if (catalog.garments.isEmpty()) { qCritical() << "empty runtime catalog"; return 1; }
     const QDir root(app.applicationDirPath() + "/resources/catalog");
     bool valid = true;
@@ -272,8 +477,14 @@ int main(int argc, char** argv) {
             }
             if (!ok) break;
         }
-        if (ok) ok = outfits(window, today, out) && navigate(*pages, *buttons, wardrobe) && filters(wardrobe, catalog)
-            && navigate(*pages, *buttons, studio) && studioActions(studio);
+        QString bracelet;
+        if (ok) ok = outfits(window, today, out) && inspectLook(window,today,wardrobe,*pages,*buttons,catalog,out)
+            && navigate(*pages, *buttons, wardrobe) && filters(wardrobe, catalog)
+            && addAccessory(wardrobe,catalog,isolated.path(),bracelet)
+            && navigate(*pages,*buttons,today) && accessories(window,today,catalog,out)
+            && navigate(*pages, *buttons, studio) && studioActions(studio)
+            && accessoryScale(window,studio,catalog,bracelet,out) && flatLayScale(catalog,bracelet,out)
+            && navigate(*pages,*buttons,calendar) && calendarActions(calendar,catalog);
         if (ok) qInfo() << "PASS: navigation, outfits, combined search/category, canvas add/select/drag/transform";
         app.exit(ok ? 0 : 1);
     });

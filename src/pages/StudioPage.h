@@ -18,6 +18,8 @@ public:
     explicit StudioPage(const Catalog& catalog, QWidget* parent = nullptr);
     ~StudioPage() override;
     void loadOutfit(const QStringList& ids);
+public slots:
+    void refreshInventory();
 
 private:
     void refreshLibrary();

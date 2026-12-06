@@ -9,7 +9,7 @@
 #include <QHBoxLayout>
 #include <QStackedWidget>
 
-MainWindow::MainWindow(const Catalog& catalog) {
+MainWindow::MainWindow(Catalog& catalog) {
     setWindowTitle("ClosetLab · 个人数字衣橱");
     setMinimumSize(1100,720);
     resize(1440,900);
@@ -25,7 +25,14 @@ MainWindow::MainWindow(const Catalog& catalog) {
     auto* today = new TodayPage(catalog);
     auto* studio = new StudioPage(catalog);
     pages->addWidget(today);
-    pages->addWidget(new WardrobePage(catalog));
+    auto* wardrobe = new WardrobePage(catalog);
+    pages->addWidget(wardrobe);
+    connect(today, &TodayPage::viewGarmentRequested, this, [pages, wardrobe](const QString& id) {
+        pages->setCurrentWidget(wardrobe);
+        wardrobe->showGarment(id);
+    });
+    connect(wardrobe, &WardrobePage::inventoryChanged, today, &TodayPage::refreshInventory);
+    connect(wardrobe, &WardrobePage::inventoryChanged, studio, &StudioPage::refreshInventory);
     pages->addWidget(studio);
     pages->addWidget(new CalendarPage(catalog));
     pages->addWidget(new StylePage(catalog));
