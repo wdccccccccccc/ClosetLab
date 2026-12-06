@@ -1,0 +1,39 @@
+#include "MainWindow.h"
+#include "data/Catalog.h"
+#include "widgets/Sidebar.h"
+#include "pages/TodayPage.h"
+#include "pages/WardrobePage.h"
+#include "pages/StudioPage.h"
+#include "pages/CalendarPage.h"
+#include "pages/StylePage.h"
+#include <QHBoxLayout>
+#include <QStackedWidget>
+
+MainWindow::MainWindow(const Catalog& catalog) {
+    setWindowTitle("ClosetLab · 个人数字衣橱");
+    setMinimumSize(1100,720);
+    resize(1440,900);
+    auto* body = new QWidget;
+    setCentralWidget(body);
+    auto* layout = new QHBoxLayout(body);
+    layout->setContentsMargins(0,0,0,0);
+    layout->setSpacing(0);
+    auto* nav = new Sidebar;
+    auto* pages = new QStackedWidget;
+    layout->addWidget(nav);
+    layout->addWidget(pages,1);
+    auto* today = new TodayPage(catalog);
+    auto* studio = new StudioPage(catalog);
+    pages->addWidget(today);
+    pages->addWidget(new WardrobePage(catalog));
+    pages->addWidget(studio);
+    pages->addWidget(new CalendarPage(catalog));
+    pages->addWidget(new StylePage(catalog));
+    if (!catalog.outfits.isEmpty()) studio->loadOutfit(catalog.outfits.first().items);
+    connect(nav,&Sidebar::navigate,pages,&QStackedWidget::setCurrentIndex);
+    connect(pages,&QStackedWidget::currentChanged,nav,&Sidebar::select);
+    connect(today,&TodayPage::editRequested,this,[studio,pages](const QStringList& ids){
+        studio->loadOutfit(ids);
+        pages->setCurrentWidget(studio);
+    });
+}

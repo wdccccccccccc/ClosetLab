@@ -1,0 +1,130 @@
+#include "StylePage.h"
+
+#include <QColor>
+#include <QFrame>
+#include <QGridLayout>
+#include <QHBoxLayout>
+#include <QLabel>
+#include <QMap>
+#include <QPixmap>
+#include <QScrollArea>
+#include <QSet>
+#include <QVBoxLayout>
+#include <algorithm>
+
+namespace {
+QLabel* label(const QString& value, const char* role) {
+    auto* result = new QLabel(value);
+    result->setTextFormat(Qt::PlainText);
+    result->setWordWrap(true);
+    result->setObjectName(QString::fromLatin1(role));
+    return result;
+}
+QVBoxLayout* section(QVBoxLayout* page, const QString& title) {
+    auto* frame = new QFrame;
+    frame->setObjectName(QStringLiteral("card"));
+    page->addWidget(frame);
+    auto* box = new QVBoxLayout(frame);
+    box->addWidget(label(title, "sectionTitle"));
+    return box;
+}
+QStringList ranked(const QMap<QString, int>& counts) {
+    auto keys = counts.keys();
+    std::stable_sort(keys.begin(), keys.end(), [&counts](const QString& a, const QString& b) {
+        return counts.value(a) > counts.value(b);
+    });
+    return keys;
+}
+QColor swatch(const QString& name) {
+    const QColor parsed(name);
+    if (parsed.isValid()) return parsed;
+    const QList<QPair<QString, QColor>> tones = {
+        {QStringLiteral("米"), QColor("#e1cfb0")}, {QStringLiteral("卡其"), QColor("#b49d7b")},
+        {QStringLiteral("驼"), QColor("#b99167")}, {QStringLiteral("黑"), QColor("#34312e")},
+        {QStringLiteral("白"), QColor("#f4efe6")}, {QStringLiteral("灰"), QColor("#9b9996")},
+        {QStringLiteral("蓝"), QColor("#748ba2")}, {QStringLiteral("绿"), QColor("#899478")},
+        {QStringLiteral("棕"), QColor("#896754")}, {QStringLiteral("咖"), QColor("#795d50")},
+        {QStringLiteral("红"), QColor("#ab635d")}, {QStringLiteral("粉"), QColor("#d5a7a2")},
+        {QStringLiteral("黄"), QColor("#d7b66d")}, {QStringLiteral("紫"), QColor("#a899b6")}
+    };
+    for (const auto& tone : tones) if (name.contains(tone.first)) return tone.second;
+    return {};
+}
+}
+
+StylePage::StylePage(const Catalog& catalog, QWidget* parent) : QWidget(parent) {
+    auto* root = new QVBoxLayout(this);
+    auto* scroll = new QScrollArea;
+    scroll->setFrameShape(QFrame::NoFrame);
+    scroll->setWidgetResizable(true);
+    root->addWidget(scroll);
+    auto* body = new QWidget;
+    scroll->setWidget(body);
+    auto* page = new QVBoxLayout(body);
+    page->setContentsMargins(16, 16, 16, 16);
+    page->setSpacing(10);
+    page->addWidget(label(QStringLiteral("STYLE NOTES  /  PERSONAL EDIT"), "kicker"));
+    page->addWidget(label(QStringLiteral("个人风格"), "pageTitle"));
+    page->addWidget(label(QStringLiteral("从常用色调与搭配中，发现衣橱的个人印记。"), "muted"));
+    auto* styles = section(page, QStringLiteral("风格偏好"));
+    styles->addWidget(label(QStringLiteral("尚未记录个人风格偏好。"), "muted"));
+    QMap<QString, int> categories, colors, uses;
+    for (const auto& garment : catalog.garments) {
+        if (!garment.category.trimmed().isEmpty()) ++categories[garment.category.trimmed()];
+        if (!garment.color.trimmed().isEmpty()) ++colors[garment.color.trimmed()];
+    }
+    for (const auto& outfit : catalog.outfits) {
+        QSet<QString> seen;
+        for (const auto& id : outfit.items) {
+            if (catalog.find(id) && !seen.contains(id)) {
+                ++uses[id];
+                seen.insert(id);
+            }
+        }
+    }
+    auto* tags = section(page, QStringLiteral("衣橱标签"));
+    QStringList chips;
+    for (const auto& category : ranked(categories).mid(0, 6)) chips << QStringLiteral("%1 · %2 件").arg(category).arg(categories.value(category));
+    tags->addWidget(label(chips.isEmpty() ? QStringLiteral("尚无分类标签") : chips.join(QStringLiteral("     /     ")), "muted"));
+
+    auto* palette = section(page, QStringLiteral("衣橱色板"));
+    auto* grid = new QGridLayout;
+    palette->addLayout(grid);
+    int pos = 0;
+    for (const auto& color : ranked(colors).mid(0, 6)) {
+        auto* cell = new QHBoxLayout;
+        const auto fill = swatch(color);
+        auto* dot = new QFrame;
+        dot->setFixedSize(18, 18);
+        dot->setStyleSheet(QStringLiteral("background:%1;border:1px solid #bbafa2;border-radius:9px;").arg(fill.isValid() ? fill.name() : QStringLiteral("transparent")));
+        cell->addWidget(dot);
+        cell->addWidget(label(color, "muted"), 1);
+        grid->addLayout(cell, pos / 3, pos % 3);
+        ++pos;
+    }
+    if (!pos) palette->addWidget(label(QStringLiteral("尚无颜色记录"), "muted"));
+
+    auto* favorites = section(page, QStringLiteral("搭配中常用的单品"));
+    favorites->addWidget(label(QStringLiteral("按单品在演示搭配中的出现次数排列，不代表实际穿着次数。"), "muted"));
+    auto* row = new QHBoxLayout;
+    favorites->addLayout(row);
+    for (const auto& id : ranked(uses).mid(0, 3)) {
+        const auto* garment = catalog.find(id);
+        if (!garment) continue;
+        auto* tile = new QVBoxLayout;
+        row->addLayout(tile, 1);
+        auto* image = new QLabel;
+        image->setAlignment(Qt::AlignCenter);
+        const auto pix = catalog.pixmap(*garment, QSize(108, 144));
+        if (!pix.isNull()) image->setPixmap(pix);
+        else image->setText(QStringLiteral("暂无图片"));
+        tile->addWidget(image);
+        auto* caption = label(QStringLiteral("%1 · %2 套").arg(garment->name).arg(uses.value(id)), "muted");
+        caption->setAlignment(Qt::AlignCenter);
+        tile->addWidget(caption);
+    }
+    if (uses.isEmpty()) favorites->addWidget(label(QStringLiteral("暂无可统计的搭配单品"), "muted"));
+    auto* insights = section(page, QStringLiteral("统计分析"));
+    insights->addWidget(label(QStringLiteral("分析预留区 · 后续可按真实穿搭记录查看月度频次与风格变化。"), "muted"));
+    page->addStretch();
+}
