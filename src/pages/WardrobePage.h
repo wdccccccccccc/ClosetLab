@@ -8,6 +8,8 @@ class QLabel;
 class QLineEdit;
 class QGridLayout;
 class QScrollArea;
+class QToolButton;
+class QPushButton;
 
 class WardrobePage : public QWidget {
     Q_OBJECT
@@ -26,7 +28,12 @@ private:
     void addGarment();
     void populateFilters();
     Catalog& catalog_;
-    QComboBox *subcategory_, *season_, *material_, *style_;
+    void resetFilters();
+    void firstPage();
+    QComboBox *subcategory_, *sort_, *pageSize_;
+    QToolButton *season_, *material_, *style_;
+    QPushButton *previous_, *next_;
+    int pageIndex_ = 0;
     QLineEdit* search_;
     QComboBox* category_;
     QComboBox* brand_;

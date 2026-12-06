@@ -122,6 +122,12 @@ bool outfits(MainWindow& window, QWidget* today, const QDir& out) {
     QList<QList<QImage>> seen;
     auto* sheet = today->findChild<EditorialFlatLay*>();
     if (!check(sheet, "missing editorial canvas")) return false;
+    auto* pieces = today->findChild<QListWidget*>("todayPieceList");
+    auto* nextPersonal = today->findChild<QAbstractButton*>("todayNextOutfit");
+    if (!check(pieces && pieces->count()==0 && nextPersonal && !nextPersonal->isEnabled(), "empty personal wardrobe must not recommend sample garments")) return false;
+    auto* example = today->findChild<QAbstractButton*>("todayAlternative");
+    if (!check(example && example->isVisible(), "missing explicit example outfit entry")) return false;
+    QTest::mouseClick(example, Qt::LeftButton);
     QSet<QString> modes;
     for (int i = 0; i < 4; ++i) {
         if (i) {
@@ -257,8 +263,11 @@ bool accessories(MainWindow& window, TodayPage* today, const Catalog& catalog, c
     auto* edgeNext=edge.findChild<QAbstractButton*>("todayNextAccessory"); auto* edgeName=edge.findChild<QLabel*>("todayAccessoryName");
     auto* edgeView=edge.findChild<QAbstractButton*>("todayViewAccessory");
     if (!check(edgeNext && edgeName && edgeView && !edgeNext->isEnabled() && !edgeView->isEnabled() && edgeName->property("garmentId").toString().isEmpty(),"empty recommendation state")) return false;
-    const auto* one=catalog.find(*seen.begin()); small.garments.append(*one); edge.refreshInventory();
-    return check(!edgeNext->isEnabled() && edgeView->isEnabled() && edgeName->property("garmentId").toString()==one->id,"single recommendation state");
+    const QString personalId = catalog.garments.last().id;
+    if (!check(catalog.isPersonal(personalId) && seen.contains(personalId), "added bracelet missing from accessory rotation")) return false;
+    small.garments.append(*catalog.find(personalId));
+    edge.refreshInventory();
+    return check(!edgeNext->isEnabled() && edgeView->isEnabled() && edgeName->property("garmentId").toString()==personalId,"single recommendation state");
 }
 
 bool addAccessory(WardrobePage* wardrobe, Catalog& catalog, const QString& root, QString& id) {

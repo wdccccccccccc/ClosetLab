@@ -13,6 +13,8 @@ class InspirationPage : public QWidget {
     Q_OBJECT
 public:
     explicit InspirationPage(const QString& root = QString(), bool testMode = false, QWidget* parent = nullptr);
+    const Look* firstReference() const;
+    bool openReference(const QString& id);
 signals:
     void transferRequested(const LookTransfer& transfer);
 protected:

@@ -36,9 +36,20 @@ MainWindow::MainWindow(Catalog& catalog, const QString& lookRoot, bool lookTestM
     connect(wardrobe, &WardrobePage::inventoryChanged, today, &TodayPage::refreshInventory);
     connect(wardrobe, &WardrobePage::inventoryChanged, studio, &StudioPage::refreshInventory);
     pages->addWidget(studio);
-    pages->addWidget(new CalendarPage(catalog));
+    auto* calendar = new CalendarPage(catalog);
+    pages->addWidget(calendar);
+    calendar->bindStudio(studio);
+    connect(calendar, &CalendarPage::openStudioRequested, this, [=]{ pages->setCurrentWidget(studio); });
+    connect(studio, &StudioPage::openCalendarRequested, this, [=]{ pages->setCurrentWidget(calendar); });
+    connect(today, &TodayPage::calendarSaveRequested, calendar, &CalendarPage::saveFromToday);
     pages->addWidget(new StylePage(catalog));
-    pages->addWidget(new InspirationPage(lookRoot, lookTestMode));
+    auto* inspiration = new InspirationPage(lookRoot, lookTestMode);
+    pages->addWidget(inspiration);
+    if (const auto* look = inspiration->firstReference()) today->setReference(*look);
+    connect(today, &TodayPage::referenceRequested, this, [=]{
+        if (const auto* look = inspiration->firstReference()) inspiration->openReference(look->id);
+        pages->setCurrentWidget(inspiration);
+    });
     if (!catalog.outfits.isEmpty()) studio->loadOutfit(catalog.outfits.first().items);
     connect(nav,&Sidebar::navigate,pages,&QStackedWidget::setCurrentIndex);
     connect(pages,&QStackedWidget::currentChanged,nav,&Sidebar::select);

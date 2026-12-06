@@ -7,6 +7,7 @@
 #include <QGraphicsView>
 #include <QHBoxLayout>
 #include <QIcon>
+#include <QMessageBox>
 #include <QLabel>
 #include <QListWidget>
 #include <QPainter>
@@ -66,7 +67,16 @@ StudioPage::StudioPage(const Catalog& catalog, QWidget* parent)
     root->setSpacing(8);
     root->addWidget(label("STYLE STUDIO", "kicker"));
     root->addWidget(label("搭配工作室", "pageTitle"));
-    root->addWidget(label("从素材库添加单品，拖动到画布上组合你的造型。", "muted"));
+    auto* journal = new QHBoxLayout;
+    root->addLayout(journal);
+    journal->addWidget(label("拖动单品编排画布，保存后可从日历继续编辑。", "muted"), 1);
+    auto* save = new QPushButton("保存到日历");
+    auto* copy = new QPushButton("另存一套");
+    auto* calendar = new QPushButton("查看日历");
+    journal->addWidget(save); journal->addWidget(copy); journal->addWidget(calendar);
+    connect(save, &QPushButton::clicked, this, [this] { emit saveJournalRequested(false); });
+    connect(copy, &QPushButton::clicked, this, [this] { emit saveJournalRequested(true); });
+    connect(calendar, &QPushButton::clicked, this, &StudioPage::openCalendarRequested);
     auto* row = new QHBoxLayout;
     row->setSpacing(10);
     root->addLayout(row, 1);
@@ -259,22 +269,42 @@ void StudioPage::refreshInspector() {
 }
 
 void StudioPage::loadOutfit(const QStringList& ids) {
+    replaceCanvas(journalLayout(ids), {});
+}
+
+QList<JournalLayer> StudioPage::composition() const {
+    QList<JournalLayer> result;
+    for (auto* g : scene_->items(Qt::AscendingOrder))
+        if (auto* item = qgraphicsitem_cast<GarmentItem*>(g))
+            result.append({item->garmentId(), item->pos(), item->scale(), item->rotation(), item->zValue()});
+    return result;
+}
+
+void StudioPage::markSaved(const QString& id) {
+    editingId_ = id;
+    baseline_ = composition();
+}
+
+bool StudioPage::restoreRecord(const JournalRecord& record) {
+    return replaceCanvas(record.layers, record.id);
+}
+
+bool StudioPage::replaceCanvas(const QList<JournalLayer>& layers, const QString& id) {
+    if (composition() != baseline_ && QMessageBox::question(this, "替换画布", "放弃尚未保存的画布修改？", QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes) return false;
     {
         const QSignalBlocker block(scene_);
         scene_->clear();
-    }
-    QList<const Garment*> garments;
-    for (const auto& id : ids) {
-        if (const auto* garment = catalog_.find(id)) garments.append(garment);
-    }
-    if (!garments.isEmpty()) {
-        const int columns = int(std::ceil(std::sqrt(double(garments.size()))));
-        const int rows = int((garments.size() + columns - 1) / columns);
-        const qreal width = scene_->width() / columns, height = scene_->height() / rows;
-        for (qsizetype i = 0; i < garments.size(); ++i) {
-            auto* item = addItem(*garments[i], QPointF((i % columns + 0.5) * width, (i / columns + 0.5) * height));
-            item->setScale(std::clamp(std::min(width / 168, height / 198), 0.25, 1.0));
+        for (const auto& layer : layers) {
+            GarmentItem* item;
+            if (const auto* g = catalog_.find(layer.garmentId)) item = addItem(*g, layer.pos);
+            else {
+                QPixmap tile(156, 186); tile.fill(QColor("#ece5da"));
+                QPainter p(&tile); p.drawText(tile.rect().adjusted(5,5,-5,-5), Qt::AlignCenter | Qt::TextWrapAnywhere, "缺件\n" + layer.garmentId); p.end();
+                item = new GarmentItem(layer.garmentId, tile);
+                item->setToolTip("缺件 · " + layer.garmentId); scene_->addItem(item); item->setPos(layer.pos);
+            }
+            item->setScale(layer.scale); item->setRotation(layer.rotation); item->setZValue(layer.z);
         }
     }
-    refreshInspector();
+    markSaved(id); refreshInspector(); return true;
 }

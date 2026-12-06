@@ -1,6 +1,7 @@
 #pragma once
 
 #include "data/Catalog.h"
+#include "data/JournalStore.h"
 #include <QStringList>
 #include <QWidget>
 
@@ -18,10 +19,20 @@ public:
     explicit StudioPage(const Catalog& catalog, QWidget* parent = nullptr);
     ~StudioPage() override;
     void loadOutfit(const QStringList& ids);
+    QList<JournalLayer> composition() const;
+    bool restoreRecord(const JournalRecord& record);
+    void markSaved(const QString& id);
+    QString editingId() const { return editingId_; }
+signals:
+    void saveJournalRequested(bool asCopy);
+    void openCalendarRequested();
 public slots:
     void refreshInventory();
 
 private:
+    bool replaceCanvas(const QList<JournalLayer>& layers, const QString& id);
+    QString editingId_;
+    QList<JournalLayer> baseline_;
     void refreshLibrary();
     void addSelected();
     GarmentItem* addItem(const Garment& garment, const QPointF& center);

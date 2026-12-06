@@ -64,9 +64,9 @@ public:
             full_->setAlignment(Qt::AlignCenter);
             full_->setAttribute(Qt::WA_TransparentForMouseEvents);
         }
-        if (test) {
-            auto* badge = new QLabel(QStringLiteral("测试图片"), this);
-            badge->setObjectName("inspirationTestBadge");
+        if (!thumbnail && (test || look.review == "local-research")) {
+            auto* badge = new QLabel(test ? QStringLiteral("测试图片") : QStringLiteral("本地研究 · 权利待核验"), this);
+            badge->setObjectName(test ? "inspirationTestBadge" : "inspirationResearchBadge");
             badge->setStyleSheet("background:#404637;color:white;padding:3px 7px;border-radius:2px;");
             badge->adjustSize();
             badge->move(8, 8);
@@ -147,6 +147,17 @@ InspirationPage::InspirationPage(const QString& root, bool testMode, QWidget* pa
     list_->viewport()->installEventFilter(this); rebuild();
 }
 
+const Look* InspirationPage::firstReference() const {
+    return catalog_.looks().isEmpty() ? nullptr : &catalog_.looks().first();
+}
+
+bool InspirationPage::openReference(const QString& id) {
+    if (!catalog_.find(id)) return false;
+    if (detail_) showList();
+    showDetail(id);
+    return true;
+}
+
 bool InspirationPage::eventFilter(QObject* watched, QEvent* event) {
     if (watched == list_->viewport() && event->type() == QEvent::Resize) arrange();
     return QWidget::eventFilter(watched,event);
@@ -174,6 +185,12 @@ void InspirationPage::rebuild() {
         auto* card = new QFrame; card->setObjectName("card"); auto* box = new QVBoxLayout(card);
         box->setContentsMargins(6,6,6,8); box->setSpacing(6);
         auto* photo = new Photo(look,catalog_.testMode(),true); photo->setObjectName("inspirationCard_"+look.id); box->addWidget(photo);
+        if (catalog_.testMode() || look.review == "local-research") {
+            auto* badge = new QLabel(catalog_.testMode() ? "测试图片" : "本地研究 · 权利待核验", card);
+            badge->setObjectName(catalog_.testMode() ? "inspirationTestBadge" : "inspirationResearchBadge");
+            badge->setStyleSheet("background:#404637;color:white;padding:3px 7px;border-radius:2px;");
+            box->addWidget(badge, 0, Qt::AlignLeft);
+        }
         auto* title = button(look.title,"inspirationTitle_"+look.id); title->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Fixed);
         title->setToolTip(look.title); title->setStyleSheet("text-align:left;border:none;background:transparent;font-weight:bold;padding:2px;"); box->addWidget(title);
         box->addWidget(label(tags(look.styles),"muted"));
@@ -233,7 +250,10 @@ void InspirationPage::showDetail(const QString& id) {
     for (const auto& item : look->items) {
         auto* card = new QFrame; card->setObjectName("card"); auto* itemBox = new QVBoxLayout(card);
         itemBox->addWidget(label(item.name,"sectionTitle")); QStringList info{item.category,item.subcategory,item.color,item.material}; info.removeAll({});
-        itemBox->addWidget(label(tags(info),"muted")); itemBox->addWidget(label("搭配作用："+item.role)); itemBox->addWidget(label("穿法："+item.wearing)); box->addWidget(card);
+        itemBox->addWidget(label(tags(info),"muted"));
+        if (!item.role.isEmpty()) itemBox->addWidget(label("搭配作用："+item.role));
+        if (!item.wearing.isEmpty()) itemBox->addWidget(label("穿法："+item.wearing));
+        box->addWidget(card);
     }
     box->addWidget(label("影像来源与署名","sectionTitle")); field("摄影",look->photographer); field("发布者",look->publisher); field("来源",look->source); field("署名",look->attribution);
     auto* transfer = button("用我的衣服搭一套","inspirationTransfer"); box->addWidget(transfer,0,Qt::AlignLeft);

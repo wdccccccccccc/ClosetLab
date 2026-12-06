@@ -77,6 +77,39 @@ bool decode(const QJsonObject& o, const QString& root, bool testMode, Look& l) {
 }
 
 LookCatalog::LookCatalog(const QString& directory, bool testMode) : testMode_(testMode) {
+#ifdef CLOSETLAB_LOCAL_LOOK_ROOT
+    if (directory.isEmpty() && !testMode) {
+        const QFileInfo localBase(QString::fromUtf8(CLOSETLAB_LOCAL_LOOK_ROOT));
+        const QString localRoot = localBase.canonicalFilePath();
+        QString index;
+        if (localBase.isDir() && !localBase.isSymLink() && !localBase.isJunction() && pathFor(localRoot, "research.json", index)) {
+            QFile file(index);
+            if (file.open(QIODevice::ReadOnly)) {
+                const auto rows = QJsonDocument::fromJson(file.readAll()).array();
+                for (const auto row : rows) {
+                    const auto o = row.toObject();
+                    Look look;
+                    look.id = o["id"].toString(); look.title = o["title"].toString();
+                    const QString image = o["image"].toString();
+                    if (!look.id.startsWith("local-") || find(look.id) || look.title.isEmpty() || !image.endsWith(".png") || !pathFor(localRoot,image,look.image)) continue;
+                    QFile preview(look.image); QCryptographicHash digest(QCryptographicHash::Sha256);
+                    look.sha256 = o["previewHash"].toString();
+                    if (!preview.open(QIODevice::ReadOnly) || !digest.addData(&preview) || QString::fromLatin1(digest.result().toHex()) != look.sha256) continue;
+                    look.review = "local-research"; look.rights.status = "unverified";
+                    look.source = QStringLiteral("本地参考文件：") + o["file"].toString();
+                    look.description = o["reason"].toString(); look.wearing = o["wearing"].toString();
+                    look.styles.append(o["style"].toString());
+                    for (const auto item : o["items"].toArray()) {
+                        const auto fields = item.toArray();
+                        if (fields.size() == 3) look.items.append({look.id + "-" + QString::number(look.items.size()+1), fields[0].toString(), fields[1].toString(), {}, fields[2].toString(), {}, {}, {}});
+                    }
+                    looks_.append(look);
+                }
+            }
+        }
+        if (!looks_.isEmpty()) return;
+    }
+#endif
     const QFileInfo base(directory.isEmpty() ? QCoreApplication::applicationDirPath() + "/resources/looks" : directory);
     const QString root = base.canonicalFilePath();
     QString path;

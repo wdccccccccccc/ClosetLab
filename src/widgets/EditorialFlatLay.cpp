@@ -53,6 +53,10 @@ QList<Slot> compose(Mode mode, const QList<Role>& roles) {
         regular &= s.w > 0 && !seen.contains(r);
         seen.insert(r); result.append(s);
     }
+    if (regular && seen.contains(Bag) && seen.contains(Accent)) {
+        result[roles.indexOf(Bag)] = {.53,.02,.24,.32,3};
+        result[roles.indexOf(Accent)] = {.78,.04,.20,.28,7};
+    }
     if (regular || roles.isEmpty()) return result;
     result.clear();
     const int n = roles.size(), cols = int(std::ceil(std::sqrt(n*1.35))), rows = (n+cols-1)/cols;

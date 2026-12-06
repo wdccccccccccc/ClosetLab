@@ -14,6 +14,7 @@
 #include <QLockFile>
 #include <QSaveFile>
 #include <QStandardPaths>
+#include <QRegularExpression>
 #include <QUuid>
 
 namespace {
@@ -24,7 +25,18 @@ QDir catalogDir() {
 Garment decode(const QJsonObject& o) {
     Garment g{o["id"].toString(), o["name"].toString(), o["category"].toString(), o["color"].toString(),
               o["brand"].toString(), o["image"].toString(), o["subcategory"].toString(), o["season"].toString(), o["material"].toString()};
-    for (const auto tag : o["styleTags"].toArray()) if (tag.isString()) g.styleTags.append(tag.toString());
+    auto list = [](const QJsonValue& value) {
+        if (value.isString()) return Catalog::values(value.toString());
+        QStringList result;
+        for (const auto item : value.toArray()) {
+            const auto text = item.toString().trimmed();
+            if (!text.isEmpty() && !result.contains(text)) result.append(text);
+        }
+        return result;
+    };
+    g.season = list(o.contains("seasons") ? o["seasons"] : o["season"]).join("、");
+    g.material = list(o.contains("materials") ? o["materials"] : o["material"]).join("、");
+    g.styleTags = list(o["styleTags"]);
     if (g.category == "包包及配饰") {
         const auto path = QDir::fromNativeSeparators(o["sourcePath"].toString());
         g.category = path.contains("/bags/") ? "包袋" : "配饰";
@@ -54,7 +66,11 @@ Catalog::Catalog(const QString& userDataRoot)
     : userRoot_(userDataRoot.isEmpty() ? QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation) : userDataRoot) {
     QJsonArray entries;
     if (readUser(QDir(userRoot_).filePath("wardrobe.json"), entries)) {
-        for (const auto entry : entries) garments.append(decode(entry.toObject()));
+        for (const auto entry : entries) {
+            const auto garment = decode(entry.toObject());
+            personalIds_.insert(garment.id);
+            garments.append(garment);
+        }
     } else qWarning() << "Invalid user wardrobe; changes will be blocked.";
     QFile file(catalogDir().filePath(QStringLiteral("catalog.json")));
     if (!file.open(QIODevice::ReadOnly)) {
@@ -72,7 +88,7 @@ Catalog::Catalog(const QString& userDataRoot)
     for (const auto value : root.value("garments").toArray()) {
         const auto o = value.toObject();
         auto g = decode(o);
-        if (g.id.isEmpty() || ids.contains(g.id)) {
+        if (g.id.isEmpty() || ids.contains(g.id) || isPersonal(g.id)) {
             qWarning() << "Empty or duplicate garment ID:" << g.id;
             continue;
         }
@@ -102,7 +118,18 @@ const Garment* Catalog::find(const QString& id) const {
     return nullptr;
 }
 
-QStringList Catalog::categories() { return {"上衣", "下装", "外套", "鞋履", "包袋", "配饰"}; }
+bool Catalog::isPersonal(const QString& id) const { return personalIds_.contains(id); }
+
+QStringList Catalog::values(const QString& text) {
+    QStringList result;
+    for (const auto& part : text.split(QRegularExpression("[,，、;；]+"), Qt::SkipEmptyParts)) {
+        const auto value = part.trimmed();
+        if (!value.isEmpty() && !result.contains(value)) result.append(value);
+    }
+    return result;
+}
+
+QStringList Catalog::categories() { return {"上衣", "下装", "外套", "连衣裙", "鞋履", "包袋", "配饰"}; }
 
 QStringList Catalog::subcategories(const QString& category) {
     if (category == "包袋") return {"双肩包", "单肩包", "手提包", "斜挎包", "托特包"};
@@ -136,14 +163,15 @@ bool Catalog::addGarment(Garment g, const QString& sourceImage, QString* id, QSt
             return fail("无法保存图片副本。");
     }
     entries.append(QJsonObject{{"id",g.id},{"name",g.name},{"category",g.category},{"subcategory",g.subcategory},
-                               {"color",g.color},{"brand",g.brand},{"image",g.image},{"season",g.season},
-                               {"material",g.material},{"styleTags",QJsonArray::fromStringList(g.styleTags)}});
+                               {"color",g.color},{"brand",g.brand},{"image",g.image},{"seasons",QJsonArray::fromStringList(values(g.season))},
+                               {"materials",QJsonArray::fromStringList(values(g.material))},{"styleTags",QJsonArray::fromStringList(g.styleTags)}});
     const auto data = QJsonDocument(entries).toJson();
     QSaveFile file(path);
     if (!file.open(QIODevice::WriteOnly) || file.write(data) != data.size() || !file.commit()) {
         if (!g.image.isEmpty()) QFile::remove(dir.filePath(g.image));
         return fail("衣橱保存失败，原记录未改动。");
     }
+    personalIds_.insert(g.id);
     garments.append(g);
     if (id) *id = g.id;
     return true;

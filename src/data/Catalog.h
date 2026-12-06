@@ -4,6 +4,7 @@
 #include <QList>
 #include <QPixmap>
 #include <QSize>
+#include <QSet>
 #include <QStringList>
 
 struct Garment {
@@ -33,6 +34,8 @@ public:
     QList<Garment> garments;
     QList<Outfit> outfits;
     const Garment* find(const QString&) const;
+    bool isPersonal(const QString& id) const;
+    static QStringList values(const QString& text);
     QPixmap pixmap(const Garment&, QSize) const;
     QString imagePath(const Garment&) const;
     static QStringList categories();
@@ -40,4 +43,5 @@ public:
     bool addGarment(Garment garment, const QString& sourceImage, QString* id = nullptr, QString* error = nullptr);
 private:
     QString userRoot_;
+    QSet<QString> personalIds_;
 };

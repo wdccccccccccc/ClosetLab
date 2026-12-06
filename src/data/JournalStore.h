@@ -1,0 +1,35 @@
+#pragma once
+#include <QDate>
+#include <QPointF>
+#include <QStringList>
+#include <QByteArray>
+
+struct JournalLayer {
+    QString garmentId;
+    QPointF pos;
+    double scale = 1, rotation = 0, z = 0;
+    bool operator==(const JournalLayer& b) const {
+        return garmentId == b.garmentId && pos == b.pos && scale == b.scale && rotation == b.rotation && z == b.z;
+    }
+};
+struct JournalRecord {
+    QString id, title;
+    QDate date;
+    QList<JournalLayer> layers;
+};
+QList<JournalLayer> journalLayout(const QStringList& ids);
+class JournalStore {
+public:
+    explicit JournalStore(const QString& directory = {});
+    const QList<JournalRecord>& records() const { return records_; }
+    QString error() const { return error_; }
+    const JournalRecord* find(const QString& id) const;
+    bool save(JournalRecord& record);
+    bool remove(const QString& id);
+private:
+    bool commit(const QList<JournalRecord>& next);
+    QList<JournalRecord> records_;
+    QString path_, error_;
+    QByteArray snapshot_;
+    bool valid_ = false, existed_ = false;
+};
