@@ -12,7 +12,7 @@ set(CMAKE_AUTORCC ON)
 set(closet_ui_sources src/MainWindow.cpp src/widgets/Sidebar.cpp
   src/data/Catalog.cpp src/widgets/EditorialFlatLay.cpp src/widgets/GarmentItem.cpp src/pages/TodayPage.cpp
   src/pages/WardrobePage.cpp src/pages/StudioPage.cpp src/pages/CalendarPage.cpp
-  src/pages/StylePage.cpp resources/styles.qrc)
+  src/pages/StylePage.cpp src/pages/InspirationPage.cpp src/data/LookCatalog.cpp resources/styles.qrc)
 qt_add_executable(ClosetLab WIN32 src/main.cpp ${closet_ui_sources})
 target_include_directories(ClosetLab PRIVATE src)
 target_link_libraries(ClosetLab PRIVATE Qt6::Widgets)
@@ -21,7 +21,10 @@ if(MSVC)
 endif()
 add_custom_target(sync_catalog ALL
   COMMAND ${CMAKE_COMMAND} -E copy_directory "${CMAKE_CURRENT_SOURCE_DIR}/resources/catalog" "$<TARGET_FILE_DIR:ClosetLab>/resources/catalog" VERBATIM)
-add_dependencies(ClosetLab sync_catalog)
+find_package(Python3 REQUIRED COMPONENTS Interpreter)
+add_custom_target(sync_looks ALL
+  COMMAND ${Python3_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/tools/package_looks.py" "${CMAKE_CURRENT_SOURCE_DIR}/resources/looks" "$<TARGET_FILE_DIR:ClosetLab>/resources/looks" VERBATIM)
+add_dependencies(ClosetLab sync_catalog sync_looks)
 
 option(CLOSETLAB_BUILD_ACCEPTANCE "Build the desktop asset acceptance tool" OFF)
 if(CLOSETLAB_BUILD_ACCEPTANCE)
@@ -33,4 +36,11 @@ if(CLOSETLAB_BUILD_ACCEPTANCE)
     target_compile_options(asset_acceptance PRIVATE /utf-8)
   endif()
   add_dependencies(asset_acceptance sync_catalog)
+  add_executable(inspiration_acceptance tests/inspiration_acceptance.cpp ${closet_ui_sources})
+  target_include_directories(inspiration_acceptance PRIVATE src)
+  target_link_libraries(inspiration_acceptance PRIVATE Qt6::Widgets Qt6::Test)
+  if(MSVC)
+    target_compile_options(inspiration_acceptance PRIVATE /utf-8)
+  endif()
+  add_dependencies(inspiration_acceptance sync_catalog sync_looks)
 endif()

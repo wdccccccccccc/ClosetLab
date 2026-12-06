@@ -17,7 +17,7 @@ Sidebar::Sidebar() : buttons_(new QButtonGroup(this)) {
     strap->setObjectName("kicker");
     layout->addWidget(strap);
     layout->addSpacing(42);
-    const QStringList labels = {"TODAY\n今日穿搭", "WARDROBE\n我的衣橱", "STUDIO\n搭配创作", "CALENDAR\n穿搭日历", "MY STYLE\n个人风格"};
+    const QStringList labels = {"TODAY\n今日穿搭", "WARDROBE\n我的衣橱", "STUDIO\n搭配创作", "CALENDAR\n穿搭日历", "MY STYLE\n个人风格", "INSPIRATION\n穿搭灵感"};
     for (int i=0; i<labels.size(); ++i) {
         auto* button = new QPushButton(labels[i]);
         button->setCheckable(true);

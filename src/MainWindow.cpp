@@ -9,7 +9,9 @@
 #include <QHBoxLayout>
 #include <QStackedWidget>
 
-MainWindow::MainWindow(Catalog& catalog) {
+#include "pages/InspirationPage.h"
+
+MainWindow::MainWindow(Catalog& catalog, const QString& lookRoot, bool lookTestMode) {
     setWindowTitle("ClosetLab · 个人数字衣橱");
     setMinimumSize(1100,720);
     resize(1440,900);
@@ -36,6 +38,7 @@ MainWindow::MainWindow(Catalog& catalog) {
     pages->addWidget(studio);
     pages->addWidget(new CalendarPage(catalog));
     pages->addWidget(new StylePage(catalog));
+    pages->addWidget(new InspirationPage(lookRoot, lookTestMode));
     if (!catalog.outfits.isEmpty()) studio->loadOutfit(catalog.outfits.first().items);
     connect(nav,&Sidebar::navigate,pages,&QStackedWidget::setCurrentIndex);
     connect(pages,&QStackedWidget::currentChanged,nav,&Sidebar::select);
