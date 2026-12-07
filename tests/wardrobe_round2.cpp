@@ -22,6 +22,26 @@ QSet<QString> cards(WardrobePage& page) {
     for (auto* card : page.findChildren<QFrame*>("card")) result.insert(card->property("garmentId").toString());
     return result;
 }
+void verifyPages(WardrobePage& page, const QSet<QString>& expected) {
+    auto* prev=page.findChild<QPushButton*>("wardrobePrevious");
+    auto* next=page.findChild<QPushButton*>("wardrobeNext");
+    auto* size=page.findChild<QComboBox*>("wardrobePageSize");
+    QVERIFY(prev && next && size && !prev->isEnabled());
+    const int perPage=size->currentData().toInt(); QVERIFY(perPage>0);
+    QSet<QString> seen;
+    do {
+        const auto frames=page.findChildren<QFrame*>("card");
+        QCOMPARE(frames.size(),qMin(qsizetype(perPage),expected.size()-seen.size()));
+        for (auto* frame : frames) {
+            const auto id=frame->property("garmentId").toString();
+            QVERIFY2(expected.contains(id) && !seen.contains(id),qPrintable(id)); seen.insert(id);
+        }
+        QCOMPARE(next->isEnabled(),seen.size()<expected.size());
+        if (!next->isEnabled()) break;
+        QTest::mouseClick(next,Qt::LeftButton);
+    } while (true);
+    QCOMPARE(seen,expected);
+}
 QAction* option(WardrobePage& page,const char* box,const QString& value) {
     auto* button=page.findChild<QToolButton*>(box);
     if (button) for (auto* a : button->menu()->actions()) if (a->text()==value) return a;
@@ -54,17 +74,12 @@ private slots:
             brand->setCurrentIndex(i); const auto key=brand->currentData().toString();
             QCOMPARE(expected.value(key).size(),snapshot.value(key));
             QVERIFY(brand->currentText().endsWith(QString("(%1)").arg(snapshot.value(key))));
-            QSet<QString> actual;
-            QVERIFY(!prev->isEnabled());
-            for (int n=0;n<(snapshot.value(key)+11)/12;++n) {
-                auto current=cards(page); QCOMPARE(current.size(),qMin(12,snapshot.value(key)-n*12));
-                QVERIFY(!actual.intersects(current)); actual.unite(current);
-                if (actual.size()<snapshot.value(key)) { QVERIFY(next->isEnabled()); QTest::mouseClick(next,Qt::LeftButton); }
-            }
-            QVERIFY(!next->isEnabled()); QCOMPARE(actual,expected.value(key));
+            verifyPages(page,expected.value(key));
         }
         auto* clear=page.findChild<QPushButton*>("wardrobeClear"); QVERIFY(clear); QTest::mouseClick(clear,Qt::LeftButton);
-        QCOMPARE(brand->currentIndex(),0); QCOMPARE(cards(page).size(),12); QVERIFY(!prev->isEnabled());
+        QCOMPARE(brand->currentIndex(),0);
+        QSet<QString> all; for (const auto& row : rows) all.insert(row.toObject()["id"].toString());
+        QCOMPARE(all.size(),rows.size()); verifyPages(page,all);
     }
     void combinedAndLegacy() {
         QTemporaryDir tmp; QVERIFY(tmp.isValid()); const auto legacy=QUuid::createUuid().toString(QUuid::WithoutBraces);
@@ -74,11 +89,14 @@ private slots:
         Garment g; g.name="组合甲"; g.category="上衣"; g.brand="Dior"; g.season="春、夏"; g.material="棉,麻"; g.styleTags={"通勤","简约"};
         QVERIFY(seed.addGarment(g,{},&a)); QVERIFY(seed.isPersonal(a));
         g.name="组合乙"; g.season="秋"; g.material="麻"; g.styleTags={"通勤"}; QVERIFY(seed.addGarment(g,{},&b));
+        g.name="无季节样本"; g.brand.clear(); g.season.clear(); QString noSeason; QVERIFY(seed.addGarment(g,{},&noSeason));
         Catalog catalog(tmp.path()); QVERIFY(catalog.isPersonal(a) && catalog.isPersonal(b)); QVERIFY(!catalog.isPersonal("unknown"));
         WardrobePage page(catalog); page.show();
         auto* search=page.findChild<QLineEdit*>("wardrobeSearch"); auto* sort=page.findChild<QComboBox*>("wardrobeSort");
         auto* brand=page.findChild<QComboBox*>("wardrobeBrand"); auto* clear=page.findChild<QPushButton*>("wardrobeClear");
-        QVERIFY(search && sort && brand && clear); brand->setCurrentIndex(brand->findData("dior")); QVERIFY(brand->currentText().endsWith("(8)"));
+        QVERIFY(search && sort && brand && clear); brand->setCurrentIndex(brand->findData("dior"));
+        int diorCount=0; for (const auto& garment : catalog.garments) if (garment.brand.simplified().toCaseFolded()=="dior") ++diorCount;
+        QVERIFY(brand->currentText().endsWith(QString("(%1)").arg(diorCount)));
         search->setText("组合 上衣"); sort->setCurrentIndex(1); QCOMPARE(cards(page),(QSet<QString>{a,b,legacy}));
         auto toggle=[&](const char* group,const QString& text){auto* action=option(page,group,text); QVERIFY2(action,qPrintable(text)); action->trigger();};
         toggle("wardrobeSeason","春"); QCOMPARE(cards(page),(QSet<QString>{a}));
@@ -88,10 +106,12 @@ private slots:
         toggle("wardrobeStyle","简约"); QCOMPARE(cards(page),(QSet<QString>{a}));
         toggle("wardrobeStyle","通勤"); QCOMPARE(cards(page),(QSet<QString>{a,b}));
         QTest::mouseClick(clear,Qt::LeftButton); QVERIFY(search->text().isEmpty()); QCOMPARE(sort->currentIndex(),0); QCOMPARE(brand->currentIndex(),0);
-        QCOMPARE(cards(page).size(),catalog.garments.size());
-        QSet<QString> unset;
-        for (const auto& garment : catalog.garments) if (garment.season.isEmpty()) unset.insert(garment.id);
-        QVERIFY(!unset.isEmpty()); toggle("wardrobeSeason","未设置"); QCOMPARE(cards(page),unset);
+        QSet<QString> all, unset;
+        for (const auto& garment : catalog.garments) {
+            all.insert(garment.id); if (Catalog::values(garment.season).isEmpty()) unset.insert(garment.id);
+        }
+        verifyPages(page,all);
+        QVERIFY(unset.contains(noSeason)); toggle("wardrobeSeason","未设置"); verifyPages(page,unset);
         page.showGarment(legacy); QCOMPARE(cards(page),(QSet<QString>{legacy}));
     }
 };

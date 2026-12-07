@@ -136,6 +136,15 @@ bool outfits(MainWindow& window, QWidget* today, const QDir& out) {
     auto* pieces = today->findChild<QListWidget*>("todayPieceList");
     auto* next = today->findChild<QAbstractButton*>("todayNextOutfit");
     if (!check(pieces && pieces->count()>0 && next && next->isEnabled(), "opening Today must immediately show a complete catalog outfit without a click")) return false;
+    const QStringList defaultIds{"top-450259","pants-457973","shoes-11561810700","pack-481359"};
+    QStringList listed;
+    for (int i=0;i<pieces->count();++i) listed << pieces->item(i)->data(Qt::UserRole).toString();
+    auto* view=sheet->findChild<QGraphicsView*>();
+    if (!check(view && view->scene() && listed==defaultIds,"incomplete default Today outfit list")) return false;
+    QStringList displayed;
+    for (auto* item : view->scene()->items()) if (!item->data(0).toString().isEmpty()) displayed << item->data(0).toString();
+    listed.sort(); displayed.sort();
+    if (!check(displayed==listed,"incomplete default Today canvas")) return false;
     QSet<QString> modes;
     for (int i = 0; i < 4; ++i) {
         if (i) {
@@ -183,7 +192,22 @@ bool filters(QWidget* wardrobe, const Catalog& catalog) {
     category->setCurrentIndex(0);
     if (!check(matches(1), "clearing category did not restore search hit")) return false;
     search->clear();
-    return check(matches(int(catalog.garments.size())), "clearing filters did not restore catalog");
+    auto* size=wardrobe->findChild<QComboBox*>("wardrobePageSize");
+    auto* next=wardrobe->findChild<QPushButton*>("wardrobeNext");
+    if (!check(size && next && matches(qMin(int(catalog.garments.size()),size->currentData().toInt())), "clearing filters did not restore first page")) return false;
+    QSet<QString> seen;
+    do {
+        if (!check(QTest::qWaitFor([&]{return !scroll->widget()->findChildren<QFrame*>("card").isEmpty();}),"missing wardrobe page")) return false;
+        for (auto* card : scroll->widget()->findChildren<QFrame*>("card")) {
+            const auto id=card->property("garmentId").toString();
+            auto* image=card->findChild<QLabel*>("catalogImage");
+            if (!check(catalog.find(id) && !seen.contains(id) && image && !image->pixmap().isNull(),"invalid wardrobe card: "+id)) return false;
+            seen.insert(id);
+        }
+        if (!next->isEnabled()) break;
+        QTest::mouseClick(next,Qt::LeftButton);
+    } while (true);
+    return check(seen.size()==catalog.garments.size(),"wardrobe pages omit catalog entries");
 }
 
 QPoint hitPoint(QGraphicsView* view, QGraphicsItem* target) {
@@ -291,13 +315,17 @@ bool addAccessory(WardrobePage* wardrobe, Catalog& catalog, const QString& root,
         auto* category=dlg->findChild<QComboBox*>("garmentCategory"); auto* sub=dlg->findChild<QComboBox*>("garmentSubcategory");
         auto* buttons=dlg->findChild<QDialogButtonBox*>();
         if (!check(category && sub && buttons && buttons->button(QDialogButtonBox::Save),"missing form controls")) {dlg->reject();return;}
-        for (const auto& group : QList<QPair<QString,QStringList>>{{"包袋",{"双肩包","单肩包","手提包","斜挎包","托特包"}},{"配饰",{"帽子","围巾","腰带","首饰","眼镜"}}}) {
+        for (const auto& group : QList<QPair<QString,QStringList>>{{"包袋",{"双肩包","单肩包","手提包","斜挎包","托特包"}},{"配饰",{"帽子","围巾","腰带","首饰","眼镜","手套"}}}) {
             category->setCurrentText(group.first);
             QStringList actual; for (int i=0;i<sub->count();++i) actual<<sub->itemText(i);
             actual.sort(); auto expected=group.second; expected.sort();
             if (!check(actual==expected,"unexpected subcategories for "+group.first)) {dlg->reject();return;}
         }
+        auto* warmth=dlg->findChild<QComboBox*>("garmentWarmth");
+        sub->setCurrentText("手套");
+        if (!check(warmth && warmth->isEnabled() && warmth->findText("厚实")>=0,"glove warmth not editable")) {dlg->reject();return;}
         sub->setCurrentText("首饰");
+        if (!check(!warmth->isEnabled(),"jewelry unexpectedly accepts warmth")) {dlg->reject();return;}
         for (const auto& field: QList<QPair<QString,QString>>{{"garmentName","验收手镯"},{"garmentColor","金色"},{"garmentMaterial","黄铜"},{"garmentSeason","四季"},{"garmentStyleTags","简约,通勤"},{"garmentImage",file}}) {
             auto* input=dlg->findChild<QLineEdit*>(field.first); if (!check(input,"missing field "+field.first)) {dlg->reject();return;} input->setText(field.second);
         }
@@ -380,12 +408,24 @@ bool calendarActions(CalendarPage* page, const Catalog& catalog) {
     return check(day(now) && day(now)->objectName()=="primary","calendar did not return to today");
 }
 
-bool studioActions(QWidget* studio) {
+bool studioActions(QWidget* studio, const Catalog& catalog) {
     auto* view = studio->findChild<QGraphicsView*>();
-    auto* list = studio->findChild<QListWidget*>();
+    auto* list = studio->findChild<QListWidget*>("studioLibrary");
     auto* add = action(studio, "添加到画布");
     if (!check(view && view->scene() && list && list->count() && add, "missing studio controls")) return false;
     auto* scene = view->scene();
+    QSet<QString> libraryIds;
+    for (int i=0;i<list->count();++i) {
+        auto* entry=list->item(i); const auto id=entry->data(Qt::UserRole).toString();
+        if (!check(catalog.find(id) && !libraryIds.contains(id) && !entry->icon().isNull(),"invalid Studio library entry: "+id)) return false;
+        libraryIds.insert(id); list->setCurrentRow(i); QTest::mouseClick(add,Qt::LeftButton);
+        const auto selected=scene->selectedItems();
+        auto* garment=selected.size()==1 ? qgraphicsitem_cast<GarmentItem*>(selected.first()) : nullptr;
+        auto* remove=action(studio,"删除");
+        if (!check(garment && garment->garmentId()==id && !garment->pixmap().isNull() && remove,"cannot place Studio garment: "+id)) return false;
+        QTest::mouseClick(remove,Qt::LeftButton);
+    }
+    if (!check(libraryIds.size()==catalog.garments.size(),"Studio library omits catalog entries")) return false;
     auto* row = list->item(0);
     list->scrollToItem(row);
     QTest::mouseClick(list->viewport(), Qt::LeftButton, {}, list->visualItemRect(row).center());
@@ -459,7 +499,15 @@ int main(int argc, char** argv) {
     Catalog catalog(isolated.path());
     if (catalog.garments.isEmpty()) { qCritical() << "empty runtime catalog"; return 1; }
     const QDir root(app.applicationDirPath() + "/resources/catalog");
-    int accepted = 0;
+    // Original v2 decisions remain mandatory; new entries may display their original photo.
+    QSet<QString> legacyIds{
+        "cap-478306","pack-481359","bag-479281","bag-481610","skirt-453595","pants-456106","pants-436604","pants-457973",
+        "pants-476209","pants-482280","shorts-483914","jacket-419505","jacket-469896","jacket-469292","jacket-488726","jacket-489026",
+        "shoes-11561810700","shoes-11629710800","shoes-12249921025","shoes-13556810850","top-450510","top-444998","top-470191",
+        "top-471668","top-450259","top-465185","top-482766","top-483461","top-469395","top-469052","uniqlo-472902-69","uniqlo-487393-56",
+        "E3366WOMCY_D03S","N2241WOMCY_D001","B6068115","B6048617","B4241900","J13712","uniqlo-488204-69","uniqlo-461505-63",
+        "FS262RS11F001-665","KA9272","FS262SK11F001-100","JN0759","HT7184","FM1331","N4802700","JRDV95006_0000","JRDV95018_0000","JRDV94018_0000"};
+    int accepted = 0, newItems = 0;
     bool valid = true;
     for (const auto& g : catalog.garments) {
         QImageReader reader(root.filePath(g.image));
@@ -468,6 +516,18 @@ int main(int argc, char** argv) {
         }
         const QDir derivatives(root.filePath("images/products/cutouts/v2"));
         QFile manifest(derivatives.filePath(g.id+".json"));
+        if (!legacyIds.remove(g.id)) {
+            ++newItems;
+            if (!manifest.exists()) {
+                QImageReader source(root.filePath(g.image));
+                source.setScaledSize(source.size().scaled(QSize(112,112),Qt::KeepAspectRatio));
+                const auto expected=QPixmap::fromImage(source.read()).toImage();
+                const auto shown=catalog.pixmap(g,{128,128}).toImage();
+                if (!check(!expected.isNull() && shown.size()==expected.size()+QSize(16,16) &&
+                    shown.copy(8,8,expected.width(),expected.height()).convertToFormat(QImage::Format_ARGB32_Premultiplied)==expected.convertToFormat(QImage::Format_ARGB32_Premultiplied),"new catalog photo not rendered: "+g.id)) return 1;
+                continue;
+            }
+        }
         if (!check(manifest.open(QIODevice::ReadOnly),"missing v2 decision for "+g.id)) return 1;
         const auto entry=QJsonDocument::fromJson(manifest.readAll()).object();
         if (entry["status"]!="accepted") continue;
@@ -483,7 +543,8 @@ int main(int argc, char** argv) {
         const auto reference=expected.convertToFormat(QImage::Format_ARGB32_Premultiplied);
         for (int y=0;y<inner.height();++y) if (!check(!memcmp(inner.constScanLine(y),reference.constScanLine(y),inner.width()*4),"display pixels differ from accepted cutout: "+g.id)) return 1;
     }
-    if (!valid || !check(accepted>0,"no accepted v2 images exercised")) return 1;
+    if (!valid || !check(legacyIds.isEmpty(),"missing original catalog IDs: "+QStringList(legacyIds.values()).join(", ")) ||
+        !check(newItems>0,"expanded catalog is missing") || !check(accepted>0,"no accepted v2 images exercised")) return 1;
     qInfo() << "verified v2 display pixels for" << accepted << "garments";
     qInfo() << "decoded all" << catalog.garments.size() << "catalog images";
     MainWindow window(catalog);
@@ -524,7 +585,7 @@ int main(int argc, char** argv) {
             && navigate(*pages, *buttons, wardrobe) && filters(wardrobe, catalog)
             && addAccessory(wardrobe,catalog,isolated.path(),bracelet)
             && navigate(*pages,*buttons,today) && accessories(window,today,catalog,out)
-            && navigate(*pages, *buttons, studio) && studioActions(studio)
+            && navigate(*pages, *buttons, studio) && studioActions(studio,catalog)
             && accessoryScale(window,studio,catalog,bracelet,out) && flatLayScale(catalog,bracelet,out)
             && navigate(*pages,*buttons,calendar) && calendarActions(calendar,catalog);
         if (ok) qInfo() << "PASS: navigation, outfits, combined search/category, canvas add/select/drag/transform";

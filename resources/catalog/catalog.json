@@ -963,6 +963,685 @@
       "sha256": "b422f8cf05eb61b19872421d9cfeb8341119aab341137a08be2f1f0d05624452",
       "pixelSha256": "822d4987fc00162a4fe6ef3f5deaffff7dc48754a34ff2dc33a3d336c0ad27dd",
       "image": "images/products/accessories/项链/Dior-JRDV94018_0000.jpg"
+    },
+    {
+      "id": "exp-goods-487802",
+      "name": "修身有衬手套",
+      "category": "配饰",
+      "subcategory": "手套",
+      "color": "黑色",
+      "sourcePath": "assets/clothing/accessories/gloves/goods_09_487802_3x4.avif",
+      "brand": "UNIQLO",
+      "materials": [
+        "聚酯纤维",
+        "氨纶",
+        "粘胶纤维",
+        "腈纶"
+      ],
+      "seasons": [
+        "冬"
+      ],
+      "styleTags": [
+        "简约"
+      ],
+      "warmth": "适中",
+      "license": "",
+      "format": "AVIF",
+      "size": 3586,
+      "width": 400,
+      "height": 533,
+      "sha256": "7b19761a5bfd0a45bc6b3f137a8a39321311dd7563fad9eb2121e10c853cae3b",
+      "pixelSha256": "66013b777c8a33ae0091ed0391a0b57c726c183e657feb0c1e0f2be085e89cb4",
+      "image": "images/products/accessories/gloves/goods_09_487802_3x4.png"
+    },
+    {
+      "id": "exp-goods-488440",
+      "name": "翻边针织帽",
+      "category": "配饰",
+      "subcategory": "帽子",
+      "color": "浅灰色",
+      "sourcePath": "assets/clothing/accessories/hats/goods_05_488440_3x4.avif",
+      "brand": "UNIQLO",
+      "materials": [
+        "氨纶",
+        "羊毛",
+        "锦纶",
+        "羊绒"
+      ],
+      "seasons": [
+        "秋",
+        "冬"
+      ],
+      "styleTags": [
+        "休闲"
+      ],
+      "warmth": "适中",
+      "license": "",
+      "format": "AVIF",
+      "size": 5055,
+      "width": 400,
+      "height": 533,
+      "sha256": "8a2d4947b8cf346ae7a3035abf6fbd71df25a69ad0518796e89af2eb421e67a9",
+      "pixelSha256": "002fbb23eb161a16c5bc461269a601c524b0354d1e73578543f5f423a9c06df7",
+      "image": "images/products/accessories/hats/goods_05_488440_3x4.png"
+    },
+    {
+      "id": "exp-goods-486203",
+      "name": "格纹流苏围巾",
+      "category": "配饰",
+      "subcategory": "围巾",
+      "color": "浅灰色",
+      "sourcePath": "assets/clothing/accessories/scarves/goods_02_486203_3x4.avif",
+      "brand": "UNIQLO",
+      "materials": [
+        "羊毛",
+        "腈纶"
+      ],
+      "seasons": [
+        "秋",
+        "冬"
+      ],
+      "styleTags": [
+        "经典"
+      ],
+      "warmth": "未知",
+      "license": "",
+      "format": "AVIF",
+      "size": 9770,
+      "width": 400,
+      "height": 533,
+      "sha256": "3434da204b62fcfb2667a4f2332e36b1a38a59ab5593cfbd12a52ebfab8ba19b",
+      "pixelSha256": "b882d85384b2d5d29f41b20c71d826b42944fb25a9f198bc06a2b0068c2c85a7",
+      "image": "images/products/accessories/scarves/goods_02_486203_3x4.png"
+    },
+    {
+      "id": "exp-goods-486760",
+      "name": "浅蓝流苏围巾",
+      "category": "配饰",
+      "subcategory": "围巾",
+      "color": "浅蓝色",
+      "sourcePath": "assets/clothing/accessories/scarves/goods_62_486760_3x4.avif",
+      "brand": "",
+      "materials": [],
+      "seasons": [],
+      "styleTags": [
+        "简约"
+      ],
+      "warmth": "未知",
+      "license": "",
+      "format": "AVIF",
+      "size": 79372,
+      "width": 1500,
+      "height": 2000,
+      "sha256": "b43b5110a1be82ba90580fbc04426f5f64a78c5b12bd4a771e5f671d341d23e0",
+      "pixelSha256": "a7fe88b267c1fa0c5809ffb2bcb64a67ef0a3bf79c651832fd1914b993904c0e",
+      "image": "images/products/accessories/scarves/goods_62_486760_3x4.png"
+    },
+    {
+      "id": "exp-goods-482286",
+      "name": "分层褶裥长裙",
+      "category": "下装",
+      "subcategory": "半身裙",
+      "color": "白色",
+      "sourcePath": "assets/clothing/bottoms/goods_482286_sub14_3x4.avif",
+      "brand": "UNIQLO",
+      "materials": [
+        "聚酯纤维",
+        "棉"
+      ],
+      "seasons": [],
+      "styleTags": [
+        "日常"
+      ],
+      "warmth": "未知",
+      "license": "",
+      "format": "AVIF",
+      "size": 2759,
+      "width": 400,
+      "height": 533,
+      "sha256": "a1f07d1fc966086c74f7e7e18f628e1ecf732ee18a9067aa847cfddaf02827cd",
+      "pixelSha256": "9e5fb2fc59dd26f909bba57214f300599e811e50a52dce7b637e8e5047a30967",
+      "image": "images/products/bottoms/goods_482286_sub14_3x4.png"
+    },
+    {
+      "id": "exp-goods-488008",
+      "name": "褶裥短裙裤",
+      "category": "下装",
+      "subcategory": "裙裤",
+      "color": "米色",
+      "sourcePath": "assets/clothing/bottoms/goods_488008_sub17_3x4.avif",
+      "brand": "UNIQLO",
+      "materials": [
+        "聚酯纤维",
+        "氨纶",
+        "粘胶纤维"
+      ],
+      "seasons": [],
+      "styleTags": [
+        "学院"
+      ],
+      "warmth": "未知",
+      "license": "",
+      "format": "AVIF",
+      "size": 2303,
+      "width": 400,
+      "height": 533,
+      "sha256": "305b1dcb2f82944326c37a2e739301fd021fd2d8da7345e77041b66b48990023",
+      "pixelSha256": "fdcaa3b525a5eb823ff8d62061ddc6f31f0329ffae194c0036107206e17d132d",
+      "image": "images/products/bottoms/goods_488008_sub17_3x4.png"
+    },
+    {
+      "id": "exp-goods-489190",
+      "name": "褶裥宽腿裙裤",
+      "category": "下装",
+      "subcategory": "裙裤",
+      "color": "黑色",
+      "sourcePath": "assets/clothing/bottoms/goods_489190_sub14_3x4.avif",
+      "brand": "UNIQLO",
+      "materials": [
+        "聚酯纤维",
+        "氨纶",
+        "粘胶纤维"
+      ],
+      "seasons": [],
+      "styleTags": [
+        "通勤"
+      ],
+      "warmth": "未知",
+      "license": "",
+      "format": "AVIF",
+      "size": 2214,
+      "width": 400,
+      "height": 533,
+      "sha256": "5d6436827b47c46163a7b3ccc6051787a093b6304a7b52cc83b13329e424fe85",
+      "pixelSha256": "7af313ccb9a9fb111caff9200c476ec8eb516a9ec3547456a863c0e05595c04c",
+      "image": "images/products/bottoms/goods_489190_sub14_3x4.png"
+    },
+    {
+      "id": "exp-goods-494543",
+      "name": "宽松牛仔长裤",
+      "category": "下装",
+      "subcategory": "长裤",
+      "color": "深蓝色",
+      "sourcePath": "assets/clothing/bottoms/goods_494543_sub17_3x4.avif",
+      "brand": "UNIQLO",
+      "materials": [
+        "聚酯纤维",
+        "氨纶",
+        "棉"
+      ],
+      "seasons": [],
+      "styleTags": [
+        "休闲"
+      ],
+      "warmth": "未知",
+      "license": "",
+      "format": "AVIF",
+      "size": 6004,
+      "width": 400,
+      "height": 533,
+      "sha256": "f2ee554887c680d127b405a431042861285154c682e20edab7f13e5f9bff3c82",
+      "pixelSha256": "9bb082e0fcb09f9b2420531a85a4f3fe806a2161b20311d02303613dbcbc7dd0",
+      "image": "images/products/bottoms/goods_494543_sub17_3x4.png"
+    },
+    {
+      "id": "exp-goods-488934",
+      "name": "印花喇叭长裙",
+      "category": "下装",
+      "subcategory": "半身裙",
+      "color": "粉色",
+      "sourcePath": "assets/clothing/bottoms/usgoods_488934_sub14_3x4.avif",
+      "brand": "UNIQLO",
+      "materials": [
+        "聚酯纤维"
+      ],
+      "seasons": [],
+      "styleTags": [
+        "浪漫"
+      ],
+      "warmth": "未知",
+      "license": "",
+      "format": "AVIF",
+      "size": 17083,
+      "width": 400,
+      "height": 533,
+      "sha256": "669a6da864e1340f894223406fa24e56513dbf64b96da2f95102497d42141e76",
+      "pixelSha256": "f17d0ab89744b65005d8f0efb600d5f84bf2ca196018adab0f0b7cb95de0c7ce",
+      "image": "images/products/bottoms/usgoods_488934_sub14_3x4.png"
+    },
+    {
+      "id": "exp-zara-00255157",
+      "name": "无袖拼接中长连衣裙",
+      "category": "连衣裙",
+      "subcategory": "无袖连衣裙",
+      "color": "深灰色",
+      "sourcePath": "assets/clothing/dresses/00255157802-e1.jpg",
+      "brand": "ZARA",
+      "materials": [
+        "羊毛"
+      ],
+      "seasons": [],
+      "styleTags": [
+        "简约",
+        "设计感"
+      ],
+      "warmth": "未知",
+      "license": "",
+      "format": "JPEG",
+      "size": 105244,
+      "width": 1280,
+      "height": 1920,
+      "sha256": "12752379b60d384f681332ee77e7dd673abb615c9a95f807008754c06a992f2b",
+      "pixelSha256": "71b5278bb9f3e063d76359eb77a7f2aca87f84a781f6f9a22994a380bf3710a7",
+      "image": "images/products/dresses/00255157802-e1.jpg"
+    },
+    {
+      "id": "exp-goods-482794",
+      "name": "抽褶吊带连衣裙",
+      "category": "连衣裙",
+      "subcategory": "吊带连衣裙",
+      "color": "米白色",
+      "sourcePath": "assets/clothing/dresses/goods_482794_sub14_3x4.avif",
+      "brand": "",
+      "materials": [],
+      "seasons": [],
+      "styleTags": [
+        "浪漫"
+      ],
+      "warmth": "未知",
+      "license": "",
+      "format": "AVIF",
+      "size": 5453,
+      "width": 400,
+      "height": 533,
+      "sha256": "b6d237225699fa01a432ebeb03c510a3e345d093d1524e74e7e66e98d873eada",
+      "pixelSha256": "a440299aad6249f8246263e76b0a1451715c2f740d698e05afd7cfa4345d598d",
+      "image": "images/products/dresses/goods_482794_sub14_3x4.png"
+    },
+    {
+      "id": "exp-goods-486591",
+      "name": "条纹长袖衬衫",
+      "category": "上衣",
+      "subcategory": "衬衫",
+      "color": "浅蓝色",
+      "sourcePath": "assets/clothing/tops/goods_486591_sub14_3x4.avif",
+      "brand": "UNIQLO",
+      "materials": [
+        "棉"
+      ],
+      "seasons": [],
+      "styleTags": [
+        "通勤"
+      ],
+      "warmth": "未知",
+      "license": "",
+      "format": "AVIF",
+      "size": 3897,
+      "width": 400,
+      "height": 533,
+      "sha256": "6bb23a362121d63b03685887cc9988cc1f5cb6be4057af1116adab55503b117c",
+      "pixelSha256": "90c40541b3345d2a5153e509a74238ee795daf943ce4bd3c992f205811984b27",
+      "image": "images/products/tops/goods_486591_sub14_3x4.png"
+    },
+    {
+      "id": "exp-goods-487423",
+      "name": "双面系带长大衣",
+      "category": "外套",
+      "subcategory": "大衣",
+      "color": "黑色",
+      "sourcePath": "assets/clothing/outerwear/goods_487423_sub14_3x4.avif",
+      "brand": "UNIQLO",
+      "materials": [
+        "聚酯纤维",
+        "羊毛",
+        "锦纶"
+      ],
+      "seasons": [
+        "秋",
+        "冬"
+      ],
+      "styleTags": [
+        "通勤"
+      ],
+      "warmth": "厚实",
+      "license": "",
+      "format": "AVIF",
+      "size": 3468,
+      "width": 400,
+      "height": 533,
+      "sha256": "05ec499637399fc379cae0abc761fae3dcb2c4f8bc75f72cee6704a0e7c6a6a3",
+      "pixelSha256": "3d75e5491bcd027e766fd3a984d57966b8f51c1d99e50abaedc318baec2ce92e",
+      "image": "images/products/outerwear/goods_487423_sub14_3x4.png"
+    },
+    {
+      "id": "exp-goods-487830",
+      "name": "仿羊羔绒翻领短大衣",
+      "category": "外套",
+      "subcategory": "短大衣",
+      "color": "深棕色",
+      "sourcePath": "assets/clothing/outerwear/goods_487830_sub14_3x4.avif",
+      "brand": "UNIQLO",
+      "materials": [
+        "聚酯纤维"
+      ],
+      "seasons": [
+        "秋",
+        "冬"
+      ],
+      "styleTags": [
+        "复古"
+      ],
+      "warmth": "厚实",
+      "license": "",
+      "format": "AVIF",
+      "size": 6091,
+      "width": 400,
+      "height": 533,
+      "sha256": "f9ed56bc0541f91235f8b4c17ba29e97d7209ab8148cd8607c4bab8af91ba707",
+      "pixelSha256": "97ce545171576f0b9f3c0111b056c36b24043bf50ae9a97c1b68af84dac186d5",
+      "image": "images/products/outerwear/goods_487830_sub14_3x4.png"
+    },
+    {
+      "id": "exp-goods-488200",
+      "name": "灯芯绒短夹克",
+      "category": "外套",
+      "subcategory": "夹克",
+      "color": "深灰色",
+      "sourcePath": "assets/clothing/outerwear/goods_488200_sub14_3x4.avif",
+      "brand": "UNIQLO",
+      "materials": [
+        "聚酯纤维",
+        "氨纶",
+        "棉"
+      ],
+      "seasons": [
+        "秋"
+      ],
+      "styleTags": [
+        "休闲"
+      ],
+      "warmth": "适中",
+      "license": "",
+      "format": "AVIF",
+      "size": 7993,
+      "width": 400,
+      "height": 533,
+      "sha256": "46f5bc05f0b986464a3e6fefa3d7f3c78bde926b2c7521ce03ecf8bc74fc0a88",
+      "pixelSha256": "a878099be317079eb01e0bb4f039abc8030dbf9238ac7e2eb7e4ae02faff38a2",
+      "image": "images/products/outerwear/goods_488200_sub14_3x4.png"
+    },
+    {
+      "id": "exp-goods-488723",
+      "name": "绒面连帽夹克",
+      "category": "外套",
+      "subcategory": "夹克",
+      "color": "棕色",
+      "sourcePath": "assets/clothing/outerwear/goods_488723_sub14_3x4.avif",
+      "brand": "",
+      "materials": [],
+      "seasons": [
+        "秋",
+        "冬"
+      ],
+      "styleTags": [
+        "休闲"
+      ],
+      "warmth": "厚实",
+      "license": "",
+      "format": "AVIF",
+      "size": 247939,
+      "width": 1500,
+      "height": 2000,
+      "sha256": "10bfe4eb8b1d693fc0284659a04b9410d40a8e8f4489eaf456af720d0925a617",
+      "pixelSha256": "2181f53653ae4a16e52f03b0704dc742ffda7b982a594851627a8deea2dfa99a",
+      "image": "images/products/outerwear/goods_488723_sub14_3x4.png"
+    },
+    {
+      "id": "exp-goods-489025",
+      "name": "宽松翻领西装外套",
+      "category": "外套",
+      "subcategory": "西装",
+      "color": "灰褐色",
+      "sourcePath": "assets/clothing/outerwear/goods_489025_sub14_3x4.avif",
+      "brand": "UNIQLO",
+      "materials": [
+        "聚酯纤维",
+        "氨纶",
+        "粘胶纤维"
+      ],
+      "seasons": [
+        "春",
+        "秋"
+      ],
+      "styleTags": [
+        "通勤"
+      ],
+      "warmth": "适中",
+      "license": "",
+      "format": "AVIF",
+      "size": 4147,
+      "width": 400,
+      "height": 533,
+      "sha256": "00d2ece2e78945aff91585803656ffc9edece1c99bec2b46c366756fbeab11b8",
+      "pixelSha256": "23c0b7be3e1d5a5b1e095d5003e0da8c5b89bfeb867a7de00bf2a69012f1eb3b",
+      "image": "images/products/outerwear/goods_489025_sub14_3x4.png"
+    },
+    {
+      "id": "exp-goods-489410",
+      "name": "连帽绗缝羽绒短大衣",
+      "category": "外套",
+      "subcategory": "羽绒服",
+      "color": "近黑色",
+      "sourcePath": "assets/clothing/outerwear/goods_489410_sub17_3x4.avif",
+      "brand": "UNIQLO",
+      "materials": [
+        "聚酯纤维",
+        "羽绒",
+        "氨纶"
+      ],
+      "seasons": [
+        "冬"
+      ],
+      "styleTags": [
+        "休闲"
+      ],
+      "warmth": "厚实",
+      "license": "",
+      "format": "AVIF",
+      "size": 8214,
+      "width": 400,
+      "height": 533,
+      "sha256": "0e0734a7936bda1e9b0e03732c44e7b66d4951984f0fc2c992e6d162f131fd73",
+      "pixelSha256": "45814f142424607cb4d568aa9abc6f058e3273b545e91b2f5b46c4fb16f1455b",
+      "image": "images/products/outerwear/goods_489410_sub17_3x4.png"
+    },
+    {
+      "id": "exp-zara-04550163",
+      "name": "拼接府绸衬衫",
+      "category": "上衣",
+      "subcategory": "衬衫",
+      "color": "米色拼深褐色",
+      "sourcePath": "assets/clothing/tops/04550163450-e2.jpg",
+      "brand": "ZARA",
+      "materials": [
+        "棉",
+        "莱赛尔纤维"
+      ],
+      "seasons": [],
+      "styleTags": [
+        "设计感"
+      ],
+      "warmth": "未知",
+      "license": "",
+      "format": "JPEG",
+      "size": 27262,
+      "width": 750,
+      "height": 1125,
+      "sha256": "ada9bf71dfc6a0789fd892b13803592d253631b9204ea761d37aa638354f6ade",
+      "pixelSha256": "72229953b5b49bc33db95baeabe3dc394d815920fe6f2209e967716debe570bc",
+      "image": "images/products/tops/04550163450-e2.jpg"
+    },
+    {
+      "id": "exp-zara-06318346",
+      "name": "仿毛皮荷叶摆夹克",
+      "category": "外套",
+      "subcategory": "夹克",
+      "color": "米白色",
+      "sourcePath": "assets/clothing/outerwear/06318346712-e1.jpg",
+      "brand": "ZARA",
+      "materials": [
+        "仿毛皮"
+      ],
+      "seasons": [],
+      "styleTags": [
+        "复古"
+      ],
+      "warmth": "未知",
+      "license": "",
+      "format": "JPEG",
+      "size": 35624,
+      "width": 1024,
+      "height": 1536,
+      "sha256": "b4e4224b4b66372983aa0d48e8018ced8f9e0982f7e32912b276853dd358c8fc",
+      "pixelSha256": "85fcceea7f48b7e971a5147c32f0a7b5201843646fad632ba8343d5430fbc20e",
+      "image": "images/products/outerwear/06318346712-e1.jpg"
+    },
+    {
+      "id": "exp-goods-485340",
+      "name": "宽松V领针织开衫",
+      "category": "上衣",
+      "subcategory": "开衫",
+      "color": "驼色",
+      "sourcePath": "assets/clothing/tops/goods_485340_sub14_3x4.avif",
+      "brand": "UNIQLO",
+      "materials": [
+        "聚酯纤维",
+        "氨纶",
+        "羊毛",
+        "腈纶"
+      ],
+      "seasons": [
+        "春",
+        "秋"
+      ],
+      "styleTags": [
+        "日常"
+      ],
+      "warmth": "适中",
+      "license": "",
+      "format": "AVIF",
+      "size": 10581,
+      "width": 400,
+      "height": 533,
+      "sha256": "cb6e45ebc1f829eacff42b19f0eac9fcfabff6916830157c6c44c707a7b93194",
+      "pixelSha256": "c1711683594abd0ec2603bb320fbf88398357dc71ee796a430a119e550b13716",
+      "image": "images/products/tops/goods_485340_sub14_3x4.png"
+    },
+    {
+      "id": "exp-goods-486087",
+      "name": "几何花纹圆领针织衫",
+      "category": "上衣",
+      "subcategory": "针织衫",
+      "color": "米色拼粉红色",
+      "sourcePath": "assets/clothing/tops/goods_486087_sub17_3x4.avif",
+      "brand": "",
+      "materials": [],
+      "seasons": [
+        "秋"
+      ],
+      "styleTags": [
+        "复古"
+      ],
+      "warmth": "适中",
+      "license": "",
+      "format": "AVIF",
+      "size": 10156,
+      "width": 400,
+      "height": 533,
+      "sha256": "ce3bf50fb1eff89a3c9d6eb58f0070be364368078939b165646a1e8e59b5059e",
+      "pixelSha256": "3805d32228b424453ab2d70fc073a77c89b1843dc76fb23485ef4e1bddbc9bf7",
+      "image": "images/products/tops/goods_486087_sub17_3x4.png"
+    },
+    {
+      "id": "exp-goods-487121",
+      "name": "小花细肩带背心",
+      "category": "上衣",
+      "subcategory": "吊带背心",
+      "color": "藏蓝色",
+      "sourcePath": "assets/clothing/tops/goods_487121_sub14_3x4.avif",
+      "brand": "UNIQLO",
+      "materials": [
+        "氨纶",
+        "棉"
+      ],
+      "seasons": [
+        "夏"
+      ],
+      "styleTags": [
+        "日常"
+      ],
+      "warmth": "轻薄",
+      "license": "",
+      "format": "AVIF",
+      "size": 12485,
+      "width": 400,
+      "height": 533,
+      "sha256": "cedb6a264a15a10e3e779d224b992e238d44b43b1955f12441305975ea919094",
+      "pixelSha256": "112aae998382f1de8cc7052c0b6bfb54cb8ab3157285b0ac46c83a103e069214",
+      "image": "images/products/tops/goods_487121_sub14_3x4.png"
+    },
+    {
+      "id": "exp-goods-487520",
+      "name": "菱格羊毛羊绒背心",
+      "category": "上衣",
+      "subcategory": "针织背心",
+      "color": "粉色拼酒红色",
+      "sourcePath": "assets/clothing/tops/goods_487520_sub17_3x4.avif",
+      "brand": "UNIQLO",
+      "materials": [
+        "羊毛",
+        "锦纶",
+        "羊绒"
+      ],
+      "seasons": [],
+      "styleTags": [
+        "学院"
+      ],
+      "warmth": "未知",
+      "license": "",
+      "format": "AVIF",
+      "size": 60664,
+      "width": 1500,
+      "height": 2000,
+      "sha256": "e2c479d27a66db14137e32b52847d95d8a429f071c88fc5d40029a73c26bee6f",
+      "pixelSha256": "3e5595fa08871405e77119c3b3bd2faee9350ef49ff339f56a6ce4de40b2ca6a",
+      "image": "images/products/tops/goods_487520_sub17_3x4.png"
+    },
+    {
+      "id": "exp-goods-487908",
+      "name": "罗纹亨利领长袖T恤",
+      "category": "上衣",
+      "subcategory": "长袖上衣",
+      "color": "深棕色",
+      "sourcePath": "assets/clothing/tops/goods_487908_sub17_3x4.avif",
+      "brand": "UNIQLO",
+      "materials": [
+        "氨纶",
+        "棉"
+      ],
+      "seasons": [],
+      "styleTags": [
+        "休闲"
+      ],
+      "warmth": "未知",
+      "license": "",
+      "format": "AVIF",
+      "size": 3567,
+      "width": 400,
+      "height": 533,
+      "sha256": "5c7cedc19ca6a581f15e82f8df7e478f6e98d5fc707539875bd26941eb0fec65",
+      "pixelSha256": "d6d62616e6750511b9bb5682c7751279c6deb615731e4f875b76c898dcf5f92e",
+      "image": "images/products/tops/goods_487908_sub17_3x4.png"
     }
   ],
   "outfits": [
@@ -1030,23 +1709,67 @@
   ],
   "assetAudit": {
     "categories": {
-      "tops": 12,
-      "bottoms": 11,
-      "outerwear": 6,
-      "dresses": 1,
+      "tops": 19,
+      "bottoms": 16,
+      "outerwear": 13,
+      "dresses": 3,
       "shoes": 4,
       "bags": 4,
-      "accessories": 12
+      "accessories": 16
     },
     "formats": {
-      "JPEG": 22,
-      "AVIF": 26,
+      "AVIF": 48,
+      "JPEG": 25,
       "PNG": 2
     },
     "damaged": [],
     "duplicateFiles": [],
     "duplicatePixels": [],
     "files": [
+      {
+        "sourcePath": "assets/clothing/accessories/gloves/goods_09_487802_3x4.avif",
+        "category": "accessories",
+        "size": 3586,
+        "sha256": "7b19761a5bfd0a45bc6b3f137a8a39321311dd7563fad9eb2121e10c853cae3b",
+        "format": "AVIF",
+        "width": 400,
+        "height": 533,
+        "frames": 1,
+        "pixelSha256": "66013b777c8a33ae0091ed0391a0b57c726c183e657feb0c1e0f2be085e89cb4"
+      },
+      {
+        "sourcePath": "assets/clothing/accessories/hats/goods_05_488440_3x4.avif",
+        "category": "accessories",
+        "size": 5055,
+        "sha256": "8a2d4947b8cf346ae7a3035abf6fbd71df25a69ad0518796e89af2eb421e67a9",
+        "format": "AVIF",
+        "width": 400,
+        "height": 533,
+        "frames": 1,
+        "pixelSha256": "002fbb23eb161a16c5bc461269a601c524b0354d1e73578543f5f423a9c06df7"
+      },
+      {
+        "sourcePath": "assets/clothing/accessories/scarves/goods_02_486203_3x4.avif",
+        "category": "accessories",
+        "size": 9770,
+        "sha256": "3434da204b62fcfb2667a4f2332e36b1a38a59ab5593cfbd12a52ebfab8ba19b",
+        "format": "AVIF",
+        "width": 400,
+        "height": 533,
+        "frames": 1,
+        "pixelSha256": "b882d85384b2d5d29f41b20c71d826b42944fb25a9f198bc06a2b0068c2c85a7"
+      },
+      {
+        "sourcePath": "assets/clothing/accessories/scarves/goods_62_486760_3x4.avif",
+        "category": "accessories",
+        "size": 79372,
+        "sha256": "b43b5110a1be82ba90580fbc04426f5f64a78c5b12bd4a771e5f671d341d23e0",
+        "format": "AVIF",
+        "width": 1500,
+        "height": 2000,
+        "frames": 1,
+        "pixelSha256": "a7fe88b267c1fa0c5809ffb2bcb64a67ef0a3bf79c651832fd1914b993904c0e"
+      },
       {
         "sourcePath": "assets/clothing/accessories/帽子/adidas-fm1331.jpg",
         "category": "accessories",
@@ -1312,6 +2035,17 @@
         "pixelSha256": "2c32b75a917f0da95bb0f8b27d4c01551b7a24e665876fb8ba2c57b615733292"
       },
       {
+        "sourcePath": "assets/clothing/bottoms/goods_482286_sub14_3x4.avif",
+        "category": "bottoms",
+        "size": 2759,
+        "sha256": "a1f07d1fc966086c74f7e7e18f628e1ecf732ee18a9067aa847cfddaf02827cd",
+        "format": "AVIF",
+        "width": 400,
+        "height": 533,
+        "frames": 1,
+        "pixelSha256": "9e5fb2fc59dd26f909bba57214f300599e811e50a52dce7b637e8e5047a30967"
+      },
+      {
         "sourcePath": "assets/clothing/bottoms/goods_483914_sub14_3x4.avif",
         "category": "bottoms",
         "size": 58619,
@@ -1334,6 +2068,39 @@
         "pixelSha256": "fe413d86bcaa08aa88c4755efdc6bbe0b152a58698171d784f71172c8791269d"
       },
       {
+        "sourcePath": "assets/clothing/bottoms/goods_488008_sub17_3x4.avif",
+        "category": "bottoms",
+        "size": 2303,
+        "sha256": "305b1dcb2f82944326c37a2e739301fd021fd2d8da7345e77041b66b48990023",
+        "format": "AVIF",
+        "width": 400,
+        "height": 533,
+        "frames": 1,
+        "pixelSha256": "fdcaa3b525a5eb823ff8d62061ddc6f31f0329ffae194c0036107206e17d132d"
+      },
+      {
+        "sourcePath": "assets/clothing/bottoms/goods_489190_sub14_3x4.avif",
+        "category": "bottoms",
+        "size": 2214,
+        "sha256": "5d6436827b47c46163a7b3ccc6051787a093b6304a7b52cc83b13329e424fe85",
+        "format": "AVIF",
+        "width": 400,
+        "height": 533,
+        "frames": 1,
+        "pixelSha256": "7af313ccb9a9fb111caff9200c476ec8eb516a9ec3547456a863c0e05595c04c"
+      },
+      {
+        "sourcePath": "assets/clothing/bottoms/goods_494543_sub17_3x4.avif",
+        "category": "bottoms",
+        "size": 6004,
+        "sha256": "f2ee554887c680d127b405a431042861285154c682e20edab7f13e5f9bff3c82",
+        "format": "AVIF",
+        "width": 400,
+        "height": 533,
+        "frames": 1,
+        "pixelSha256": "9bb082e0fcb09f9b2420531a85a4f3fe806a2161b20311d02303613dbcbc7dd0"
+      },
+      {
         "sourcePath": "assets/clothing/bottoms/goods_69_488204_3x4.jpg",
         "category": "bottoms",
         "size": 131071,
@@ -1345,6 +2112,39 @@
         "pixelSha256": "425907d2eb3fc288595bc0f2c6b3e16335d257c5debf4abdec67f03462d57b4d"
       },
       {
+        "sourcePath": "assets/clothing/bottoms/usgoods_488934_sub14_3x4.avif",
+        "category": "bottoms",
+        "size": 17083,
+        "sha256": "669a6da864e1340f894223406fa24e56513dbf64b96da2f95102497d42141e76",
+        "format": "AVIF",
+        "width": 400,
+        "height": 533,
+        "frames": 1,
+        "pixelSha256": "f17d0ab89744b65005d8f0efb600d5f84bf2ca196018adab0f0b7cb95de0c7ce"
+      },
+      {
+        "sourcePath": "assets/clothing/dresses/00255157802-e1.jpg",
+        "category": "dresses",
+        "size": 105244,
+        "sha256": "12752379b60d384f681332ee77e7dd673abb615c9a95f807008754c06a992f2b",
+        "format": "JPEG",
+        "width": 1280,
+        "height": 1920,
+        "frames": 1,
+        "pixelSha256": "71b5278bb9f3e063d76359eb77a7f2aca87f84a781f6f9a22994a380bf3710a7"
+      },
+      {
+        "sourcePath": "assets/clothing/dresses/goods_482794_sub14_3x4.avif",
+        "category": "dresses",
+        "size": 5453,
+        "sha256": "b6d237225699fa01a432ebeb03c510a3e345d093d1524e74e7e66e98d873eada",
+        "format": "AVIF",
+        "width": 400,
+        "height": 533,
+        "frames": 1,
+        "pixelSha256": "a440299aad6249f8246263e76b0a1451715c2f740d698e05afd7cfa4345d598d"
+      },
+      {
         "sourcePath": "assets/clothing/dresses/goods_63_461505_3x4.jpg",
         "category": "dresses",
         "size": 254031,
@@ -1354,6 +2154,17 @@
         "height": 2000,
         "frames": 1,
         "pixelSha256": "75137dff1b8b40d89e49241c1d32f45af5bc2a23cca2ef969c1e70fada73e732"
+      },
+      {
+        "sourcePath": "assets/clothing/outerwear/06318346712-e1.jpg",
+        "category": "outerwear",
+        "size": 35624,
+        "sha256": "b4e4224b4b66372983aa0d48e8018ced8f9e0982f7e32912b276853dd358c8fc",
+        "format": "JPEG",
+        "width": 1024,
+        "height": 1536,
+        "frames": 1,
+        "pixelSha256": "85fcceea7f48b7e971a5147c32f0a7b5201843646fad632ba8343d5430fbc20e"
       },
       {
         "sourcePath": "assets/clothing/outerwear/adidas-jn0759.png",
@@ -1400,6 +2211,50 @@
         "pixelSha256": "ece47c07c64eee46d0eb02134f2384819628a13d22ca5b35c07dd15541b0cd1f"
       },
       {
+        "sourcePath": "assets/clothing/outerwear/goods_487423_sub14_3x4.avif",
+        "category": "outerwear",
+        "size": 3468,
+        "sha256": "05ec499637399fc379cae0abc761fae3dcb2c4f8bc75f72cee6704a0e7c6a6a3",
+        "format": "AVIF",
+        "width": 400,
+        "height": 533,
+        "frames": 1,
+        "pixelSha256": "3d75e5491bcd027e766fd3a984d57966b8f51c1d99e50abaedc318baec2ce92e"
+      },
+      {
+        "sourcePath": "assets/clothing/outerwear/goods_487830_sub14_3x4.avif",
+        "category": "outerwear",
+        "size": 6091,
+        "sha256": "f9ed56bc0541f91235f8b4c17ba29e97d7209ab8148cd8607c4bab8af91ba707",
+        "format": "AVIF",
+        "width": 400,
+        "height": 533,
+        "frames": 1,
+        "pixelSha256": "97ce545171576f0b9f3c0111b056c36b24043bf50ae9a97c1b68af84dac186d5"
+      },
+      {
+        "sourcePath": "assets/clothing/outerwear/goods_488200_sub14_3x4.avif",
+        "category": "outerwear",
+        "size": 7993,
+        "sha256": "46f5bc05f0b986464a3e6fefa3d7f3c78bde926b2c7521ce03ecf8bc74fc0a88",
+        "format": "AVIF",
+        "width": 400,
+        "height": 533,
+        "frames": 1,
+        "pixelSha256": "a878099be317079eb01e0bb4f039abc8030dbf9238ac7e2eb7e4ae02faff38a2"
+      },
+      {
+        "sourcePath": "assets/clothing/outerwear/goods_488723_sub14_3x4.avif",
+        "category": "outerwear",
+        "size": 247939,
+        "sha256": "10bfe4eb8b1d693fc0284659a04b9410d40a8e8f4489eaf456af720d0925a617",
+        "format": "AVIF",
+        "width": 1500,
+        "height": 2000,
+        "frames": 1,
+        "pixelSha256": "2181f53653ae4a16e52f03b0704dc742ffda7b982a594851627a8deea2dfa99a"
+      },
+      {
         "sourcePath": "assets/clothing/outerwear/goods_488726_sub14_3x4.avif",
         "category": "outerwear",
         "size": 8671,
@@ -1411,6 +2266,17 @@
         "pixelSha256": "ab12c7cb14d9540f31f1eaeab3c2f72216bba86a8975172bde3fc4ebc5b47e95"
       },
       {
+        "sourcePath": "assets/clothing/outerwear/goods_489025_sub14_3x4.avif",
+        "category": "outerwear",
+        "size": 4147,
+        "sha256": "00d2ece2e78945aff91585803656ffc9edece1c99bec2b46c366756fbeab11b8",
+        "format": "AVIF",
+        "width": 400,
+        "height": 533,
+        "frames": 1,
+        "pixelSha256": "23c0b7be3e1d5a5b1e095d5003e0da8c5b89bfeb867a7de00bf2a69012f1eb3b"
+      },
+      {
         "sourcePath": "assets/clothing/outerwear/goods_489026_sub14_3x4.avif",
         "category": "outerwear",
         "size": 22611,
@@ -1420,6 +2286,17 @@
         "height": 533,
         "frames": 1,
         "pixelSha256": "e0b05660b94ced756d78accf188f3f784d567aae9f7da46ba9f4f628661b5dca"
+      },
+      {
+        "sourcePath": "assets/clothing/outerwear/goods_489410_sub17_3x4.avif",
+        "category": "outerwear",
+        "size": 8214,
+        "sha256": "0e0734a7936bda1e9b0e03732c44e7b66d4951984f0fc2c992e6d162f131fd73",
+        "format": "AVIF",
+        "width": 400,
+        "height": 533,
+        "frames": 1,
+        "pixelSha256": "45814f142424607cb4d568aa9abc6f058e3273b545e91b2f5b46c4fb16f1455b"
       },
       {
         "sourcePath": "assets/clothing/shoes/11561810700-e2.jpg",
@@ -1464,6 +2341,17 @@
         "height": 2880,
         "frames": 1,
         "pixelSha256": "9b70fe0f18c5b10937d60f9c9e954e6ec8d1ddce05e975635b045d4b6346571f"
+      },
+      {
+        "sourcePath": "assets/clothing/tops/04550163450-e2.jpg",
+        "category": "tops",
+        "size": 27262,
+        "sha256": "ada9bf71dfc6a0789fd892b13803592d253631b9204ea761d37aa638354f6ade",
+        "format": "JPEG",
+        "width": 750,
+        "height": 1125,
+        "frames": 1,
+        "pixelSha256": "72229953b5b49bc33db95baeabe3dc394d815920fe6f2209e967716debe570bc"
       },
       {
         "sourcePath": "assets/clothing/tops/fila-fs262rs11f001-665.jpg",
@@ -1563,6 +2451,72 @@
         "height": 2000,
         "frames": 1,
         "pixelSha256": "366c5fbc96fadca15c8d0405a9f77ba566d6dc33f627cfb89097e27fc151f90a"
+      },
+      {
+        "sourcePath": "assets/clothing/tops/goods_485340_sub14_3x4.avif",
+        "category": "tops",
+        "size": 10581,
+        "sha256": "cb6e45ebc1f829eacff42b19f0eac9fcfabff6916830157c6c44c707a7b93194",
+        "format": "AVIF",
+        "width": 400,
+        "height": 533,
+        "frames": 1,
+        "pixelSha256": "c1711683594abd0ec2603bb320fbf88398357dc71ee796a430a119e550b13716"
+      },
+      {
+        "sourcePath": "assets/clothing/tops/goods_486087_sub17_3x4.avif",
+        "category": "tops",
+        "size": 10156,
+        "sha256": "ce3bf50fb1eff89a3c9d6eb58f0070be364368078939b165646a1e8e59b5059e",
+        "format": "AVIF",
+        "width": 400,
+        "height": 533,
+        "frames": 1,
+        "pixelSha256": "3805d32228b424453ab2d70fc073a77c89b1843dc76fb23485ef4e1bddbc9bf7"
+      },
+      {
+        "sourcePath": "assets/clothing/tops/goods_486591_sub14_3x4.avif",
+        "category": "tops",
+        "size": 3897,
+        "sha256": "6bb23a362121d63b03685887cc9988cc1f5cb6be4057af1116adab55503b117c",
+        "format": "AVIF",
+        "width": 400,
+        "height": 533,
+        "frames": 1,
+        "pixelSha256": "90c40541b3345d2a5153e509a74238ee795daf943ce4bd3c992f205811984b27"
+      },
+      {
+        "sourcePath": "assets/clothing/tops/goods_487121_sub14_3x4.avif",
+        "category": "tops",
+        "size": 12485,
+        "sha256": "cedb6a264a15a10e3e779d224b992e238d44b43b1955f12441305975ea919094",
+        "format": "AVIF",
+        "width": 400,
+        "height": 533,
+        "frames": 1,
+        "pixelSha256": "112aae998382f1de8cc7052c0b6bfb54cb8ab3157285b0ac46c83a103e069214"
+      },
+      {
+        "sourcePath": "assets/clothing/tops/goods_487520_sub17_3x4.avif",
+        "category": "tops",
+        "size": 60664,
+        "sha256": "e2c479d27a66db14137e32b52847d95d8a429f071c88fc5d40029a73c26bee6f",
+        "format": "AVIF",
+        "width": 1500,
+        "height": 2000,
+        "frames": 1,
+        "pixelSha256": "3e5595fa08871405e77119c3b3bd2faee9350ef49ff339f56a6ce4de40b2ca6a"
+      },
+      {
+        "sourcePath": "assets/clothing/tops/goods_487908_sub17_3x4.avif",
+        "category": "tops",
+        "size": 3567,
+        "sha256": "5c7cedc19ca6a581f15e82f8df7e478f6e98d5fc707539875bd26941eb0fec65",
+        "format": "AVIF",
+        "width": 400,
+        "height": 533,
+        "frames": 1,
+        "pixelSha256": "d6d62616e6750511b9bb5682c7751279c6deb615731e4f875b76c898dcf5f92e"
       },
       {
         "sourcePath": "assets/clothing/tops/goods_67_469395_3x4.avif",

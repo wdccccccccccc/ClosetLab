@@ -39,7 +39,7 @@ QLabel* label(const QString& value, const char* style) {
     return result;
 }
 bool warmthApplies(const QString& category, const QString& subcategory) {
-    return category != "包袋" && (category != "配饰" || subcategory == "帽子" || subcategory == "围巾");
+    return category != "包袋" && (category != "配饰" || subcategory == "帽子" || subcategory == "围巾" || subcategory == "手套");
 }
 QStringList missingFields(const Garment& g) {
     QStringList fields;

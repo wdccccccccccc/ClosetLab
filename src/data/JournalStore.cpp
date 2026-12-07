@@ -35,7 +35,8 @@ bool valid(const JournalRecord& r) {
 }
 }
 JournalStore::JournalStore(const QString& directory) {
-    path_ = QDir(directory.isEmpty() ? QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) : directory).filePath("calendar-journal.json");
+    const QString dataRoot = directory.isEmpty() ? qEnvironmentVariable("CLOSETLAB_DATA_DIR") : directory;
+    path_ = QDir(dataRoot.isEmpty() ? QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) : dataRoot).filePath("calendar-journal.json");
     QFile file(path_);
     existed_ = file.exists();
     if (!existed_) { valid_ = true; return; }

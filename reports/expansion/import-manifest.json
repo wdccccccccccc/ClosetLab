@@ -1,0 +1,929 @@
+{
+  "imported": 25,
+  "matched": 21,
+  "unmatched": [
+    "486760",
+    "482794",
+    "488723",
+    "486087"
+  ],
+  "duplicateAttachmentLines": [
+    2,
+    3
+  ],
+  "oldGarmentsUnchanged": 50,
+  "oldDisplayAndSourceHashesUnchanged": 50,
+  "oldOutfitsUnchanged": 4,
+  "method": "按文件款号匹配附件商品页。色、风格按图片判断；季节为基于可见结构的建议，并非厂家适用温度。面料标签汇总外层、里布与填充的已知纤维；比例与部位按网页原文。不凭编号推断未匹配品牌或成分。",
+  "oldCatalogSha256": "ee57946cb35889e5056389a2b40c9c9d45b24c871032c6354c05d10d4b26f55b",
+  "newCatalogSha256": "a2c52dce14b88898ad48fe38f231ede81933ce4cc2a4673c752fcee3aea72547",
+  "records": [
+    {
+      "id": "exp-goods-487802",
+      "original": "ClosetLab_Asset_Expansion/clothing/accessories/gloves/goods_09_487802_3x4.avif",
+      "sourcePath": "assets/clothing/accessories/gloves/goods_09_487802_3x4.avif",
+      "sha256": "7b19761a5bfd0a45bc6b3f137a8a39321311dd7563fad9eb2121e10c853cae3b",
+      "productCode": "487802",
+      "sourceUrl": "https://www.uniqlo.com/us/en/products/E487802-000/00?colorDisplayCode=09&sizeDisplayCode=004",
+      "attachmentLines": [
+        19
+      ],
+      "matching": "款号精确匹配",
+      "name": "修身有衬手套",
+      "category": "配饰",
+      "subcategory": "手套",
+      "colorFromImage": "黑色",
+      "visualStyle": [
+        "简约"
+      ],
+      "materials": [
+        "聚酯纤维",
+        "氨纶",
+        "粘胶纤维",
+        "腈纶"
+      ],
+      "warmth": "适中",
+      "warmthBasis": "有衬修身手套",
+      "suggestedSeasons": [
+        "冬"
+      ],
+      "pending": [
+        "图片授权"
+      ],
+      "image": "images/products/accessories/gloves/goods_09_487802_3x4.png",
+      "pixelSha256": "66013b777c8a33ae0091ed0391a0b57c726c183e657feb0c1e0f2be085e89cb4",
+      "format": "AVIF",
+      "width": 400,
+      "height": 533
+    },
+    {
+      "id": "exp-goods-488440",
+      "original": "ClosetLab_Asset_Expansion/clothing/accessories/hats/goods_05_488440_3x4.avif",
+      "sourcePath": "assets/clothing/accessories/hats/goods_05_488440_3x4.avif",
+      "sha256": "8a2d4947b8cf346ae7a3035abf6fbd71df25a69ad0518796e89af2eb421e67a9",
+      "productCode": "488440",
+      "sourceUrl": "https://www.uniqlo.com/us/en/products/E488440-000/00?colorDisplayCode=05&sizeDisplayCode=999",
+      "attachmentLines": [
+        18
+      ],
+      "matching": "款号精确匹配",
+      "name": "翻边针织帽",
+      "category": "配饰",
+      "subcategory": "帽子",
+      "colorFromImage": "浅灰色",
+      "visualStyle": [
+        "休闲"
+      ],
+      "materials": [
+        "氨纶",
+        "羊毛",
+        "锦纶",
+        "羊绒"
+      ],
+      "warmth": "适中",
+      "warmthBasis": "翻折罗纹帽边",
+      "suggestedSeasons": [
+        "秋",
+        "冬"
+      ],
+      "pending": [
+        "图片授权"
+      ],
+      "image": "images/products/accessories/hats/goods_05_488440_3x4.png",
+      "pixelSha256": "002fbb23eb161a16c5bc461269a601c524b0354d1e73578543f5f423a9c06df7",
+      "format": "AVIF",
+      "width": 400,
+      "height": 533
+    },
+    {
+      "id": "exp-goods-486203",
+      "original": "ClosetLab_Asset_Expansion/clothing/accessories/scarves/goods_02_486203_3x4.avif",
+      "sourcePath": "assets/clothing/accessories/scarves/goods_02_486203_3x4.avif",
+      "sha256": "3434da204b62fcfb2667a4f2332e36b1a38a59ab5593cfbd12a52ebfab8ba19b",
+      "productCode": "486203",
+      "sourceUrl": "https://www.uniqlo.com/us/en/products/E486203-000/00?colorDisplayCode=02&sizeDisplayCode=999",
+      "attachmentLines": [
+        17
+      ],
+      "matching": "款号精确匹配",
+      "name": "格纹流苏围巾",
+      "category": "配饰",
+      "subcategory": "围巾",
+      "colorFromImage": "浅灰色",
+      "visualStyle": [
+        "经典"
+      ],
+      "materials": [
+        "羊毛",
+        "腈纶"
+      ],
+      "warmth": "未知",
+      "warmthBasis": "待核",
+      "suggestedSeasons": [
+        "秋",
+        "冬"
+      ],
+      "pending": [
+        "厚薄",
+        "图片授权"
+      ],
+      "image": "images/products/accessories/scarves/goods_02_486203_3x4.png",
+      "pixelSha256": "b882d85384b2d5d29f41b20c71d826b42944fb25a9f198bc06a2b0068c2c85a7",
+      "format": "AVIF",
+      "width": 400,
+      "height": 533
+    },
+    {
+      "id": "exp-goods-486760",
+      "original": "ClosetLab_Asset_Expansion/clothing/accessories/scarves/goods_62_486760_3x4.avif",
+      "sourcePath": "assets/clothing/accessories/scarves/goods_62_486760_3x4.avif",
+      "sha256": "b43b5110a1be82ba90580fbc04426f5f64a78c5b12bd4a771e5f671d341d23e0",
+      "productCode": "486760",
+      "sourceUrl": null,
+      "attachmentLines": [],
+      "matching": "附件无此款号",
+      "name": "浅蓝流苏围巾",
+      "category": "配饰",
+      "subcategory": "围巾",
+      "colorFromImage": "浅蓝色",
+      "visualStyle": [
+        "简约"
+      ],
+      "materials": [],
+      "warmth": "未知",
+      "warmthBasis": "待核",
+      "suggestedSeasons": [],
+      "pending": [
+        "品牌",
+        "材质",
+        "厚薄",
+        "季节",
+        "图片授权"
+      ],
+      "image": "images/products/accessories/scarves/goods_62_486760_3x4.png",
+      "pixelSha256": "a7fe88b267c1fa0c5809ffb2bcb64a67ef0a3bf79c651832fd1914b993904c0e",
+      "format": "AVIF",
+      "width": 1500,
+      "height": 2000
+    },
+    {
+      "id": "exp-goods-482286",
+      "original": "ClosetLab_Asset_Expansion/clothing/bottoms/goods_482286_sub14_3x4.avif",
+      "sourcePath": "assets/clothing/bottoms/goods_482286_sub14_3x4.avif",
+      "sha256": "a1f07d1fc966086c74f7e7e18f628e1ecf732ee18a9067aa847cfddaf02827cd",
+      "productCode": "482286",
+      "sourceUrl": "https://www.uniqlo.com/us/en/products/E482286-000/00?colorDisplayCode=00&sizeDisplayCode=003",
+      "attachmentLines": [
+        13
+      ],
+      "matching": "款号精确匹配",
+      "name": "分层褶裥长裙",
+      "category": "下装",
+      "subcategory": "半身裙",
+      "colorFromImage": "白色",
+      "visualStyle": [
+        "日常"
+      ],
+      "materials": [
+        "聚酯纤维",
+        "棉"
+      ],
+      "warmth": "未知",
+      "warmthBasis": "待核",
+      "suggestedSeasons": [],
+      "pending": [
+        "厚薄",
+        "季节",
+        "图片授权"
+      ],
+      "image": "images/products/bottoms/goods_482286_sub14_3x4.png",
+      "pixelSha256": "9e5fb2fc59dd26f909bba57214f300599e811e50a52dce7b637e8e5047a30967",
+      "format": "AVIF",
+      "width": 400,
+      "height": 533
+    },
+    {
+      "id": "exp-goods-488008",
+      "original": "ClosetLab_Asset_Expansion/clothing/bottoms/goods_488008_sub17_3x4.avif",
+      "sourcePath": "assets/clothing/bottoms/goods_488008_sub17_3x4.avif",
+      "sha256": "305b1dcb2f82944326c37a2e739301fd021fd2d8da7345e77041b66b48990023",
+      "productCode": "488008",
+      "sourceUrl": "https://www.uniqlo.com/us/en/products/E488008-000/00?colorDisplayCode=31&sizeDisplayCode=003",
+      "attachmentLines": [
+        12
+      ],
+      "matching": "款号精确匹配",
+      "name": "褶裥短裙裤",
+      "category": "下装",
+      "subcategory": "裙裤",
+      "colorFromImage": "米色",
+      "visualStyle": [
+        "学院"
+      ],
+      "materials": [
+        "聚酯纤维",
+        "氨纶",
+        "粘胶纤维"
+      ],
+      "warmth": "未知",
+      "warmthBasis": "待核",
+      "suggestedSeasons": [],
+      "pending": [
+        "厚薄",
+        "季节",
+        "图片授权"
+      ],
+      "image": "images/products/bottoms/goods_488008_sub17_3x4.png",
+      "pixelSha256": "fdcaa3b525a5eb823ff8d62061ddc6f31f0329ffae194c0036107206e17d132d",
+      "format": "AVIF",
+      "width": 400,
+      "height": 533
+    },
+    {
+      "id": "exp-goods-489190",
+      "original": "ClosetLab_Asset_Expansion/clothing/bottoms/goods_489190_sub14_3x4.avif",
+      "sourcePath": "assets/clothing/bottoms/goods_489190_sub14_3x4.avif",
+      "sha256": "5d6436827b47c46163a7b3ccc6051787a093b6304a7b52cc83b13329e424fe85",
+      "productCode": "489190",
+      "sourceUrl": "https://www.uniqlo.com/us/en/products/E489190-000/00?colorDisplayCode=09&sizeDisplayCode=003",
+      "attachmentLines": [
+        14
+      ],
+      "matching": "款号精确匹配",
+      "name": "褶裥宽腿裙裤",
+      "category": "下装",
+      "subcategory": "裙裤",
+      "colorFromImage": "黑色",
+      "visualStyle": [
+        "通勤"
+      ],
+      "materials": [
+        "聚酯纤维",
+        "氨纶",
+        "粘胶纤维"
+      ],
+      "warmth": "未知",
+      "warmthBasis": "待核",
+      "suggestedSeasons": [],
+      "pending": [
+        "厚薄",
+        "季节",
+        "图片授权"
+      ],
+      "image": "images/products/bottoms/goods_489190_sub14_3x4.png",
+      "pixelSha256": "7af313ccb9a9fb111caff9200c476ec8eb516a9ec3547456a863c0e05595c04c",
+      "format": "AVIF",
+      "width": 400,
+      "height": 533
+    },
+    {
+      "id": "exp-goods-494543",
+      "original": "ClosetLab_Asset_Expansion/clothing/bottoms/goods_494543_sub17_3x4.avif",
+      "sourcePath": "assets/clothing/bottoms/goods_494543_sub17_3x4.avif",
+      "sha256": "f2ee554887c680d127b405a431042861285154c682e20edab7f13e5f9bff3c82",
+      "productCode": "494543",
+      "sourceUrl": "https://www.uniqlo.com/us/en/products/E494543-000/00?colorDisplayCode=69&sizeDisplayCode=003",
+      "attachmentLines": [
+        15
+      ],
+      "matching": "款号精确匹配",
+      "name": "宽松牛仔长裤",
+      "category": "下装",
+      "subcategory": "长裤",
+      "colorFromImage": "深蓝色",
+      "visualStyle": [
+        "休闲"
+      ],
+      "materials": [
+        "聚酯纤维",
+        "氨纶",
+        "棉"
+      ],
+      "warmth": "未知",
+      "warmthBasis": "待核",
+      "suggestedSeasons": [],
+      "pending": [
+        "厚薄",
+        "季节",
+        "图片授权"
+      ],
+      "image": "images/products/bottoms/goods_494543_sub17_3x4.png",
+      "pixelSha256": "9bb082e0fcb09f9b2420531a85a4f3fe806a2161b20311d02303613dbcbc7dd0",
+      "format": "AVIF",
+      "width": 400,
+      "height": 533
+    },
+    {
+      "id": "exp-goods-488934",
+      "original": "ClosetLab_Asset_Expansion/clothing/bottoms/usgoods_488934_sub14_3x4.avif",
+      "sourcePath": "assets/clothing/bottoms/usgoods_488934_sub14_3x4.avif",
+      "sha256": "669a6da864e1340f894223406fa24e56513dbf64b96da2f95102497d42141e76",
+      "productCode": "488934",
+      "sourceUrl": "https://www.uniqlo.com/us/en/products/E488934-000/00?colorDisplayCode=12&sizeDisplayCode=004",
+      "attachmentLines": [
+        16
+      ],
+      "matching": "款号精确匹配",
+      "name": "印花喇叭长裙",
+      "category": "下装",
+      "subcategory": "半身裙",
+      "colorFromImage": "粉色",
+      "visualStyle": [
+        "浪漫"
+      ],
+      "materials": [
+        "聚酯纤维"
+      ],
+      "warmth": "未知",
+      "warmthBasis": "待核",
+      "suggestedSeasons": [],
+      "pending": [
+        "厚薄",
+        "季节",
+        "图片授权"
+      ],
+      "image": "images/products/bottoms/usgoods_488934_sub14_3x4.png",
+      "pixelSha256": "f17d0ab89744b65005d8f0efb600d5f84bf2ca196018adab0f0b7cb95de0c7ce",
+      "format": "AVIF",
+      "width": 400,
+      "height": 533
+    },
+    {
+      "id": "exp-zara-00255157",
+      "original": "ClosetLab_Asset_Expansion/clothing/dresses/00255157802-e1.jpg",
+      "sourcePath": "assets/clothing/dresses/00255157802-e1.jpg",
+      "sha256": "12752379b60d384f681332ee77e7dd673abb615c9a95f807008754c06a992f2b",
+      "productCode": "00255157",
+      "sourceUrl": "https://www.zara.com/jp/en/100-wool-panelled-midi-dress-zara---kolor-p00255157.html?v1=605300941",
+      "attachmentLines": [
+        22
+      ],
+      "matching": "款号精确匹配",
+      "name": "无袖拼接中长连衣裙",
+      "category": "连衣裙",
+      "subcategory": "无袖连衣裙",
+      "colorFromImage": "深灰色",
+      "visualStyle": [
+        "简约",
+        "设计感"
+      ],
+      "materials": [
+        "羊毛"
+      ],
+      "warmth": "未知",
+      "warmthBasis": "待核",
+      "suggestedSeasons": [],
+      "pending": [
+        "厚薄",
+        "季节",
+        "图片授权"
+      ],
+      "image": "images/products/dresses/00255157802-e1.jpg",
+      "pixelSha256": "71b5278bb9f3e063d76359eb77a7f2aca87f84a781f6f9a22994a380bf3710a7",
+      "format": "JPEG",
+      "width": 1280,
+      "height": 1920
+    },
+    {
+      "id": "exp-goods-482794",
+      "original": "ClosetLab_Asset_Expansion/clothing/dresses/goods_482794_sub14_3x4.avif",
+      "sourcePath": "assets/clothing/dresses/goods_482794_sub14_3x4.avif",
+      "sha256": "b6d237225699fa01a432ebeb03c510a3e345d093d1524e74e7e66e98d873eada",
+      "productCode": "482794",
+      "sourceUrl": null,
+      "attachmentLines": [],
+      "matching": "附件无此款号",
+      "name": "抽褶吊带连衣裙",
+      "category": "连衣裙",
+      "subcategory": "吊带连衣裙",
+      "colorFromImage": "米白色",
+      "visualStyle": [
+        "浪漫"
+      ],
+      "materials": [],
+      "warmth": "未知",
+      "warmthBasis": "待核",
+      "suggestedSeasons": [],
+      "pending": [
+        "品牌",
+        "材质",
+        "厚薄",
+        "季节",
+        "图片授权"
+      ],
+      "image": "images/products/dresses/goods_482794_sub14_3x4.png",
+      "pixelSha256": "a440299aad6249f8246263e76b0a1451715c2f740d698e05afd7cfa4345d598d",
+      "format": "AVIF",
+      "width": 400,
+      "height": 533
+    },
+    {
+      "id": "exp-goods-486591",
+      "original": "ClosetLab_Asset_Expansion/clothing/knitwear/goods_486591_sub14_3x4.avif",
+      "sourcePath": "assets/clothing/tops/goods_486591_sub14_3x4.avif",
+      "sha256": "6bb23a362121d63b03685887cc9988cc1f5cb6be4057af1116adab55503b117c",
+      "productCode": "486591",
+      "sourceUrl": "https://www.uniqlo.com/us/en/products/E486591-000/00?colorDisplayCode=63&sizeDisplayCode=004",
+      "attachmentLines": [
+        7
+      ],
+      "matching": "款号精确匹配",
+      "name": "条纹长袖衬衫",
+      "category": "上衣",
+      "subcategory": "衬衫",
+      "colorFromImage": "浅蓝色",
+      "visualStyle": [
+        "通勤"
+      ],
+      "materials": [
+        "棉"
+      ],
+      "warmth": "未知",
+      "warmthBasis": "待核",
+      "suggestedSeasons": [],
+      "pending": [
+        "厚薄",
+        "季节",
+        "图片授权"
+      ],
+      "image": "images/products/tops/goods_486591_sub14_3x4.png",
+      "pixelSha256": "90c40541b3345d2a5153e509a74238ee795daf943ce4bd3c992f205811984b27",
+      "format": "AVIF",
+      "width": 400,
+      "height": 533
+    },
+    {
+      "id": "exp-goods-487423",
+      "original": "ClosetLab_Asset_Expansion/clothing/outerwear/goods_487423_sub14_3x4.avif",
+      "sourcePath": "assets/clothing/outerwear/goods_487423_sub14_3x4.avif",
+      "sha256": "05ec499637399fc379cae0abc761fae3dcb2c4f8bc75f72cee6704a0e7c6a6a3",
+      "productCode": "487423",
+      "sourceUrl": "https://www.uniqlo.com/us/en/products/E487423-000/00?colorDisplayCode=09&sizeDisplayCode=003",
+      "attachmentLines": [
+        6
+      ],
+      "matching": "款号精确匹配",
+      "name": "双面系带长大衣",
+      "category": "外套",
+      "subcategory": "大衣",
+      "colorFromImage": "黑色",
+      "visualStyle": [
+        "通勤"
+      ],
+      "materials": [
+        "聚酯纤维",
+        "羊毛",
+        "锦纶"
+      ],
+      "warmth": "厚实",
+      "warmthBasis": "长款双面大衣结构及含羊毛面料",
+      "suggestedSeasons": [
+        "秋",
+        "冬"
+      ],
+      "pending": [
+        "图片授权"
+      ],
+      "image": "images/products/outerwear/goods_487423_sub14_3x4.png",
+      "pixelSha256": "3d75e5491bcd027e766fd3a984d57966b8f51c1d99e50abaedc318baec2ce92e",
+      "format": "AVIF",
+      "width": 400,
+      "height": 533
+    },
+    {
+      "id": "exp-goods-487830",
+      "original": "ClosetLab_Asset_Expansion/clothing/outerwear/goods_487830_sub14_3x4.avif",
+      "sourcePath": "assets/clothing/outerwear/goods_487830_sub14_3x4.avif",
+      "sha256": "f9ed56bc0541f91235f8b4c17ba29e97d7209ab8148cd8607c4bab8af91ba707",
+      "productCode": "487830",
+      "sourceUrl": "https://www.uniqlo.com/us/en/products/E487830-000/00?colorDisplayCode=37&sizeDisplayCode=003",
+      "attachmentLines": [
+        2,
+        3
+      ],
+      "matching": "款号精确匹配",
+      "name": "仿羊羔绒翻领短大衣",
+      "category": "外套",
+      "subcategory": "短大衣",
+      "colorFromImage": "深棕色",
+      "visualStyle": [
+        "复古"
+      ],
+      "materials": [
+        "聚酯纤维"
+      ],
+      "warmth": "厚实",
+      "warmthBasis": "仿羊羔绒及厚翻领",
+      "suggestedSeasons": [
+        "秋",
+        "冬"
+      ],
+      "pending": [
+        "图片授权"
+      ],
+      "image": "images/products/outerwear/goods_487830_sub14_3x4.png",
+      "pixelSha256": "97ce545171576f0b9f3c0111b056c36b24043bf50ae9a97c1b68af84dac186d5",
+      "format": "AVIF",
+      "width": 400,
+      "height": 533
+    },
+    {
+      "id": "exp-goods-488200",
+      "original": "ClosetLab_Asset_Expansion/clothing/outerwear/goods_488200_sub14_3x4.avif",
+      "sourcePath": "assets/clothing/outerwear/goods_488200_sub14_3x4.avif",
+      "sha256": "46f5bc05f0b986464a3e6fefa3d7f3c78bde926b2c7521ce03ecf8bc74fc0a88",
+      "productCode": "488200",
+      "sourceUrl": "https://www.uniqlo.com/us/en/products/E488200-000/00?colorDisplayCode=08&sizeDisplayCode=003",
+      "attachmentLines": [
+        4
+      ],
+      "matching": "款号精确匹配",
+      "name": "灯芯绒短夹克",
+      "category": "外套",
+      "subcategory": "夹克",
+      "colorFromImage": "深灰色",
+      "visualStyle": [
+        "休闲"
+      ],
+      "materials": [
+        "聚酯纤维",
+        "氨纶",
+        "棉"
+      ],
+      "warmth": "适中",
+      "warmthBasis": "灯芯绒外层及里布",
+      "suggestedSeasons": [
+        "秋"
+      ],
+      "pending": [
+        "图片授权"
+      ],
+      "image": "images/products/outerwear/goods_488200_sub14_3x4.png",
+      "pixelSha256": "a878099be317079eb01e0bb4f039abc8030dbf9238ac7e2eb7e4ae02faff38a2",
+      "format": "AVIF",
+      "width": 400,
+      "height": 533
+    },
+    {
+      "id": "exp-goods-488723",
+      "original": "ClosetLab_Asset_Expansion/clothing/outerwear/goods_488723_sub14_3x4.avif",
+      "sourcePath": "assets/clothing/outerwear/goods_488723_sub14_3x4.avif",
+      "sha256": "10bfe4eb8b1d693fc0284659a04b9410d40a8e8f4489eaf456af720d0925a617",
+      "productCode": "488723",
+      "sourceUrl": null,
+      "attachmentLines": [],
+      "matching": "附件无此款号",
+      "name": "绒面连帽夹克",
+      "category": "外套",
+      "subcategory": "夹克",
+      "colorFromImage": "棕色",
+      "visualStyle": [
+        "休闲"
+      ],
+      "materials": [],
+      "warmth": "厚实",
+      "warmthBasis": "可见整片高绒毛及厚帽缘",
+      "suggestedSeasons": [
+        "秋",
+        "冬"
+      ],
+      "pending": [
+        "品牌",
+        "材质",
+        "图片授权"
+      ],
+      "image": "images/products/outerwear/goods_488723_sub14_3x4.png",
+      "pixelSha256": "2181f53653ae4a16e52f03b0704dc742ffda7b982a594851627a8deea2dfa99a",
+      "format": "AVIF",
+      "width": 1500,
+      "height": 2000
+    },
+    {
+      "id": "exp-goods-489025",
+      "original": "ClosetLab_Asset_Expansion/clothing/outerwear/goods_489025_sub14_3x4.avif",
+      "sourcePath": "assets/clothing/outerwear/goods_489025_sub14_3x4.avif",
+      "sha256": "00d2ece2e78945aff91585803656ffc9edece1c99bec2b46c366756fbeab11b8",
+      "productCode": "489025",
+      "sourceUrl": "https://www.uniqlo.com/us/en/products/E489025-000/00?colorDisplayCode=37&sizeDisplayCode=003",
+      "attachmentLines": [
+        5
+      ],
+      "matching": "款号精确匹配",
+      "name": "宽松翻领西装外套",
+      "category": "外套",
+      "subcategory": "西装",
+      "colorFromImage": "灰褐色",
+      "visualStyle": [
+        "通勤"
+      ],
+      "materials": [
+        "聚酯纤维",
+        "氨纶",
+        "粘胶纤维"
+      ],
+      "warmth": "适中",
+      "warmthBasis": "西装面布及整层里布",
+      "suggestedSeasons": [
+        "春",
+        "秋"
+      ],
+      "pending": [
+        "图片授权"
+      ],
+      "image": "images/products/outerwear/goods_489025_sub14_3x4.png",
+      "pixelSha256": "23c0b7be3e1d5a5b1e095d5003e0da8c5b89bfeb867a7de00bf2a69012f1eb3b",
+      "format": "AVIF",
+      "width": 400,
+      "height": 533
+    },
+    {
+      "id": "exp-goods-489410",
+      "original": "ClosetLab_Asset_Expansion/clothing/outerwear/goods_489410_sub17_3x4.avif",
+      "sourcePath": "assets/clothing/outerwear/goods_489410_sub17_3x4.avif",
+      "sha256": "0e0734a7936bda1e9b0e03732c44e7b66d4951984f0fc2c992e6d162f131fd73",
+      "productCode": "489410",
+      "sourceUrl": "https://www.uniqlo.com/us/en/products/E489410-000/00?colorDisplayCode=57&sizeDisplayCode=003",
+      "attachmentLines": [
+        1
+      ],
+      "matching": "款号精确匹配",
+      "name": "连帽绗缝羽绒短大衣",
+      "category": "外套",
+      "subcategory": "羽绒服",
+      "colorFromImage": "近黑色",
+      "visualStyle": [
+        "休闲"
+      ],
+      "materials": [
+        "聚酯纤维",
+        "羽绒",
+        "氨纶"
+      ],
+      "warmth": "厚实",
+      "warmthBasis": "有体积的羽绒填充格，非按重量判断",
+      "suggestedSeasons": [
+        "冬"
+      ],
+      "pending": [
+        "图片授权"
+      ],
+      "image": "images/products/outerwear/goods_489410_sub17_3x4.png",
+      "pixelSha256": "45814f142424607cb4d568aa9abc6f058e3273b545e91b2f5b46c4fb16f1455b",
+      "format": "AVIF",
+      "width": 400,
+      "height": 533
+    },
+    {
+      "id": "exp-zara-04550163",
+      "original": "ClosetLab_Asset_Expansion/clothing/tops/04550163450-e2.jpg",
+      "sourcePath": "assets/clothing/tops/04550163450-e2.jpg",
+      "sha256": "ada9bf71dfc6a0789fd892b13803592d253631b9204ea761d37aa638354f6ade",
+      "productCode": "04550163",
+      "sourceUrl": "https://www.zara.com/jp/en/combined-poplin-shirt-zara---kolor-p04550163.html?v1=605286624",
+      "attachmentLines": [
+        21
+      ],
+      "matching": "款号精确匹配",
+      "name": "拼接府绸衬衫",
+      "category": "上衣",
+      "subcategory": "衬衫",
+      "colorFromImage": "米色拼深褐色",
+      "visualStyle": [
+        "设计感"
+      ],
+      "materials": [
+        "棉",
+        "莱赛尔纤维"
+      ],
+      "warmth": "未知",
+      "warmthBasis": "待核",
+      "suggestedSeasons": [],
+      "pending": [
+        "厚薄",
+        "季节",
+        "图片授权"
+      ],
+      "image": "images/products/tops/04550163450-e2.jpg",
+      "pixelSha256": "72229953b5b49bc33db95baeabe3dc394d815920fe6f2209e967716debe570bc",
+      "format": "JPEG",
+      "width": 750,
+      "height": 1125
+    },
+    {
+      "id": "exp-zara-06318346",
+      "original": "ClosetLab_Asset_Expansion/clothing/tops/06318346712-e1.jpg",
+      "sourcePath": "assets/clothing/outerwear/06318346712-e1.jpg",
+      "sha256": "b4e4224b4b66372983aa0d48e8018ced8f9e0982f7e32912b276853dd358c8fc",
+      "productCode": "06318346",
+      "sourceUrl": "https://www.zara.com/jp/en/faux-fur-peplum-jacket-p06318346.html?v1=559490962",
+      "attachmentLines": [
+        20
+      ],
+      "matching": "款号精确匹配",
+      "name": "仿毛皮荷叶摆夹克",
+      "category": "外套",
+      "subcategory": "夹克",
+      "colorFromImage": "米白色",
+      "visualStyle": [
+        "复古"
+      ],
+      "materials": [
+        "仿毛皮"
+      ],
+      "warmth": "未知",
+      "warmthBasis": "待核",
+      "suggestedSeasons": [],
+      "pending": [
+        "厚薄",
+        "季节",
+        "图片授权"
+      ],
+      "image": "images/products/outerwear/06318346712-e1.jpg",
+      "pixelSha256": "85fcceea7f48b7e971a5147c32f0a7b5201843646fad632ba8343d5430fbc20e",
+      "format": "JPEG",
+      "width": 1024,
+      "height": 1536
+    },
+    {
+      "id": "exp-goods-485340",
+      "original": "ClosetLab_Asset_Expansion/clothing/tops/goods_485340_sub14_3x4.avif",
+      "sourcePath": "assets/clothing/tops/goods_485340_sub14_3x4.avif",
+      "sha256": "cb6e45ebc1f829eacff42b19f0eac9fcfabff6916830157c6c44c707a7b93194",
+      "productCode": "485340",
+      "sourceUrl": "https://www.uniqlo.com/us/en/products/E485340-000/00?colorDisplayCode=34&sizeDisplayCode=003",
+      "attachmentLines": [
+        11
+      ],
+      "matching": "款号精确匹配",
+      "name": "宽松V领针织开衫",
+      "category": "上衣",
+      "subcategory": "开衫",
+      "colorFromImage": "驼色",
+      "visualStyle": [
+        "日常"
+      ],
+      "materials": [
+        "聚酯纤维",
+        "氨纶",
+        "羊毛",
+        "腈纶"
+      ],
+      "warmth": "适中",
+      "warmthBasis": "宽罗纹、饱满针织衣边",
+      "suggestedSeasons": [
+        "春",
+        "秋"
+      ],
+      "pending": [
+        "图片授权"
+      ],
+      "image": "images/products/tops/goods_485340_sub14_3x4.png",
+      "pixelSha256": "c1711683594abd0ec2603bb320fbf88398357dc71ee796a430a119e550b13716",
+      "format": "AVIF",
+      "width": 400,
+      "height": 533
+    },
+    {
+      "id": "exp-goods-486087",
+      "original": "ClosetLab_Asset_Expansion/clothing/tops/goods_486087_sub17_3x4.avif",
+      "sourcePath": "assets/clothing/tops/goods_486087_sub17_3x4.avif",
+      "sha256": "ce3bf50fb1eff89a3c9d6eb58f0070be364368078939b165646a1e8e59b5059e",
+      "productCode": "486087",
+      "sourceUrl": null,
+      "attachmentLines": [],
+      "matching": "附件无此款号",
+      "name": "几何花纹圆领针织衫",
+      "category": "上衣",
+      "subcategory": "针织衫",
+      "colorFromImage": "米色拼粉红色",
+      "visualStyle": [
+        "复古"
+      ],
+      "materials": [],
+      "warmth": "适中",
+      "warmthBasis": "可见毛圈纹理和罗纹衣边",
+      "suggestedSeasons": [
+        "秋"
+      ],
+      "pending": [
+        "品牌",
+        "材质",
+        "图片授权"
+      ],
+      "image": "images/products/tops/goods_486087_sub17_3x4.png",
+      "pixelSha256": "3805d32228b424453ab2d70fc073a77c89b1843dc76fb23485ef4e1bddbc9bf7",
+      "format": "AVIF",
+      "width": 400,
+      "height": 533
+    },
+    {
+      "id": "exp-goods-487121",
+      "original": "ClosetLab_Asset_Expansion/clothing/tops/goods_487121_sub14_3x4.avif",
+      "sourcePath": "assets/clothing/tops/goods_487121_sub14_3x4.avif",
+      "sha256": "cedb6a264a15a10e3e779d224b992e238d44b43b1955f12441305975ea919094",
+      "productCode": "487121",
+      "sourceUrl": "https://www.uniqlo.com/us/en/products/E487121-000/00?colorDisplayCode=01&sizeDisplayCode=004",
+      "attachmentLines": [
+        9
+      ],
+      "matching": "款号精确匹配",
+      "name": "小花细肩带背心",
+      "category": "上衣",
+      "subcategory": "吊带背心",
+      "colorFromImage": "藏蓝色",
+      "visualStyle": [
+        "日常"
+      ],
+      "materials": [
+        "氨纶",
+        "棉"
+      ],
+      "warmth": "轻薄",
+      "warmthBasis": "细肩带、镂眼棉质衣身",
+      "suggestedSeasons": [
+        "夏"
+      ],
+      "pending": [
+        "图片授权"
+      ],
+      "image": "images/products/tops/goods_487121_sub14_3x4.png",
+      "pixelSha256": "112aae998382f1de8cc7052c0b6bfb54cb8ab3157285b0ac46c83a103e069214",
+      "format": "AVIF",
+      "width": 400,
+      "height": 533
+    },
+    {
+      "id": "exp-goods-487520",
+      "original": "ClosetLab_Asset_Expansion/clothing/tops/goods_487520_sub17_3x4.avif",
+      "sourcePath": "assets/clothing/tops/goods_487520_sub17_3x4.avif",
+      "sha256": "e2c479d27a66db14137e32b52847d95d8a429f071c88fc5d40029a73c26bee6f",
+      "productCode": "487520",
+      "sourceUrl": "https://www.uniqlo.com/us/en/products/E487520-000/00?colorDisplayCode=30&sizeDisplayCode=003",
+      "attachmentLines": [
+        10
+      ],
+      "matching": "款号精确匹配",
+      "name": "菱格羊毛羊绒背心",
+      "category": "上衣",
+      "subcategory": "针织背心",
+      "colorFromImage": "粉色拼酒红色",
+      "visualStyle": [
+        "学院"
+      ],
+      "materials": [
+        "羊毛",
+        "锦纶",
+        "羊绒"
+      ],
+      "warmth": "未知",
+      "warmthBasis": "待核",
+      "suggestedSeasons": [],
+      "pending": [
+        "厚薄",
+        "季节",
+        "图片授权"
+      ],
+      "image": "images/products/tops/goods_487520_sub17_3x4.png",
+      "pixelSha256": "3e5595fa08871405e77119c3b3bd2faee9350ef49ff339f56a6ce4de40b2ca6a",
+      "format": "AVIF",
+      "width": 1500,
+      "height": 2000
+    },
+    {
+      "id": "exp-goods-487908",
+      "original": "ClosetLab_Asset_Expansion/clothing/tops/goods_487908_sub17_3x4.avif",
+      "sourcePath": "assets/clothing/tops/goods_487908_sub17_3x4.avif",
+      "sha256": "5c7cedc19ca6a581f15e82f8df7e478f6e98d5fc707539875bd26941eb0fec65",
+      "productCode": "487908",
+      "sourceUrl": "https://www.uniqlo.com/us/en/products/E487908-000/00?colorDisplayCode=38&sizeDisplayCode=003",
+      "attachmentLines": [
+        8
+      ],
+      "matching": "款号精确匹配",
+      "name": "罗纹亨利领长袖T恤",
+      "category": "上衣",
+      "subcategory": "长袖上衣",
+      "colorFromImage": "深棕色",
+      "visualStyle": [
+        "休闲"
+      ],
+      "materials": [
+        "氨纶",
+        "棉"
+      ],
+      "warmth": "未知",
+      "warmthBasis": "待核",
+      "suggestedSeasons": [],
+      "pending": [
+        "厚薄",
+        "季节",
+        "图片授权"
+      ],
+      "image": "images/products/tops/goods_487908_sub17_3x4.png",
+      "pixelSha256": "d6d62616e6750511b9bb5682c7751279c6deb615731e4f875b76c898dcf5f92e",
+      "format": "AVIF",
+      "width": 400,
+      "height": 533
+    }
+  ]
+}

@@ -224,7 +224,7 @@ QStringList Catalog::categories() { return {"上衣", "下装", "外套", "连�
 
 QStringList Catalog::subcategories(const QString& category) {
     if (category == "包袋") return {"双肩包", "单肩包", "手提包", "斜挎包", "托特包"};
-    if (category == "配饰") return {"帽子", "围巾", "腰带", "首饰", "眼镜"};
+    if (category == "配饰") return {"帽子", "围巾", "腰带", "首饰", "眼镜", "手套"};
     return {};
 }
 

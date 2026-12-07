@@ -25,12 +25,14 @@ int main(int argc,char** argv) {
     Catalog c(root.path()); using E=Catalog::Examples;
     const int total=c.exampleCount(E::All), clothing=c.exampleCount(E::Clothing), accessory=c.exampleCount(E::Accessories);
     CHECK(total==c.garments.size() && total==clothing+accessory && clothing && accessory);
+    QSettings::setDefaultFormat(QSettings::IniFormat);
     QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,root.path());
+    QSettings::setPath(QSettings::IniFormat,QSettings::SystemScope,root.path());
     WardrobePage baseline(c);
     auto* baselineFilter=baseline.findChild<QPushButton*>("wardrobeIncomplete"); CHECK(baselineFilter);
     QSet<QString> expectedMissing;
     for (const auto& item:c.garments) {
-        const bool noWarmth=item.category=="包袋" || (item.category=="配饰" && item.subcategory!="围巾" && item.subcategory!="帽子");
+        const bool noWarmth=item.category=="包袋" || (item.category=="配饰" && item.subcategory!="围巾" && item.subcategory!="帽子" && item.subcategory!="手套");
         if (item.subcategory.isEmpty() || item.brand.isEmpty() || item.color.isEmpty() || item.season.isEmpty() || item.material.isEmpty() || item.styleTags.isEmpty() || (!noWarmth && item.warmth=="未知")) expectedMissing.insert(item.id);
     }
     baselineFilter->click();
