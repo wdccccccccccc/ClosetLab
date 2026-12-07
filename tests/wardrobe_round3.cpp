@@ -5,6 +5,7 @@
 #include <QDialogButtonBox>
 #include <QLabel>
 #include <QLineEdit>
+#include <QListWidget>
 #include <QSettings>
 #include <QSignalSpy>
 #include <QDir>
@@ -69,7 +70,9 @@ int main(int argc,char** argv) {
     pending->click(); CHECK(pending->text()=="待完善 (1)" && page.findChildren<QFrame*>("card").size()==1);
     TodayPage today(loaded); QObject::connect(&page,&WardrobePage::inventoryChanged,&today,&TodayPage::refreshInventory);
     for (auto* combo:today.findChildren<QComboBox*>()) if (combo->findText("通勤")>=0) combo->setCurrentText("通勤");
-    auto* reason=today.findChild<QLabel*>("todayLookReason"); CHECK(reason); const auto before=reason->text();
+    auto* reason=today.findChild<QLabel*>("todayLookReason"); CHECK(reason); auto* pieces=today.findChild<QListWidget*>("todayPieceList"); CHECK(pieces);
+    auto displayed=[&]{ QStringList ids; for(int i=0;i<pieces->count();++i) ids<<pieces->item(i)->data(Qt::UserRole).toString(); return ids; };
+    const auto before=displayed(); CHECK(before.contains(personal));
     QSignalSpy changed(&page,&WardrobePage::inventoryChanged);
     auto* editButton=page.findChild<QPushButton*>("wardrobeEdit"); CHECK(editButton);
     QTimer::singleShot(0,[]{ auto* dlg=QApplication::activeModalWidget(); if (!dlg) return;
@@ -78,7 +81,8 @@ int main(int argc,char** argv) {
         dlg->findChild<QLineEdit*>("garmentBrand")->setText("测试品牌");
         dlg->findChild<QLineEdit*>("garmentColor")->setText("蓝");
         dlg->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Save)->click(); });
-    editButton->click(); CHECK(changed.count()==1 && reason->text()!=before);
+    editButton->click(); const auto after=displayed(); CHECK(changed.count()==1 && after!=before && after.contains(personal));
+    const auto refreshed=todayOutfits(loaded,Weather{},"通勤",{}); CHECK(!refreshed.isEmpty() && refreshed.first().items==after && reason->toolTip()==refreshed.first().reason);
     CHECK(loaded.find(personal)->category=="下装" && loaded.find(personal)->material=="棉、麻" && loaded.find(personal)->warmth=="轻薄");
     CHECK(pending->isChecked() && pending->text()=="待完善 (0)" && page.findChildren<QFrame*>("card").isEmpty());
     auto* clear=page.findChild<QPushButton*>("wardrobeClear"); CHECK(clear); clear->click();

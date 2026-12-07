@@ -68,10 +68,9 @@ int main(int argc, char** argv) {
         for (const auto& page : QList<QPair<int,QString>>{{0,"Today"},{1,"Wardrobe"},{3,"Calendar"},{5,"Inspiration"}}) {
             buttons[page.first]->setFocus(); buttons[page.first]->click(); QTest::qWait(120); CHECK(pages->currentIndex()==page.first); auto* view=pages->currentWidget();
             if (page.first==0) {
-                auto* area=view->findChild<QScrollArea*>("todayAnalysis"); auto* icon=view->findChild<QLabel*>("todayWeatherIcon");
-                CHECK(area && area->isVisible() && icon && icon->isVisible() && !icon->pixmap().isNull()); CHECK(hasText(view,"用户输入（非实况）") && hasText(view,"21"));
-                auto* bar=area->verticalScrollBar(); auto* rule=view->findChild<QLabel*>("todayRuleHint"); CHECK(rule); bar->setValue(bar->maximum());
-                CHECK(area->viewport()->rect().contains(rule->mapTo(area->viewport(),rule->rect().center()))); qInfo()<<size<<"analysis range"<<bar->maximum()<<"weather icon"<<icon->pixmap().size(); bar->setValue(0);
+                auto* notes=view->findChild<QWidget*>("todayNotes"); auto* icon=view->findChild<QLabel*>("todayWeatherIcon");
+                CHECK(notes && notes->isVisible() && icon && icon->isVisible() && !icon->pixmap().isNull()); CHECK(hasText(view,"用户输入（非实况）") && hasText(view,"21"));
+                for(const auto& id:{"todayColorAnalysis","todaySilhouette","todayLookReason","todaySceneAnalysis","todayMissing","todaySource"}) {auto* label=notes->findChild<QLabel*>(id); CHECK(label && label->isVisible() && !label->text().isEmpty()); CHECK(window.rect().contains(QRect(label->mapTo(&window,QPoint()),label->size())));}
             } else if (page.first==1) {
                 auto* src=view->findChild<QToolButton*>("wardrobeSource"); CHECK(src && src->menu());
                 auto* clear=view->findChild<QPushButton*>("wardrobeClear"); CHECK(clear); clear->click();

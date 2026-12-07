@@ -51,6 +51,7 @@ MainWindow::MainWindow(Catalog& catalog, const QString& lookRoot, bool lookTestM
     if (!catalog.outfits.isEmpty()) studio->loadOutfit(catalog.outfits.first().items);
     connect(nav,&Sidebar::navigate,pages,&QStackedWidget::setCurrentIndex);
     connect(pages,&QStackedWidget::currentChanged,nav,&Sidebar::select);
+    connect(pages,&QStackedWidget::currentChanged,today,[pages,today]{if (pages->currentWidget()==today) today->refreshInventory();});
     connect(today,&TodayPage::editRequested,this,[studio,pages](const QStringList& ids){
         studio->loadOutfit(ids);
         pages->setCurrentWidget(studio);

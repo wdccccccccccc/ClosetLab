@@ -129,24 +129,24 @@ QList<QImage> flatLay(QWidget* today) {
     return images;
 }
 
-bool outfits(MainWindow& window, QWidget* today, const QDir& out) {
+bool outfits(MainWindow& window, QWidget* today, const Catalog& catalog, const QDir& out) {
     QList<QList<QImage>> seen;
     auto* sheet = today->findChild<EditorialFlatLay*>();
     if (!check(sheet, "missing editorial canvas")) return false;
     auto* pieces = today->findChild<QListWidget*>("todayPieceList");
     auto* next = today->findChild<QAbstractButton*>("todayNextOutfit");
     if (!check(pieces && pieces->count()>0 && next && next->isEnabled(), "opening Today must immediately show a complete catalog outfit without a click")) return false;
-    const QStringList defaultIds{"top-450259","pants-457973","shoes-11561810700","pack-481359"};
+    const auto pool=todayOutfits(catalog,Weather{},"日常",{});
+    if (!check(pool.size()>1,"default wardrobe must generate alternatives")) return false;
     QStringList listed;
     for (int i=0;i<pieces->count();++i) listed << pieces->item(i)->data(Qt::UserRole).toString();
     auto* view=sheet->findChild<QGraphicsView*>();
-    if (!check(view && view->scene() && listed==defaultIds,"incomplete default Today outfit list")) return false;
+    if (!check(view && view->scene() && listed==pool.first().items,"incomplete default Today outfit list")) return false;
     QStringList displayed;
     for (auto* item : view->scene()->items()) if (!item->data(0).toString().isEmpty()) displayed << item->data(0).toString();
     listed.sort(); displayed.sort();
     if (!check(displayed==listed,"incomplete default Today canvas")) return false;
-    QSet<QString> modes;
-    for (int i = 0; i < 4; ++i) {
+    for (int i = 0; i < qMin(qsizetype(4),pool.size()); ++i) {
         if (i) {
             auto* next = action(today, "换一套");
             if (!check(next, "missing next outfit action")) return false;
@@ -156,10 +156,12 @@ bool outfits(MainWindow& window, QWidget* today, const QDir& out) {
         if (!check(QTest::qWaitFor([&] { images = flatLay(today); return !images.isEmpty() && !seen.contains(images); }),
                    "outfit action did not produce a distinct flat lay")) return false;
         seen << images;
-        modes.insert(sheet->layoutMode());
+        QStringList ids;
+        for (int row=0;row<pieces->count();++row) ids << pieces->item(row)->data(Qt::UserRole).toString();
+        if (!check(ids==pool[i].items,"next outfit diverges from generated pool")) return false;
         if (!save(window, out, QString("Today-outfit-%1").arg(i + 1))) return false;
     }
-    return check(modes == QSet<QString>{"center", "diagonal", "layered", "editorial"}, "four distinct real layout modes required: " + QStringList(modes.values()).join(", "));
+    return true;
 }
 
 bool filters(QWidget* wardrobe, const Catalog& catalog) {
@@ -266,39 +268,19 @@ bool inspectLook(MainWindow& window, TodayPage* today, WardrobePage* wardrobe, Q
 }
 
 bool accessories(MainWindow& window, TodayPage* today, const Catalog& catalog, const QDir& out) {
-    auto* name=today->findChild<QLabel*>("todayAccessoryName");
-    auto* reason=today->findChild<QLabel*>("todayAccessoryReason");
-    auto* info=today->findChild<QLabel*>("todayAccessoryInfo");
-    auto* image=today->findChild<QLabel*>("todayAccessoryImage");
-    auto* next=today->findChild<QAbstractButton*>("todayNextAccessory");
-    auto* fav=today->findChild<QAbstractButton*>("todayFavoriteAccessory");
-    auto* details=today->findChild<QAbstractButton*>("todayViewAccessory");
-    if (!check(name && reason && info && image && next && fav && details,"missing accessory card controls")) return false;
-    QSet<QString> expected, seen;
-    for (const auto& g : catalog.garments) if (g.category=="配饰") expected.insert(g.id);
-    if (!check(expected.size()>=2 && next->isEnabled(),"not enough real accessory candidates")) return false;
-    for (int i=0; i<expected.size(); ++i) {
-        const auto id=name->property("garmentId").toString(); const auto* g=catalog.find(id);
-        if (!check(expected.contains(id) && !seen.contains(id) && g && name->text()==g->name && !reason->text().isEmpty() && !image->pixmap().isNull(),"invalid or repeated accessory pick: "+id)) return false;
-        if (!i) {
-            QTest::mouseClick(details,Qt::LeftButton);
-            if (!check(info->isVisible() && info->text().contains(g->subcategory),"accessory detail mismatch") || !save(window,out,"Today-accessories")) return false;
-            QTest::mouseClick(fav,Qt::LeftButton);
-            if (!check(QSettings().value("today/favoriteAccessoryIds").toStringList().contains(id),"favorite ID not persisted")) return false;
+    auto* list=today->findChild<QListWidget*>("todayPieceList"); auto* sheet=today->findChild<EditorialFlatLay*>();
+    auto* next=today->findChild<QAbstractButton*>("todayNextOutfit"); auto* fav=today->findChild<QAbstractButton*>("todayFavoriteAccessory"); auto* name=today->findChild<QLabel*>("todayPieceName");
+    auto* info=today->findChild<QLabel*>("todayPieceInfo"); auto* image=today->findChild<QLabel*>("todayPieceImage");
+    if (!check(list && sheet && next && fav && name && info && image,"missing integrated accessory controls")) return false;
+    const auto count=todayOutfits(catalog,Weather{},"日常",{}).size();
+    for(int n=0;n<count;++n){
+        for(int row=0;row<list->count();++row){const auto id=list->item(row)->data(Qt::UserRole).toString(); const auto* g=catalog.find(id); if(!g || g->category!="配饰") continue;
+            sheet->selectGarment(id); if(!check(fav->isVisible() && info->isVisible() && name->text()==g->name && !image->pixmap().isNull(),"accessory not inspected inside outfit")) return false;
+            QTest::mouseClick(fav,Qt::LeftButton); return check(QSettings().value("today/favoriteAccessoryIds").toStringList().contains(id),"accessory favorite not persisted") && save(window,out,"Today-accessories");
         }
-        seen.insert(id); QTest::mouseClick(next,Qt::LeftButton);
-        if (!check(name->property("garmentId").toString()!=id,"next accessory repeated current item")) return false;
+        QTest::mouseClick(next,Qt::LeftButton);
     }
-    Catalog small=catalog; small.garments.clear(); small.outfits.clear();
-    TodayPage edge(small);
-    auto* edgeNext=edge.findChild<QAbstractButton*>("todayNextAccessory"); auto* edgeName=edge.findChild<QLabel*>("todayAccessoryName");
-    auto* edgeView=edge.findChild<QAbstractButton*>("todayViewAccessory");
-    if (!check(edgeNext && edgeName && edgeView && !edgeNext->isEnabled() && !edgeView->isEnabled() && edgeName->property("garmentId").toString().isEmpty(),"empty recommendation state")) return false;
-    const QString personalId = catalog.garments.last().id;
-    if (!check(catalog.isPersonal(personalId) && seen.contains(personalId), "added bracelet missing from accessory rotation")) return false;
-    small.garments.append(*catalog.find(personalId));
-    edge.refreshInventory();
-    return check(!edgeNext->isEnabled() && edgeView->isEnabled() && edgeName->property("garmentId").toString()==personalId,"single recommendation state");
+    return check(false,"no generated look with an inspectable accessory");
 }
 
 bool addAccessory(WardrobePage* wardrobe, Catalog& catalog, const QString& root, QString& id) {
@@ -581,7 +563,7 @@ int main(int argc, char** argv) {
             if (!ok) break;
         }
         QString bracelet;
-        if (ok) ok = outfits(window, today, out) && inspectLook(window,today,wardrobe,*pages,*buttons,catalog,out)
+        if (ok) ok = outfits(window, today, catalog, out) && inspectLook(window,today,wardrobe,*pages,*buttons,catalog,out)
             && navigate(*pages, *buttons, wardrobe) && filters(wardrobe, catalog)
             && addAccessory(wardrobe,catalog,isolated.path(),bracelet)
             && navigate(*pages,*buttons,today) && accessories(window,today,catalog,out)

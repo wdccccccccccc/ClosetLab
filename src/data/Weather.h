@@ -40,4 +40,6 @@ private:
     QPointer<QNetworkReply> active_;
     void cancel();
 };
+QList<Outfit> todayOutfits(const Catalog&, const Weather&, const QString& scene, const QString& style);
+Outfit evaluateTodayOutfit(const Catalog&, const Weather&, const QString& scene, const QString& style, const QStringList& ids);
 Outfit todayPersonalOutfit(const Catalog&, const Weather&, const QString& scene, const QString& style, int variant = 0);
