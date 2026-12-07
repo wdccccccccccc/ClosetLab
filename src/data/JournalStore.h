@@ -16,6 +16,10 @@ struct JournalRecord {
     QString id, title;
     QDate date;
     QList<JournalLayer> layers;
+    bool diary = false;
+    QStringList photos, wornIds;
+    QString scene, weather, notes;
+    int rating = 0;
 };
 QList<JournalLayer> journalLayout(const QStringList& ids);
 class JournalStore {
@@ -24,12 +28,13 @@ public:
     const QList<JournalRecord>& records() const { return records_; }
     QString error() const { return error_; }
     const JournalRecord* find(const QString& id) const;
-    bool save(JournalRecord& record);
+    QString photoPath(const QString& key) const;
+    bool save(JournalRecord& record, const QStringList& importFiles = {});
     bool remove(const QString& id);
 private:
     bool commit(const QList<JournalRecord>& next);
     QList<JournalRecord> records_;
     QString path_, error_;
     QByteArray snapshot_;
-    bool valid_ = false, existed_ = false;
+    bool valid_ = false, existed_ = false, legacy_ = false;
 };

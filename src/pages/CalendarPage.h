@@ -6,6 +6,7 @@
 #include <QWidget>
 
 class QLabel;
+class QDateEdit;
 class QGridLayout;
 class QVBoxLayout;
 class StudioPage;
@@ -13,6 +14,7 @@ class CalendarPage : public QWidget {
     Q_OBJECT
 public:
     explicit CalendarPage(const Catalog& catalog, QWidget* parent = nullptr, const QString& journalDirectory = {});
+    void refreshCatalog();
     void bindStudio(StudioPage* studio);
     void saveFromToday(const QString& title, const QStringList& ids);
 signals:
@@ -31,6 +33,7 @@ private:
     const Catalog& catalog_;
     QDate selected_;
     QLabel* monthLabel_;
+    QDateEdit* jump_;
     QGridLayout* days_;
     QVBoxLayout* record_;
 };

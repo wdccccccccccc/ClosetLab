@@ -1,0 +1,9 @@
+位置数据 © GeoNames contributors，https://www.geonames.org/ ，依据 Creative Commons Attribution 4.0 International (CC BY 4.0) 再发布。许可证：https://creativecommons.org/licenses/by/4.0/ ，全文见 CC-BY-4.0.txt。仅涉及地名层级与代表点坐标，不包含照片、行政边界或天气观测数据；GeoNames 不为本应用背书。
+
+来源与更新：从 https://download.geonames.org/export/dump/ 下载 CN.zip、HK.zip、MO.zip、TW.zip，再从其 alternatenames/ 子目录下载同名 ZIP，保存为 altCN.zip 等。不要解压或编辑输入；快照的八个 SHA-256 见 snapshot.json。逐份复核包内 readme.txt 的许可，运行 python tools/build_city_index.py 下载目录，再运行 city_round3。对比记录数、省级集合、遗漏 ID、热门代表点与同名县区；任何上游授权或模式改动须重新审查。构建时把 resources/cities.qrc 与 src/widgets/CityPicker.cpp 添加到目标源文件，打开 CMAKE_AUTORCC，链接 Qt6::Widgets。Qt 把数据编入可执行文件，用户无需下载或安装 CSV。
+
+改动：按 GeoNames ID 筛选现行分类 ADM1/ADM2/ADM3 和省会/首都代表点 PPLA/PPLC（不含 *H 历史类别），用同一区域行政编码关联父级、中文别名和原始 WGS84 坐标；组合为中文应用所用 JSON。不翻译缺少中文名称的记录。台湾使用上游 ADM2→ADM3；香港、澳门使用各自 ADM1 区级条目，不虚构地市层。缺少地市代码的点保留在对应省份，不指定父市；有代码但无唯一父项的点跳过，ID 见 snapshot.json。
+
+本次快照：34 个省级分组，3785 个可选位置，其中 3297 条源分类 ADM3（含台湾乡镇市区，不等于大陆法定县数）；9 条无法唯一关联的记录跳过。数据不是民政部最新区划名录，可能有更名、撤并、缺项或仅外文名称，坐标代表地区而不是用户定位。
+
+备选源核验（不分发）：在 https://github.com/qwd/LocationList/tree/bf62f4934f9b2e8260d8a49ee0cf8eb8a948eda3 及其官方列表页 https://dev.qweather.com/docs/resource/location-list/ 未核实 CC BY 授权。用其 v202506200 城市 CSV 的 AD_code 与 https://github.com/modood/Administrative-divisions-of-China/tree/c49d495b40ac73eb1a66f6eeae5f8fd10696f035 的 dist/areas.json 做代码集合比对：排除“市辖区”后有 134 个统计代码未匹配，其中含开发区等统计单元，不是 134 个法定县。例：松岭区、新林区、呼中区既无对应代码（232762–232764），亦未以对应简称出现。本应用未使用这两份数据生成位置。

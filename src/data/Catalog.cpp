@@ -37,11 +37,61 @@ Garment decode(const QJsonObject& o) {
     g.season = list(o.contains("seasons") ? o["seasons"] : o["season"]).join("、");
     g.material = list(o.contains("materials") ? o["materials"] : o["material"]).join("、");
     g.styleTags = list(o["styleTags"]);
+    const auto warmth = o["warmth"].toString();
+    if (Catalog::warmthLevels().contains(warmth)) g.warmth = warmth;
     if (g.category == "包包及配饰") {
         const auto path = QDir::fromNativeSeparators(o["sourcePath"].toString());
         g.category = path.contains("/bags/") ? "包袋" : "配饰";
     } else if (g.category == "包" || g.category == "包包") g.category = "包袋";
     return g;
+}
+
+void auditExample(Garment& g) {
+    // Catalog product names and verified local FILA product URL slugs only.
+    if (g.subcategory.isEmpty()) for (const QString& term : QStringList{"半身裙","长裤","短裤","乐福鞋","凉鞋","休闲鞋","平底鞋","开衫","背心","衬衫","长袖上衣","短袖上衣","T 恤"})
+        if (g.name.contains(term)) { g.subcategory = term; break; }
+    if (g.id == "FS262RS11F001-665" || g.id == "FS262SK11F001-100") {
+        if (g.subcategory.isEmpty()) g.subcategory = g.id == "FS262RS11F001-665" ? "网球背心" : "网球裙";
+        if (g.styleTags.isEmpty()) g.styleTags << "运动";
+    }
+    if (!g.material.isEmpty()) return;
+    if (g.name.contains("Corduroy", Qt::CaseInsensitive)) g.material = "灯芯绒";
+    else if (g.name.contains("缎面")) g.material = "缎面";
+    else if (g.name.contains("白18K金")) g.material = "白18K金";
+    else if (g.name.contains("绿松石金项链")) g.material = "绿松石、金";
+    else if (g.name.contains("黑缟玛瑙玫瑰金")) g.material = "黑缟玛瑙、玫瑰金";
+}
+
+QJsonObject attributes(const Garment& g) {
+    return {{"name",g.name},{"category",g.category},{"subcategory",g.subcategory},{"brand",g.brand},{"color",g.color},
+            {"seasons",QJsonArray::fromStringList(Catalog::values(g.season))},{"materials",QJsonArray::fromStringList(Catalog::values(g.material))},
+            {"styleTags",QJsonArray::fromStringList(g.styleTags)},{"warmth",g.warmth}};
+}
+void applyAttributes(Garment& g, const Garment& from) {
+    g.name=from.name; g.category=from.category; g.subcategory=from.subcategory; g.brand=from.brand; g.color=from.color;
+    g.season=from.season; g.material=from.material; g.styleTags=from.styleTags; g.warmth=from.warmth;
+}
+bool readState(const QString& path,QJsonObject& state) {
+    QFile f(path); if (!f.exists()) return true;
+    if (!f.open(QIODevice::ReadOnly)) return false;
+    const auto doc=QJsonDocument::fromJson(f.readAll()); if (!doc.isObject() || f.error()!=QFile::NoError) return false;
+    state=doc.object();
+    return (!state.contains("hidden") || state["hidden"].isArray()) && (!state.contains("edits") || state["edits"].isObject());
+}
+bool saveJson(const QString& path,const QJsonDocument& doc) {
+    auto write=[](const QString& target,const QByteArray& bytes){ QSaveFile f(target); return f.open(QIODevice::WriteOnly) && f.write(bytes)==bytes.size() && f.commit(); };
+    QFile previous(path);
+    if (previous.exists()) {
+        if (!previous.open(QIODevice::ReadOnly)) return false;
+        const auto data=previous.readAll(); if (previous.error()!=QFile::NoError) return false;
+        previous.close(); if (!write(path+".bak",data)) return false;
+    }
+    return write(path,doc.toJson());
+}
+bool inGroup(const Garment& g,Catalog::Examples group) {
+    if (g.source!=Garment::Source::Example) return false;
+    const bool accessory=g.category=="配饰" || g.category=="包袋";
+    return group==Catalog::Examples::All || (group==Catalog::Examples::Accessories)==accessory;
 }
 
 bool readUser(const QString& path, QJsonArray& entries) {
@@ -67,8 +117,10 @@ Catalog::Catalog(const QString& userDataRoot)
     QJsonArray entries;
     if (readUser(QDir(userRoot_).filePath("wardrobe.json"), entries)) {
         for (const auto entry : entries) {
-            const auto garment = decode(entry.toObject());
-            personalIds_.insert(garment.id);
+            auto garment = decode(entry.toObject());
+            garment.source = Garment::Source::Personal;
+            records_[garment.id] = garment;
+            order_.append(garment.id);
             garments.append(garment);
         }
     } else qWarning() << "Invalid user wardrobe; changes will be blocked.";
@@ -93,7 +145,9 @@ Catalog::Catalog(const QString& userDataRoot)
             continue;
         }
         ids.insert(g.id);
-        garments.append(g);
+        auditExample(g);
+        records_[g.id] = g;
+        order_.append(g.id);
     }
     for (const auto value : root.value("outfits").toArray()) {
         const auto o = value.toObject();
@@ -109,16 +163,50 @@ Catalog::Catalog(const QString& userDataRoot)
             }
             outfit.items.append(id);
         }
-        if (!outfit.items.isEmpty()) outfits.append(outfit);
+        if (!outfit.items.isEmpty()) originalOutfits_.append(outfit);
     }
+    QJsonObject state;
+    if (readState(QDir(userRoot_).filePath("examples.json"), state)) {
+        for (const auto id : state["hidden"].toArray()) hidden_.insert(id.toString());
+        const auto edits = state["edits"].toObject();
+        for (auto it = edits.begin(); it != edits.end(); ++it) {
+            auto record = records_.find(it.key());
+            if (record != records_.end() && record->second.source == Garment::Source::Example)
+                applyAttributes(record->second, decode(it.value().toObject()));
+        }
+    }
+    rebuild();
 }
 
 const Garment* Catalog::find(const QString& id) const {
-    for (const auto& g : garments) if (g.id == id) return &g;
+    for (const auto& g : garments) if (g.id == id) {
+        const auto archived = findArchived(id);
+        return archived ? archived : &g;
+    }
     return nullptr;
 }
 
-bool Catalog::isPersonal(const QString& id) const { return personalIds_.contains(id); }
+const Garment* Catalog::findArchived(const QString& id) const {
+    const auto it = records_.find(id);
+    return it == records_.end() ? nullptr : &it->second;
+}
+
+bool Catalog::isPersonal(const QString& id) const {
+    const auto* g = findArchived(id);
+    return g && g->source == Garment::Source::Personal;
+}
+
+QStringList Catalog::warmthLevels() { return {"未知", "轻薄", "适中", "厚实"}; }
+
+void Catalog::rebuild() {
+    garments.clear(); outfits.clear();
+    for (const auto& id : order_) if (isPersonal(id) || !hidden_.contains(id)) garments.append(records_.at(id));
+    for (const auto& outfit : originalOutfits_) {
+        bool available = true;
+        for (const auto& id : outfit.items) if (hidden_.contains(id)) { available = false; break; }
+        if (available) outfits.append(outfit);
+    }
+}
 
 QStringList Catalog::values(const QString& text) {
     QStringList result;
@@ -140,6 +228,8 @@ QStringList Catalog::subcategories(const QString& category) {
 bool Catalog::addGarment(Garment g, const QString& sourceImage, QString* id, QString* error) {
     auto fail = [error](const QString& why) { if (error) *error = why; return false; };
     g.name = g.name.trimmed();
+    if (!warmthLevels().contains(g.warmth)) return fail("请选择有效厚薄。 ");
+    g.season=values(g.season).join("、"); g.material=values(g.material).join("、"); g.styleTags=values(g.styleTags.join("、"));
     if (g.name.isEmpty() || !categories().contains(g.category)) return fail("请输入名称并选择分类。");
     const auto subs = subcategories(g.category);
     if (!subs.isEmpty() && !subs.contains(g.subcategory)) return fail("请选择对应的子类别。");
@@ -165,16 +255,61 @@ bool Catalog::addGarment(Garment g, const QString& sourceImage, QString* id, QSt
     entries.append(QJsonObject{{"id",g.id},{"name",g.name},{"category",g.category},{"subcategory",g.subcategory},
                                {"color",g.color},{"brand",g.brand},{"image",g.image},{"seasons",QJsonArray::fromStringList(values(g.season))},
                                {"materials",QJsonArray::fromStringList(values(g.material))},{"styleTags",QJsonArray::fromStringList(g.styleTags)}});
-    const auto data = QJsonDocument(entries).toJson();
-    QSaveFile file(path);
-    if (!file.open(QIODevice::WriteOnly) || file.write(data) != data.size() || !file.commit()) {
+    auto item = entries.last().toObject(); item["warmth"] = g.warmth; entries.replace(entries.size()-1,item);
+    if (!saveJson(path,QJsonDocument(entries))) {
         if (!g.image.isEmpty()) QFile::remove(dir.filePath(g.image));
         return fail("衣橱保存失败，原记录未改动。");
     }
-    personalIds_.insert(g.id);
+    g.source = Garment::Source::Personal;
+    records_[g.id] = g;
+    order_.append(g.id);
     garments.append(g);
     if (id) *id = g.id;
     return true;
+}
+
+int Catalog::exampleCount(Examples group,bool hidden) const {
+    int count=0;
+    for (const auto& entry:records_) if (inGroup(entry.second,group) && hidden_.contains(entry.first)==hidden) ++count;
+    return count;
+}
+
+bool Catalog::setExamplesHidden(Examples group,bool hide,QString* error) {
+    auto fail=[error] { if (error) *error="未能更新示例设置；原记录保留。"; return false; };
+    QDir dir(userRoot_); if (!dir.mkpath(".")) return fail();
+    QLockFile lock(dir.filePath("wardrobe.lock")); if (!lock.tryLock(0)) return fail();
+    const auto path=dir.filePath("examples.json"); QJsonObject state;
+    if (!readState(path,state)) return fail();
+    QSet<QString> next;
+    for (auto v:state["hidden"].toArray()) next.insert(v.toString());
+    for (const auto& entry:records_) if (inGroup(entry.second,group)) {
+        if (hide) next.insert(entry.first); else next.remove(entry.first);
+    }
+    auto ids=next.values(); ids.sort(); state["hidden"]=QJsonArray::fromStringList(ids);
+    if (!saveJson(path,QJsonDocument(state))) return fail();
+    hidden_=next; rebuild(); return true;
+}
+
+bool Catalog::updateGarment(const Garment& input,QString* error) {
+    auto fail=[error]{ if(error) *error="属性无效或衣橱无法写入；原记录保留。"; return false; };
+    auto record=records_.find(input.id);
+    if (record==records_.end() || input.name.trimmed().isEmpty() || !categories().contains(input.category) || !warmthLevels().contains(input.warmth)) return fail();
+    auto patch=attributes(input); patch["name"]=input.name.trimmed(); patch["styleTags"]=QJsonArray::fromStringList(values(input.styleTags.join("、")));
+    QDir dir(userRoot_); if (!dir.mkpath(".")) return fail();
+    QLockFile lock(dir.filePath("wardrobe.lock")); if (!lock.tryLock(0)) return fail();
+    if (isPersonal(input.id)) {
+        const auto path=dir.filePath("wardrobe.json"); QJsonArray entries;
+        if (!readUser(path,entries)) return fail();
+        int i=0; for (;i<entries.size();++i) if (entries[i].toObject()["id"].toString()==input.id) break;
+        if (i==entries.size()) return fail();
+        auto original=entries[i].toObject(); for(auto it=patch.begin();it!=patch.end();++it) original[it.key()]=it.value();
+        entries.replace(i,original); if (!saveJson(path,QJsonDocument(entries))) return fail();
+    } else {
+        const auto path=dir.filePath("examples.json"); QJsonObject state; if (!readState(path,state)) return fail();
+        auto edits=state["edits"].toObject(); edits[input.id]=patch; state["edits"]=edits;
+        if (!saveJson(path,QJsonDocument(state))) return fail();
+    }
+    applyAttributes(record->second,decode(patch)); rebuild(); return true;
 }
 
 QString Catalog::imagePath(const Garment& g) const {
@@ -196,23 +331,18 @@ QPixmap Catalog::pixmap(const Garment& g, QSize size) const {
         reader.setScaledSize(native.scaled(limit, Qt::KeepAspectRatio));
         return QPixmap::fromImage(reader.read());
     };
-    if (!g.id.contains('/') && !g.id.contains('\\'))
-        source = read(catalogDir().filePath(QStringLiteral("images/products/cutouts/%1.png").arg(g.id)), size);
+    const int padding=qMax(1,qMin(size.width(),size.height())/16);
+    const QSize inner(qMax(1,size.width()-2*padding),qMax(1,size.height()-2*padding));
+    if (g.source==Garment::Source::Example && !g.id.contains('/') && !g.id.contains('\\'))
+        source = read(catalogDir().filePath(QStringLiteral("images/products/cutouts/%1.png").arg(g.id)), inner);
     if (source.isNull() && !path.isEmpty()) {
-        const int margin = qMax(1, qMin(size.width(), size.height()) / 24);
-        const QSize content(qMax(1, size.width() - 2 * margin), qMax(1, size.height() - 2 * margin));
-        const auto photo = read(path, content.boundedTo(QSize(720,720)));
-        if (g.image.startsWith("imports/")) source = photo;
-        else if (!photo.isNull()) {
-            source = QPixmap((photo.size() + QSize(2 * margin, 2 * margin)).boundedTo(size));
-            source.fill(QColor("#faf5eb"));
-            QPainter paper(&source);
-            paper.drawPixmap((source.width()-photo.width())/2, (source.height()-photo.height())/2, photo);
-        }
+        source = read(path, inner.boundedTo(QSize(720,720)));
     }
     if (!source.isNull()) {
-        QPixmapCache::insert(key, source);
-        return source;
+        QPixmap framed(source.size()+QSize(2*padding,2*padding)); framed.fill(Qt::transparent);
+        QPainter painter(&framed); painter.drawPixmap(padding,padding,source); painter.end();
+        QPixmapCache::insert(key, framed);
+        return framed;
     }
     QPixmap placeholder(size);
     placeholder.fill(Qt::transparent);

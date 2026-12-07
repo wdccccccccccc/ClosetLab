@@ -8,6 +8,7 @@ class EditorialFlatLay : public QWidget {
     Q_OBJECT
 public:
     explicit EditorialFlatLay(const Catalog& catalog, QWidget* parent = nullptr);
+    ~EditorialFlatLay() override;
     void setOutfit(const QStringList& ids, const QStringList& tags = {}, const QString& scene = {});
     void selectGarment(const QString& id);
     QString layoutMode() const { return mode_; }

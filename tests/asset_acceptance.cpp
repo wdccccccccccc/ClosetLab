@@ -123,11 +123,8 @@ bool outfits(MainWindow& window, QWidget* today, const QDir& out) {
     auto* sheet = today->findChild<EditorialFlatLay*>();
     if (!check(sheet, "missing editorial canvas")) return false;
     auto* pieces = today->findChild<QListWidget*>("todayPieceList");
-    auto* nextPersonal = today->findChild<QAbstractButton*>("todayNextOutfit");
-    if (!check(pieces && pieces->count()==0 && nextPersonal && !nextPersonal->isEnabled(), "empty personal wardrobe must not recommend sample garments")) return false;
-    auto* example = today->findChild<QAbstractButton*>("todayAlternative");
-    if (!check(example && example->isVisible(), "missing explicit example outfit entry")) return false;
-    QTest::mouseClick(example, Qt::LeftButton);
+    auto* next = today->findChild<QAbstractButton*>("todayNextOutfit");
+    if (!check(pieces && pieces->count()>0 && next && next->isEnabled(), "opening Today must immediately show a complete catalog outfit without a click")) return false;
     QSet<QString> modes;
     for (int i = 0; i < 4; ++i) {
         if (i) {
@@ -149,9 +146,7 @@ bool filters(QWidget* wardrobe, const Catalog& catalog) {
     auto* search = wardrobe->findChild<QLineEdit*>();
     auto* scroll = wardrobe->findChild<QScrollArea*>();
     const auto& garment = catalog.garments.first();
-    QComboBox* category = nullptr;
-    for (auto* box : wardrobe->findChildren<QComboBox*>())
-        if (box->findText(garment.filterCategory()) > 0) category = box;
+    auto* category = wardrobe->findChild<QComboBox*>("wardrobeCategory");
     if (!check(search && category && category->count() > 2 && scroll, "missing wardrobe filters or grid")) return false;
     auto matches = [&](int expected) {
         return QTest::qWaitFor([&] {
@@ -164,7 +159,8 @@ bool filters(QWidget* wardrobe, const Catalog& catalog) {
             return images == expected && (expected == 0 || found);
         });
     };
-    const int group = category->findText(garment.filterCategory());
+    const int group = category->findData(garment.filterCategory());
+    if (!check(group > 0, "garment category not offered")) return false;
     category->setCurrentIndex(group);
     search->setText(garment.id + " " + garment.name);
     if (!check(matches(1), "search and category did not isolate intended garment")) return false;

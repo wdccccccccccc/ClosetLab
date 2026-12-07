@@ -54,14 +54,18 @@ QColor swatch(const QString& name) {
 }
 }
 
-StylePage::StylePage(const Catalog& catalog, QWidget* parent) : QWidget(parent) {
+StylePage::StylePage(const Catalog& catalog, QWidget* parent) : QWidget(parent), catalog_(catalog), scroll_(new QScrollArea(this)) {
     auto* root = new QVBoxLayout(this);
-    auto* scroll = new QScrollArea;
-    scroll->setFrameShape(QFrame::NoFrame);
-    scroll->setWidgetResizable(true);
-    root->addWidget(scroll);
+    scroll_->setFrameShape(QFrame::NoFrame);
+    scroll_->setWidgetResizable(true);
+    root->addWidget(scroll_);
+    refreshInventory();
+}
+
+void StylePage::refreshInventory() {
+    const auto& catalog = catalog_;
     auto* body = new QWidget;
-    scroll->setWidget(body);
+    scroll_->setWidget(body);
     auto* page = new QVBoxLayout(body);
     page->setContentsMargins(16, 16, 16, 16);
     page->setSpacing(16);

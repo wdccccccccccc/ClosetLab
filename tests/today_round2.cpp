@@ -5,7 +5,9 @@
 #include <QJsonDocument>
 #include <QJsonArray>
 #include <QJsonObject>
-#include <QFile>
+#include <QInputDialog>
+#include <QTimer>
+#include <QPushButton>
 #include <QtTest>
 #include <QTemporaryDir>
 #include <QNetworkProxy>
@@ -15,7 +17,9 @@
 
 class TodayRound2 : public QObject {
     Q_OBJECT
+    QTemporaryDir settingsDir_;
 private slots:
+    void initTestCase(){QVERIFY(settingsDir_.isValid()); QSettings::setDefaultFormat(QSettings::IniFormat); QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,settingsDir_.path());}
     void invalidConditions() {
         WeatherService service;
         QVERIFY(!service.current.valid);
@@ -31,14 +35,16 @@ private slots:
         service.request(91,0,"无效"); QVERIFY(!service.current.valid); QVERIFY(service.current.source.contains("无效"));
         QVERIFY(service.manual(10,true)); QVERIFY(service.current.wet());
     }
-    void researchReference() {
-        const auto path=QFINDTESTDATA("../.local-looks/research.json"); if(path.isEmpty()) QSKIP("未安装本地研究素材");
-        QFile file(path); QVERIFY(file.open(QIODevice::ReadOnly)); const auto rows=QJsonDocument::fromJson(file.readAll()).array(); QVERIFY(!rows.isEmpty()); const auto row=rows.first().toObject();
-        Look look; look.review="local-research"; look.rights.status="unverified"; look.title=row["title"].toString(); look.image=QFileInfo(path).dir().filePath(row["image"].toString()); look.source=row["file"].toString();
-        QTemporaryDir dir; Catalog catalog(dir.path()); TodayPage today(catalog); today.setReference(look);
-        auto* photo=today.findChild<QLabel*>("todayReferencePhoto"); QVERIFY(photo && !photo->isHidden() && !photo->pixmap().isNull());
-        bool marked=false; for(auto* label:today.findChildren<QLabel*>()) if(label->text().contains("权利待核验") && label->text().contains("非个人穿搭") && !label->styleSheet().isEmpty()) marked=true;
-        QVERIFY(marked); QCOMPARE(today.findChild<QListWidget*>("todayPieceList")->count(),0);
+    void entryAndRefresh() {
+        QTemporaryDir dir; Catalog catalog(dir.path()); catalog.outfits.clear();
+        Garment demo; demo.id="demo"; demo.name="示例"; demo.category="上衣"; catalog.garments<<demo;
+        Outfit example; example.name="编辑示例"; example.items={demo.id}; catalog.outfits<<example;
+        Garment g; g.name="短袖"; g.category="上衣"; g.warmth="轻薄"; g.color="蓝"; QString id; QVERIFY(catalog.addGarment(g,{},&id));
+        TodayPage today(catalog); auto* pieces=today.findChild<QListWidget*>("todayPieceList"); QVERIFY(pieces && pieces->count()==1); QCOMPARE(pieces->item(0)->data(Qt::UserRole).toString(),demo.id);
+        QVERIFY(!today.findChild<QWidget*>("todayReferencePhoto")); auto* manual=today.findChild<QPushButton*>("todayManualWeather"); QVERIFY(manual);
+        QTimer::singleShot(0,[]{auto* dialog=qobject_cast<QInputDialog*>(QApplication::activeModalWidget()); QVERIFY(dialog); dialog->setDoubleValue(30); dialog->accept(); QTimer::singleShot(0,[]{auto* d=qobject_cast<QInputDialog*>(QApplication::activeModalWidget()); QVERIFY(d); d->accept();});}); manual->click();
+        QCOMPARE(pieces->count(),1); QCOMPARE(pieces->item(0)->data(Qt::UserRole).toString(),id); QVERIFY(today.findChild<QLabel*>("todayColorAnalysis")->text().contains("蓝"));
+        catalog.outfits.clear(); TodayPage personal(catalog); auto* list=personal.findChild<QListWidget*>("todayPieceList"); QCOMPARE(list->count(),1); QCOMPARE(list->item(0)->data(Qt::UserRole).toString(),id);
     }
     void offlineFallback() {
         QTemporaryDir dir; QVERIFY(dir.isValid());
@@ -49,12 +55,18 @@ private slots:
         auto previous=QNetworkProxy::applicationProxy(); QNetworkProxy::setApplicationProxy(QNetworkProxy(QNetworkProxy::HttpProxy,"127.0.0.1",silentProxy.serverPort()));
         WeatherService service; service.request(1,2,"缓存地点");
         QTRY_VERIFY_WITH_TIMEOUT(service.current.source.contains("缓存"),10000);
-        QVERIFY(service.current.valid); QVERIFY(service.current.source.contains("陈旧"));
-        const auto& cached=service.current; QVERIFY(cached.windSpeed && cached.dailyMax && cached.dailyMin && cached.rainProbability); QCOMPARE(*cached.windSpeed,30.0); QCOMPARE(*cached.dailyMax-*cached.dailyMin,13.0); QCOMPARE(*cached.rainProbability,0.0);
-        silentProxy.close(); service.request(2,1,"另一地点");
+        QVERIFY(!service.current.valid); QVERIFY(service.current.source.contains("过期"));
+        silentProxy.close(); const QString key="today/weather/1.0000,2.0000"; QByteArray recent=settings.value(key).toByteArray(); const auto now=QDateTime::currentDateTimeUtc(); recent.replace("2020-05-01T12:00",now.toString("yyyy-MM-ddTHH:mm").toUtf8()); recent.replace("2020-05-01",now.date().toString(Qt::ISODate).toUtf8()); settings.setValue(key,recent); settings.sync(); service.request(1,2,"新鲜缓存");
+        QTRY_VERIFY_WITH_TIMEOUT(service.current.valid,10000); QVERIFY(service.current.source.contains("非实时")); QVERIFY(service.current.windSpeed && *service.current.windSpeed==30);
+        service.request(2,1,"另一地点");
         QTRY_VERIFY_WITH_TIMEOUT(service.current.source.contains("无该地点缓存"),10000); QVERIFY(!service.current.valid);
         service.request(1,2,"被取消"); QVERIFY(service.manual(30,false)); QCoreApplication::processEvents(); QVERIFY(service.current.source.contains("用户输入")); QCOMPARE(service.current.temperature,30.0);
         QNetworkProxy::setApplicationProxy(previous);
+    }
+    void refuseUnsupportedLayers() {
+        QTemporaryDir dir; Catalog wardrobe(dir.path()); Garment g; g.name="无属性外套"; g.category="外套"; g.styleTags={"通勤","简约"}; QString id; QVERIFY(wardrobe.addGarment(g,{},&id));
+        WeatherService service; service.manual(5,true); service.current.windSpeed=30;
+        const auto rejected=todayPersonalOutfit(wardrobe,service.current,"通勤","简约",7); QVERIFY(!rejected.items.contains(id)); QVERIFY(rejected.reason.contains("依据不足")); QVERIFY(rejected.reason.contains("外套"));
     }
     void weatherChangesItems() {
         QTemporaryDir dir; QVERIFY(dir.isValid()); Catalog catalog(dir.path()); WeatherService service;
@@ -63,13 +75,16 @@ private slots:
         QVERIFY(choose().items.isEmpty()); QVERIFY(choose().reason.contains("缺少：上衣、下装、鞋履"));
         auto add=[&](QString name,QString cat,QString season,QString fabric,QStringList tags={}) {Garment g;g.name=name;g.category=cat;g.season=season;g.material=fabric;g.styleTags=tags;g.color="蓝";QString id;catalog.addGarment(g,{},&id);return id;};
         const auto linen=add("短袖","上衣","夏","亚麻"), wool=add("毛衣","上衣","冬","羊毛"), trousers=add("裤子","下装","四季","棉"), shoes=add("通勤鞋","鞋履","四季","皮革",{"通勤","简约"}), boots=add("雨靴","鞋履","四季","橡胶",{"防水"}), coat=add("外套","外套","冬","抓绒");
-        for (const auto& id : {linen,wool,trousers,shoes,boots,coat}) QVERIFY(!id.isEmpty());
+        const auto shell=add("防风外套","外套","春秋","尼龙",{"防风"}), base=add("打底衫","上衣","四季","棉"), raincoat=add("雨衣","外套","四季","防水面料");
+        Garment spare; spare.name="轻便外套"; spare.category="外套"; spare.warmth="轻薄"; QString carry; QVERIFY(catalog.addGarment(spare,{},&carry));
+        const auto regular=add("春秋上衣","上衣","春秋","棉"), unknown=add("未记录面料的外套","外套","","",{"通勤","简约"});
+        for (const auto& id : {linen,wool,trousers,shoes,boots,coat,shell,base,raincoat,carry,regular,unknown}) QVERIFY(!id.isEmpty());
         service.manual(32,false); const auto hot=choose(); QVERIFY(hot.items.contains(linen)); QVERIFY(hot.items.contains(shoes)); QVERIFY(!hot.items.contains(coat)); QCOMPARE(hot.items,choose().items); QVERIFY(hot.reason.contains("材质：亚麻"));
-        service.manual(20,false); QVERIFY(!choose().items.contains(coat)); service.current.windSpeed=26; QVERIFY(choose().items.contains(coat)); QVERIFY(choose().reason.contains("风速"));
-        service.current.windSpeed.reset(); service.current.dailyMin=9; QVERIFY(!choose().items.contains(coat)); service.current.dailyMax=22; QVERIFY(choose().items.contains(coat)); QVERIFY(choose().reason.contains("温差"));
+        service.manual(20,false); QVERIFY(choose().items.contains(regular)); QVERIFY(!choose().items.contains(coat)); service.current.windSpeed=26; QVERIFY(choose().items.contains(shell)); QVERIFY(!choose().items.contains(unknown)); QVERIFY(choose().reason.contains("风速"));
+        service.current.windSpeed.reset(); service.current.dailyMin=9; QVERIFY(!choose().items.contains(coat)); service.current.dailyMax=22; QVERIFY(choose().items.contains(carry)); QVERIFY(choose().reason.contains("温差"));
         service.manual(20,false); service.current.rainProbability=75; QVERIFY(!service.current.wet()); QVERIFY(choose().items.contains(boots));
-        service.manual(6,false); const auto cold=choose(); QVERIFY(cold.items.contains(wool)); QVERIFY(cold.items.contains(coat)); QVERIFY(!cold.reason.contains("防水"));
-        service.manual(20,true); const auto rain=choose(); QVERIFY(rain.items.contains(boots)); QVERIFY(!rain.items.contains(shoes)); QVERIFY(rain.reason.contains("防水标签")); QVERIFY(!rain.items.contains(demo.id));
+        service.manual(6,false); const auto cold=choose(); QVERIFY(cold.items.contains(wool)); QVERIFY(cold.items.contains(base)); QVERIFY(cold.reason.contains("三层")); QVERIFY(cold.items.contains(coat)); QVERIFY(!cold.reason.contains("防水"));
+        service.manual(20,true); const auto rain=choose(); QVERIFY(rain.items.contains(boots)); QVERIFY(rain.items.contains(raincoat)); QVERIFY(!rain.items.contains(shoes)); QVERIFY(rain.reason.contains("防水标签")); QVERIFY(!rain.items.contains(demo.id));
     }
 };
 QTEST_MAIN(TodayRound2)

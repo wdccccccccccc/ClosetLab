@@ -1,0 +1,6 @@
+<RCC><qresource prefix="/cities">
+  <file alias="locations.json">cities/locations.json</file>
+  <file alias="NOTICE.txt">cities/NOTICE.txt</file>
+  <file alias="CC-BY-4.0.txt">cities/CC-BY-4.0.txt</file>
+  <file alias="snapshot.json">cities/snapshot.json</file>
+</qresource></RCC>

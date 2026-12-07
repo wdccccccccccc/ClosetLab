@@ -1,0 +1,24 @@
+{
+  "CN.zip": "1cd38ac915b80505952433afb56716619d286a7cd291b58c8a34dc20639dbe23",
+  "altCN.zip": "228011ab8675ac5fefcef07dab9feb133f743e7081f530bb6e6f8719bb6dc111",
+  "CN_missing_or_ambiguous_parent_ids": [
+    "1784840",
+    "8640861",
+    "8640876",
+    "8640963",
+    "8640976",
+    "8649753",
+    "12110890",
+    "12110891",
+    "12110892"
+  ],
+  "HK.zip": "ea2c9dc50832b4db18271d1a100f9313a5fc0accac35fc678141124f5fdeb36d",
+  "altHK.zip": "97004266d93222397a688eaf6cafa927bbe74ecd78953e43fce748ab5defd8c4",
+  "HK_missing_or_ambiguous_parent_ids": [],
+  "MO.zip": "32eaee7c86fcc82e95c75356b03d8356814fe8666fe7f54c5e4100c8eea50318",
+  "altMO.zip": "e76b57419b3b56dd3f9a0486699132fcea4b8d4341430bb8b28707f0480db26f",
+  "MO_missing_or_ambiguous_parent_ids": [],
+  "TW.zip": "91785adc2499c1c35ca33876b94fbc619ac6f7e413fb6178f969f8f70db563de",
+  "altTW.zip": "bb97d348c6756abc013adab6dd3d15c1832655035af4430f62f9734cf4f7cc87",
+  "TW_missing_or_ambiguous_parent_ids": []
+}

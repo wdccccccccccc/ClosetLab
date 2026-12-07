@@ -146,6 +146,9 @@ EditorialFlatLay::EditorialFlatLay(const Catalog& catalog, QWidget* parent)
         const auto list=sheet_->selectedItems(); selectGarment(list.isEmpty()?QString():list.first()->data(0).toString());
     });
 }
+EditorialFlatLay::~EditorialFlatLay() {
+    disconnect(sheet_, &QGraphicsScene::selectionChanged, this, nullptr);
+}
 void EditorialFlatLay::setOutfit(const QStringList& ids,const QStringList& tags,const QString& scene) {
     selectGarment({}); sheet_->clear();
     QString cues=scene+tags.join(QLatin1Char(' ')); QStringList names; QList<Role> roles; QList<Piece*> pieces; QSet<QString> seen;

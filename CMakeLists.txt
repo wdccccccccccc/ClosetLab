@@ -13,7 +13,7 @@ set(CMAKE_AUTORCC ON)
 set(closet_ui_sources src/MainWindow.cpp src/widgets/Sidebar.cpp
   src/data/Catalog.cpp src/data/Weather.cpp src/data/JournalStore.cpp src/widgets/EditorialFlatLay.cpp src/widgets/GarmentItem.cpp src/pages/TodayPage.cpp
   src/pages/WardrobePage.cpp src/pages/StudioPage.cpp src/pages/CalendarPage.cpp
-  src/pages/StylePage.cpp src/pages/InspirationPage.cpp src/data/LookCatalog.cpp resources/styles.qrc)
+  src/pages/StylePage.cpp src/pages/InspirationPage.cpp src/data/LookCatalog.cpp src/widgets/CityPicker.cpp resources/cities.qrc resources/styles.qrc)
 qt_add_executable(ClosetLab WIN32 src/main.cpp ${closet_ui_sources})
 target_include_directories(ClosetLab PRIVATE src)
 target_link_libraries(ClosetLab PRIVATE Qt6::Widgets Qt6::Network)
@@ -47,7 +47,7 @@ if(CLOSETLAB_BUILD_ACCEPTANCE)
     target_compile_options(inspiration_acceptance PRIVATE /utf-8)
   endif()
   add_dependencies(inspiration_acceptance sync_catalog sync_looks)
-  foreach(test today_round2 wardrobe_round2 calendar_round2 looks_round2)
+  foreach(test today_round2 wardrobe_round2 calendar_round2 looks_round2 city_round3 wardrobe_round3 calendar_round3)
     add_executable(${test} tests/${test}.cpp ${closet_ui_sources})
     target_include_directories(${test} PRIVATE src)
     target_link_libraries(${test} PRIVATE Qt6::Widgets Qt6::Network Qt6::Test)

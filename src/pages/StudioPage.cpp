@@ -182,6 +182,9 @@ void StudioPage::refreshInventory() {
     }
     categories_->setCurrentIndex(qMax(0, categories_->findData(current)));
     refreshLibrary();
+    for (auto* layer : scene_->items()) if (auto* item=qgraphicsitem_cast<GarmentItem*>(layer))
+        if (const auto* g=catalog_.findArchived(item->garmentId())) item->setToolTip(g->name);
+    refreshInspector();
 }
 
 StudioPage::~StudioPage() {
@@ -255,6 +258,7 @@ void StudioPage::refreshInspector() {
     forward_->setEnabled(row > 0);
     backward_->setEnabled(row >= 0 && row + 1 < order.size());
     const auto* garment = item ? catalog_.find(item->garmentId()) : nullptr;
+    if (item && !garment) garment=catalog_.findArchived(item->garmentId());
     name_->setText(garment ? garment->name : QStringLiteral("未选中单品"));
     details_->setText(garment ? garment->tags().join(" · ")
                              : QStringLiteral("点击画布上的一件单品以调整属性。"));
@@ -296,7 +300,9 @@ bool StudioPage::replaceCanvas(const QList<JournalLayer>& layers, const QString&
         scene_->clear();
         for (const auto& layer : layers) {
             GarmentItem* item;
-            if (const auto* g = catalog_.find(layer.garmentId)) item = addItem(*g, layer.pos);
+            const auto* g=catalog_.find(layer.garmentId);
+            if (!g && !id.isEmpty()) g=catalog_.findArchived(layer.garmentId);
+            if (g) item = addItem(*g, layer.pos);
             else {
                 QPixmap tile(156, 186); tile.fill(QColor("#ece5da"));
                 QPainter p(&tile); p.drawText(tile.rect().adjusted(5,5,-5,-5), Qt::AlignCenter | Qt::TextWrapAnywhere, "缺件\n" + layer.garmentId); p.end();

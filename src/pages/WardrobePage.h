@@ -25,13 +25,14 @@ protected:
 
 private:
     void refresh();
-    void addGarment();
+    void editGarment(QString id = {});
+    void manageExamples(Catalog::Examples group, bool hide);
     void populateFilters();
     Catalog& catalog_;
     void resetFilters();
     void firstPage();
     QComboBox *subcategory_, *sort_, *pageSize_;
-    QToolButton *season_, *material_, *style_;
+    QToolButton *season_, *material_, *style_, *warmth_, *source_;
     QPushButton *previous_, *next_;
     int pageIndex_ = 0;
     QLineEdit* search_;

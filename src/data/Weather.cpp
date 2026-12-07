@@ -70,9 +70,13 @@ void WeatherService::request(double lat,double lon,const QString& label) {
         QSettings settings(QSettings::defaultFormat(),QSettings::UserScope,"ClosetLab","ClosetLab");
         QByteArray bytes; if (reply->error()==QNetworkReply::NoError) bytes=reply->readAll();
         current=decode(bytes);
-        if (current.valid) {settings.setValue(key,bytes); current.source="Open-Meteo";}
-        else {current=decode(settings.value(key).toByteArray()); current.source=current.valid?"Open-Meteo 缓存（请求失败，非实时）":"请求失败，无该地点缓存，可手动设置";}
-        if (current.valid && current.observed.secsTo(QDateTime::currentDateTimeUtc())>7200) current.source+=" · 陈旧";
+        auto fresh=[](const Weather& w){const auto age=w.observed.secsTo(QDateTime::currentDateTimeUtc()); return w.valid && age>=-900 && age<=7200;};
+        if (fresh(current)) {settings.setValue(key,bytes); current.source="Open-Meteo";}
+        else {
+            current=decode(settings.value(key).toByteArray());
+            if (fresh(current)) current.source="Open-Meteo 缓存（两小时内，非实时）";
+            else {const bool expired=current.valid; current={}; current.source=expired?"该地点缓存已过期，暂停天气推荐，可手动设置":"请求失败，无该地点缓存，可手动设置";}
+        }
         current.place=place; emit changed();
     });
     QTimer::singleShot(8000,reply,[reply]{if (!reply->isFinished()) reply->abort();}); emit changed();
@@ -88,12 +92,31 @@ Outfit todayPersonalOutfit(const Catalog& catalog,const Weather& w,const QString
     if(windy) notes<<QString("当前风速 %1 km/h，考虑增加外层。").arg(*w.windSpeed);
     const bool rainLikely=w.valid && w.rainProbability && *w.rainProbability>=60;
     if(rainLikely) notes<<QString("当日最高降水概率 %1%，优先考虑有雨天适用依据的单品。").arg(*w.rainProbability);
-    if (cold || w.wet() || swing || windy || rainLikely) categories<<"外套";
+    const bool rain=w.wet() || rainLikely, freezing=cold && w.feels<=8;
+    if (freezing) categories.prepend("内层");
+    if (cold || rain || swing || windy) categories<<"外套";
+    if (w.valid) notes<<QString("体感 %1°C · %2").arg(w.feels).arg(cold?QString("寒冷，优先保暖"):hot?QString("炎热，优先轻薄透气"):QString("温和，优先适中厚度或春秋单品"));
+    if (freezing) notes<<"低温三层：贴身内层、保暖中层、防护外层分别选取，不重复使用单品。";
     categories<<"包袋"<<"配饰";
     for (const auto& slot:categories) {
         struct Choice {const Garment* g; int score; QStringList why;}; QList<Choice> list;
         for (const auto& g:catalog.garments) {
-            if (!catalog.isPersonal(g.id)||g.category!=slot) continue;
+            if (!catalog.isPersonal(g.id) || o.items.contains(g.id) || g.category!=(slot=="内层" ? QString("上衣") : slot)) continue;
+            const auto type=g.name+" "+g.subcategory;
+            const bool thick=g.warmth=="厚实", light=g.warmth=="轻薄", medium=g.warmth=="适中";
+            const bool insulated=thick || g.material.contains("羽绒") || g.material.contains("羊毛") || g.material.contains("抓绒") || type.contains("棉服");
+            const bool summer=light || g.season.contains("夏") || g.material.contains("麻") || type.contains("短袖");
+            const bool shell=g.styleTags.contains("防风") || g.material.contains("防风") || type.contains("风衣") || type.contains("冲锋衣");
+            const bool waterproof=g.styleTags.contains("防水") || g.material.contains("防水") || type.contains("雨衣") || type.contains("雨靴");
+            if (slot=="内层" && !(type.contains("打底") || type.contains("内衣") || type.contains("贴身") || g.styleTags.contains("内层"))) continue;
+            if (slot=="上衣" || slot=="下装" || slot=="外套") {
+                if (hot && (thick || insulated || (!summer && !g.season.contains("四季") && slot!="外套"))) continue;
+                if (cold && slot!="外套" && (light || (!insulated && !g.season.contains("冬") && !(slot=="下装" && g.season.contains("四季"))))) continue;
+                if (freezing && slot=="上衣" && !insulated) continue;
+                if (w.valid && !hot && !cold && slot!="外套" && (thick || (g.season.contains("冬") && !g.season.contains("春") && !g.season.contains("秋")) || (!medium && !light && !summer && !g.season.contains("四季") && !g.season.contains("春") && !g.season.contains("秋")))) continue;
+            }
+            if (rain && (slot=="外套" || slot=="鞋履") && !waterproof) continue;
+            if (slot=="外套" && ((windy && !shell) || (cold && !insulated && !(freezing && shell)) || (swing && !cold && !light && !medium && !shell))) continue;
             Choice c{&g,0,{}};
             auto add=[&](int score,const QString& reason){c.score+=score;c.why<<reason;};
             if ((hot&&g.season.contains("夏"))||(cold&&g.season.contains("冬"))) add(8,"季节："+g.season);
@@ -102,7 +125,9 @@ Outfit todayPersonalOutfit(const Catalog& catalog,const Weather& w,const QString
             const bool warm=g.material.contains("羊毛")||g.material.contains("羽绒")||g.material.contains("抓绒"), airy=g.material.contains("麻")||g.material.contains("棉");
             if ((cold&&warm)||(hot&&airy)) add(5,"材质："+g.material);
             if (hot&&warm) c.score-=5;
-            if ((w.wet() || rainLikely) && (g.styleTags.contains("防水") || g.material=="防水面料" || g.subcategory=="雨靴" || g.subcategory=="雨衣")) add(20,"雨天依据："+(g.styleTags.contains("防水")?QString("防水标签"):g.material=="防水面料"?g.material:g.subcategory));
+            if ((hot && light) || (cold && thick) || (!hot && !cold && medium) || (swing && slot=="外套" && light)) add(9,"厚薄："+g.warmth);
+            if (windy && shell) add(12,"防风依据："+(g.styleTags.contains("防风")?QString("防风标签"):g.material+" "+type));
+            if (rain && waterproof) add(20,"雨天依据："+(g.styleTags.contains("防水")?QString("防水标签"):g.material+" "+type));
             if (g.styleTags.contains(scene)) add(4,"场景："+scene);
             if (g.styleTags.contains(style)) add(3,"风格："+style);
             if (!g.color.isEmpty() && colors.contains(g.color)) add(2,"同色："+g.color);
@@ -110,10 +135,24 @@ Outfit todayPersonalOutfit(const Catalog& catalog,const Weather& w,const QString
         }
         if (list.isEmpty()) {if (slot!="配饰" && slot!="包袋") missing<<slot; continue;}
         std::sort(list.begin(),list.end(),[](const Choice& a,const Choice& b){return a.score!=b.score?a.score>b.score:a.g->id<b.g->id;});
-        const auto& pick=list.at(qMax(0,variant)%list.size()); o.items<<pick.g->id; colors<<pick.g->color;
-        notes<<slot+" · "+pick.g->name+"："+(pick.why.isEmpty()?QString("满足类别，无额外匹配标签"):pick.why.join("、"));
+        int tied=1; while(tied<list.size() && list.at(tied).score==list.first().score) ++tied;
+        const auto& pick=list.at(qMax(0,variant)%tied); o.items<<pick.g->id; colors<<pick.g->color;
+        const QString layer=freezing && slot=="上衣"?QString("中层"):slot=="外套"?QString("外层"):slot;
+        notes<<layer+" · "+pick.g->name+"："+(pick.why.isEmpty()?QString("满足类别，无额外匹配标签"):pick.why.join("、"));
     }
-    if (!missing.isEmpty()) {o.name=o.items.isEmpty()?"个人衣橱尚无法组搭":"我的搭配草稿"; notes.prepend("缺少："+missing.join("、"));}
+    if (!freezing && (missing.contains("上衣") || missing.contains("下装"))) {
+        QList<const Garment*> dresses;
+        for(const auto& g:catalog.garments) if(catalog.isPersonal(g.id) && g.category=="连衣裙") {
+            const bool thick=g.warmth=="厚实" || g.material.contains("羊毛"), light=g.warmth=="轻薄" || g.season.contains("夏") || g.material.contains("麻");
+            if(!w.valid || (hot && light && !thick) || (cold && !light && (thick || g.season.contains("冬"))) || (!hot && !cold && !thick && (g.warmth=="适中" || light || g.season.contains("四季") || g.season.contains("春") || g.season.contains("秋")))) dresses<<&g;
+        }
+        if(!dresses.isEmpty()) {std::sort(dresses.begin(),dresses.end(),[](const Garment* a,const Garment* b){return a->id<b->id;}); const auto* dress=dresses.at(qMax(0,variant)%dresses.size());
+            for(const auto& id:QStringList(o.items)) {const auto* g=catalog.find(id); if(g && (g->category=="上衣" || g->category=="下装")) o.items.removeAll(id);}
+            notes.erase(std::remove_if(notes.begin(),notes.end(),[](const QString& s){return s.startsWith("上衣 ·") || s.startsWith("下装 ·");}),notes.end());
+            missing.removeAll("上衣"); missing.removeAll("下装"); o.items.prepend(dress->id); notes<<"连衣裙 · "+dress->name+"：一件替代上下装 · "+dress->season+" "+dress->warmth;
+        }
+    }
+    if (!missing.isEmpty()) {o.name=o.items.isEmpty()?"个人衣橱尚无法组搭":"我的搭配草稿"; notes.prepend("缺少："+missing.join("、")+"（库存不足或适用依据不足，未强行补齐）");}
     if (!w.valid) notes<<"天气未知，未按气温或降雨排序。";
     o.reason=notes.join("\n"); return o;
 }

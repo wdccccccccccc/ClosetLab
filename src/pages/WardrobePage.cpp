@@ -1,6 +1,11 @@
 #include "WardrobePage.h"
 
 #include <QComboBox>
+#include <QMessageBox>
+#include <QAbstractItemView>
+#include <QMouseEvent>
+#include <QKeyEvent>
+#include <QPainter>
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QFileDialog>
@@ -39,6 +44,11 @@ QStringList selected(QToolButton* box) {
     for (auto* a : box->menu()->actions()) if (a->isChecked()) result << a->data().toString();
     return result;
 }
+QStringList selected(QComboBox* box) {
+    QStringList result;
+    for(int i=1;i<box->count();++i) if(box->itemData(i,Qt::CheckStateRole).toInt()==Qt::Checked || box->currentIndex()==i) result<<box->itemData(i).toString();
+    return result;
+}
 bool intersects(const QStringList& filter, const QStringList& values) {
     if (filter.isEmpty()) return true;
     if (values.isEmpty()) return filter.contains(QString());
@@ -57,9 +67,16 @@ WardrobePage::WardrobePage(Catalog& catalog, QWidget* parent)
     heading->addWidget(label(QStringLiteral("我的衣橱"), "pageTitle"), 1);
     auto* add = new QPushButton(QStringLiteral("添加衣物"));
     add->setObjectName(QStringLiteral("primary"));
-    heading->addWidget(add);
+    auto* manage = new QToolButton(this); manage->setObjectName("wardrobeExamples"); manage->setText("管理示例");
+    manage->setMenu(new QMenu(manage)); manage->setPopupMode(QToolButton::InstantPopup);
+    for (auto group : {Catalog::Examples::Clothing,Catalog::Examples::Accessories,Catalog::Examples::All}) {
+        const QString scope = group==Catalog::Examples::All ? "全部示例" : group==Catalog::Examples::Clothing ? "示例衣物" : "示例配饰（含包袋）";
+        manage->menu()->addAction("清除"+scope,this,[this,group]{manageExamples(group,true);});
+    }
+    manage->menu()->addAction("恢复全部示例",this,[this]{manageExamples(Catalog::Examples::All,false);});
+    heading->addWidget(manage); heading->addWidget(add);
     page->addLayout(heading);
-    connect(add, &QPushButton::clicked, this, &WardrobePage::addGarment);
+    connect(add, &QPushButton::clicked, this, [this]{ editGarment(); });
     auto* filters = new QHBoxLayout;
     search_ = new QLineEdit;
     search_->setObjectName("wardrobeSearch");
@@ -88,6 +105,7 @@ WardrobePage::WardrobePage(Catalog& catalog, QWidget* parent)
         return box;
     };
     season_ = multi("wardrobeSeason", "季节"); material_ = multi("wardrobeMaterial", "材质"); style_ = multi("wardrobeStyle", "风格");
+    warmth_ = multi("wardrobeWarmth", "厚薄"); source_ = multi("wardrobeSource", "来源");
     sort_ = combo(filters, "wardrobeSort", "目录顺序"); sort_->addItems({"名称顺序", "品牌顺序"});
     auto* clear = new QPushButton("清除筛选"); clear->setObjectName("wardrobeClear"); details->addWidget(clear);
     connect(clear, &QPushButton::clicked, this, &WardrobePage::resetFilters);
@@ -119,40 +137,50 @@ WardrobePage::WardrobePage(Catalog& catalog, QWidget* parent)
     connect(category_, &QComboBox::currentIndexChanged, this, [this] { populateFilters(); firstPage(); });
     for (auto* box : {brand_, color_, subcategory_, sort_, pageSize_})
         connect(box, &QComboBox::currentIndexChanged, this, &WardrobePage::firstPage);
+    for(auto* box:{category_,subcategory_,brand_,color_}) { box->view()->viewport()->installEventFilter(this); box->view()->installEventFilter(this); }
     scroll_->viewport()->installEventFilter(this);
     refresh();
 }
 
 void WardrobePage::populateFilters() {
-    auto insert = [](QComboBox* box, const QString& value) {
-        if (!value.isEmpty() && box->findText(value) < 0) box->addItem(value);
-    };
-    const QSignalBlocker blocker(subcategory_), brandBlocker(brand_);
-    const auto oldBrand = brand_->currentData();
-    QMap<QString,int> counts;
+    const QSignalBlocker blocker(subcategory_), brandBlocker(brand_), categoryBlock(category_), colorBlock(color_);
+    const auto cats=selected(category_);
+    QMap<QComboBox*,QMap<QString,int>> counts;
     QMap<QString,QString> names;
     QMap<QToolButton*,QStringList> options;
-    const auto old = subcategory_->currentText();
-    while (subcategory_->count() > 1) subcategory_->removeItem(1);
     for (const auto& g : catalog_.garments) {
-        insert(category_, g.filterCategory());
-        if (!category_->currentIndex() || category_->currentText() == g.filterCategory()) insert(subcategory_, g.subcategory);
-        const auto key = brandKey(g.brand); ++counts[key];
+        ++counts[category_][g.filterCategory()];
+        if (intersects(cats,{g.filterCategory()})) ++counts[subcategory_][g.subcategory];
+        const auto key = brandKey(g.brand); ++counts[brand_][key];
         if (!names.contains(key)) names[key] = key.isEmpty() ? QString("未设置") : g.brand.simplified();
-        insert(color_, g.color.trimmed());
+        auto colors=Catalog::values(QString(g.color).replace("/", "、")); if(colors.isEmpty()) colors<<QString();
+        for(const auto& v:colors) ++counts[color_][v];
         auto collect = [&](QToolButton* box, QStringList items){ if (items.isEmpty()) items << QString(); options[box].append(items); };
+        collect(warmth_,{g.warmth}); collect(source_,{g.source==Garment::Source::Personal ? QString("个人") : QString("示例")});
         collect(season_, Catalog::values(g.season)); collect(material_, Catalog::values(g.material)); collect(style_, g.styleTags);
     }
-    subcategory_->setCurrentIndex(qMax(0, subcategory_->findText(old)));
-    while (brand_->count()>1) brand_->removeItem(1);
-    brand_->setItemText(0,QString("全部品牌 (%1)").arg(catalog_.garments.size()));
-    for (auto it=counts.cbegin(); it!=counts.cend(); ++it) brand_->addItem(QString("%1 (%2)").arg(names[it.key()]).arg(it.value()),it.key());
-    brand_->setCurrentIndex(oldBrand.isValid() ? qMax(0,brand_->findData(oldBrand)) : 0);
-    for (auto* box : {season_,material_,style_}) {
+    for(auto* box:{category_,subcategory_,brand_,color_}) {
+        const auto values=selected(box); const auto active=box->currentData();
+        if(!box->property("title").isValid()) box->setProperty("title",box->itemText(0));
+        while(box->count()>1) box->removeItem(1);
+        const auto& options=counts[box];
+        for(auto it=options.begin();it!=options.end();++it) {
+            const auto name=it.key().isEmpty()?QString("未设置"):box==brand_?names[it.key()]:it.key();
+            box->addItem(QString("%1 (%2)").arg(name).arg(it.value()),it.key());
+            box->setItemData(box->count()-1,values.contains(it.key()) && (!active.isValid() || active.toString()!=it.key())?Qt::Checked:Qt::Unchecked,Qt::CheckStateRole);
+        }
+        box->setCurrentIndex(active.isValid()?qMax(0,box->findData(active)):0);
+        const auto count=selected(box).size();
+        box->setItemText(0,count?QString("已选 %1 项").arg(count):QString("%1 (%2)").arg(box->property("title").toString()).arg(catalog_.garments.size()));
+    }
+    for (auto* box : {season_,material_,style_,warmth_,source_}) {
         const auto oldSelection = selected(box); box->menu()->clear();
         auto items=options.value(box); items.removeDuplicates(); items.sort();
         for (const auto& v : items) {
             auto* a=box->menu()->addAction(v.isEmpty()?QString("未设置"):v);
+            const auto count=options.value(box).count(v);
+            QPixmap badge(22,16); badge.fill(Qt::transparent); QPainter p(&badge); p.setPen(QColor("#63594e")); p.drawText(badge.rect(),Qt::AlignCenter,QString::number(count)); p.end();
+            a->setIcon(QIcon(badge)); a->setToolTip(QString("%1 件").arg(count)); a->setProperty("count",count);
             a->setData(v); a->setCheckable(true); a->setChecked(oldSelection.contains(v));
         }
     }
@@ -171,19 +199,32 @@ void WardrobePage::firstPage() {
 void WardrobePage::resetFilters() {
     const QSignalBlocker searchBlock(search_);
     search_->clear();
-    for (auto* box : {season_,material_,style_}) for (auto* a : box->menu()->actions()) a->setChecked(false);
+    for (auto* box : {season_,material_,style_,warmth_,source_}) for (auto* a : box->menu()->actions()) a->setChecked(false);
     for (auto* box : {category_, subcategory_, brand_, color_, sort_}) {
         const QSignalBlocker blocker(box);
         box->setCurrentIndex(0);
+        if(box!=sort_) for(int i=1;i<box->count();++i) box->setItemData(i,Qt::Unchecked,Qt::CheckStateRole);
     }
     populateFilters();
     firstPage();
 }
 
-void WardrobePage::addGarment() {
+void WardrobePage::manageExamples(Catalog::Examples group,bool hide) {
+    const int count=catalog_.exampleCount(group,!hide);
+    const QString action=hide?"隐藏":"恢复";
+    if (!count) { QMessageBox::information(this,"管理示例","没有需要"+action+"的示例。"); return; }
+    const QString scope=group==Catalog::Examples::All ? "全部示例" : group==Catalog::Examples::Clothing ? "示例衣物" : "示例配饰（含包袋）";
+    if (QMessageBox::question(this,"确认"+action,QString("%1：将%2 %3 件。个人衣物、图片、收藏及日历记录不会删除。").arg(scope,action).arg(count),QMessageBox::Yes|QMessageBox::Cancel,QMessageBox::Cancel)!=QMessageBox::Yes) return;
+    QString error; if (!catalog_.setExamplesHidden(group,hide,&error)) { QMessageBox::warning(this,"未保存",error); return; }
+    resetFilters(); emit inventoryChanged();
+}
+
+void WardrobePage::editGarment(QString editId) {
+    const Garment* original=editId.isEmpty()?nullptr:catalog_.find(editId);
+    if (!editId.isEmpty() && !original) return;
     QDialog dialog(this);
     dialog.setObjectName("addGarmentDialog");
-    dialog.setWindowTitle("添加衣物");
+    dialog.setWindowTitle(original ? "编辑衣物属性" : "添加衣物");
     auto* form = new QFormLayout(&dialog);
     auto field = [form](const QString& title, const char* objectName) {
         auto* edit = new QLineEdit;
@@ -213,9 +254,17 @@ void WardrobePage::addGarment() {
     auto* material = field("材质", "garmentMaterial");
     auto* styles = field("风格标签", "garmentStyleTags");
     for (auto* field : {season, material, styles}) field->setPlaceholderText("多个值用逗号或顿号分隔");
+    auto* warmth=new QComboBox; warmth->setObjectName("garmentWarmth"); warmth->addItems(Catalog::warmthLevels()); form->addRow("厚薄",warmth);
+    if (original) {
+        name->setText(original->name); category->setCurrentText(original->category);
+        if (sub->findText(original->subcategory)<0) sub->addItem(original->subcategory);
+        sub->setCurrentText(original->subcategory); color->setText(original->color); brand->setText(original->brand);
+        season->setText(original->season); material->setText(original->material); styles->setText(original->styleTags.join("、")); warmth->setCurrentText(original->warmth);
+    }
     auto* image = field("图片（可选）", "garmentImage");
     auto* browse = new QPushButton("选择图片…");
     form->addRow(browse);
+    if(original){ image->hide(); form->labelForField(image)->hide(); browse->hide(); }
     connect(browse, &QPushButton::clicked, &dialog, [&] {
         const auto path = QFileDialog::getOpenFileName(&dialog, "选择衣物图片", {}, "图片 (*.png *.jpg *.jpeg *.webp *.bmp)");
         if (!path.isEmpty()) image->setText(path);
@@ -225,7 +274,7 @@ void WardrobePage::addGarment() {
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Save | QDialogButtonBox::Cancel);
     form->addRow(buttons);
     connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
-    QString id;
+    QString id=editId;
     connect(buttons, &QDialogButtonBox::accepted, &dialog, [&] {
         Garment g;
         g.name = name->text(); g.category = category->currentText(); g.subcategory = sub->currentText().trimmed();
@@ -233,13 +282,24 @@ void WardrobePage::addGarment() {
         g.season = season->text().trimmed(); g.material = material->text().trimmed();
         g.styleTags = Catalog::values(styles->text());
         QString reason;
-        if (!catalog_.addGarment(g, image->text().trimmed(), &id, &reason)) { error->setText(reason); return; }
+        g.id=id; g.warmth=warmth->currentText();
+        if (!(original ? catalog_.updateGarment(g,&reason) : catalog_.addGarment(g, image->text().trimmed(), &id, &reason))) { error->setText(reason); return; }
         dialog.accept();
     });
     if (dialog.exec() == QDialog::Accepted) { showGarment(id); emit inventoryChanged(); }
 }
 
 bool WardrobePage::eventFilter(QObject* watched, QEvent* event) {
+    if(event->type()==QEvent::MouseButtonRelease || event->type()==QEvent::KeyPress) for(auto* box:{category_,subcategory_,brand_,color_}) {
+        int row=-1;
+        if(watched==box->view()->viewport() && event->type()==QEvent::MouseButtonRelease) row=box->view()->indexAt(static_cast<QMouseEvent*>(event)->position().toPoint()).row();
+        if(watched==box->view() && event->type()==QEvent::KeyPress && static_cast<QKeyEvent*>(event)->key()==Qt::Key_Space) row=box->view()->currentIndex().row();
+        if(row<0) continue;
+        const auto values=selected(box);
+        { const QSignalBlocker block(box); box->setCurrentIndex(0);
+          for(int i=1;i<box->count();++i) box->setItemData(i,row && (values.contains(box->itemData(i).toString())!=(i==row))?Qt::Checked:Qt::Unchecked,Qt::CheckStateRole); }
+        box->hidePopup(); populateFilters(); firstPage(); return true;
+    }
     if (watched == scroll_->viewport() && event->type() == QEvent::Resize) {
         const int target = std::max(1, (scroll_->viewport()->width() + 8) / 194);
         if (target != columns_) QTimer::singleShot(0, this, &WardrobePage::refresh);
@@ -264,12 +324,13 @@ void WardrobePage::refresh() {
         return values;
     };
     const auto seasons=selection(season_), materials=selection(material_), styles=selection(style_);
+    const auto warmth=selection(warmth_), sources=selection(source_);
+    const auto categories=selected(category_),brands=selected(brand_),colors=selected(color_),subcategories=selected(subcategory_);
     QList<const Garment*> matches;
     for (const auto& garment : catalog_.garments) {
-        if (category_->currentIndex() && category_->currentText() != garment.filterCategory()) continue;
-        if (brand_->currentIndex() && brand_->currentData().toString() != brandKey(garment.brand)) continue;
-        if (color_->currentIndex() && color_->currentText() != garment.color.trimmed()) continue;
-        if (subcategory_->currentIndex() && subcategory_->currentText() != garment.subcategory) continue;
+        if (!intersects(categories,{garment.filterCategory()}) || !intersects(brands,{brandKey(garment.brand)}) ||
+            !intersects(colors,Catalog::values(QString(garment.color).replace("/","、"))) || !intersects(subcategories,{garment.subcategory})) continue;
+        if (!intersects(warmth,{garment.warmth}) || !intersects(sources,{garment.source==Garment::Source::Personal ? QString("个人") : QString("示例")})) continue;
         if (!intersects(seasons,Catalog::values(garment.season)) || !intersects(materials,Catalog::values(garment.material)) || !intersects(styles,garment.styleTags)) continue;
         const auto tags = garment.tags();
         const auto searchable = garment.name + QLatin1Char(' ') + garment.id + QLatin1Char(' ') + tags.join(QLatin1Char(' '));
@@ -313,9 +374,11 @@ void WardrobePage::refresh() {
         stack->addWidget(image);
         stack->addWidget(label(garment.name, ""));
         QStringList caption{garment.subcategory, garment.brand.trimmed(), garment.color.trimmed(), garment.season, garment.material};
-        caption.append(garment.styleTags);
+        caption.append(garment.styleTags); caption.append("厚薄："+garment.warmth);
         caption.removeAll(QString());
         stack->addWidget(label(caption.join(QStringLiteral("  /  ")), "muted"));
+        auto* edit=new QPushButton("编辑属性"); edit->setObjectName("wardrobeEdit"); stack->addWidget(edit);
+        connect(edit,&QPushButton::clicked,this,[this,id=garment.id]{ editGarment(id); });
         grid_->addWidget(card, shown / columns_, shown % columns_);
         ++shown;
     }
