@@ -33,7 +33,7 @@ private:
     void firstPage();
     QComboBox *subcategory_, *sort_, *pageSize_;
     QToolButton *season_, *material_, *style_, *warmth_, *source_;
-    QPushButton *previous_, *next_;
+    QPushButton *previous_, *next_, *incomplete_;
     int pageIndex_ = 0;
     QLineEdit* search_;
     QComboBox* category_;

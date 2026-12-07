@@ -3,6 +3,7 @@
 #include "data/JournalStore.h"
 #include "pages/InspirationPage.h"
 #include <QtTest>
+#include <QApplication>
 #include <QInputDialog>
 #include <QLabel>
 #include <QMenu>
@@ -38,8 +39,8 @@ int main(int argc, char** argv) {
     for (const auto id : {"top-450510", "pants-456106", "shoes-11629710800", "bag-479281", "cap-478306"}) {
         const auto* original = catalog.find(id); CHECK(original);
         auto g = *original; g.season = "四季"; g.styleTags = {"日常", "简约"}; g.warmth = "适中";
-        auto path = app.applicationDirPath()+"/resources/catalog/images/products/cutouts/"+id+".png";
-        if (!QFileInfo::exists(path)) path = catalog.imagePath(g);
+        const auto path = profile.filePath(g.id+".png");
+        CHECK(catalog.pixmap(g,{600,600}).save(path,"PNG"));
         QString personal; CHECK(catalog.addGarment(g, path, &personal)); CHECK(catalog.isPersonal(personal)); ids << personal;
     }
     QImage image(480, 320, QImage::Format_RGB32); image.fill(QColor("#ece4d6"));

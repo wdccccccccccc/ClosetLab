@@ -10,6 +10,8 @@ find_package(Qt6 REQUIRED COMPONENTS Widgets Network)
 option(CLOSETLAB_LOCAL_RESEARCH "Display local research photography (developer build only)" OFF)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
+add_executable(closet_cutout tools/cutout.cpp)
+target_link_libraries(closet_cutout PRIVATE Qt6::Gui)
 set(closet_ui_sources src/MainWindow.cpp src/widgets/Sidebar.cpp
   src/data/Catalog.cpp src/data/Weather.cpp src/data/JournalStore.cpp src/widgets/EditorialFlatLay.cpp src/widgets/GarmentItem.cpp src/pages/TodayPage.cpp
   src/pages/WardrobePage.cpp src/pages/StudioPage.cpp src/pages/CalendarPage.cpp

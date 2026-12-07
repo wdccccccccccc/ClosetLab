@@ -33,7 +33,7 @@ private:
     WeatherService weather_;
     Outfit personal_;
     int variant_ = 0;
-    QLabel *weatherInfo_, *weatherIcon_, *colorAnalysis_;
+    QLabel *colorAnalysis_;
     QString city_;
     double latitude_=0, longitude_=0;
     QComboBox *occasion_, *style_;

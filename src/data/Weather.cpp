@@ -10,6 +10,33 @@
 #include <algorithm>
 
 bool Weather::wet() const { return valid && (precipitation > 0 || (code >= 51 && code <= 99)); }
+DressingConditions Weather::conditions() const {
+    const bool likely=valid && rainProbability.value_or(0)>=60;
+    return {valid && feels>=25, valid && feels<=14, valid && feels<=8,
+            valid && dailyMin && dailyMax && *dailyMax-*dailyMin>=10,
+            valid && windSpeed.value_or(0)>=25, likely, wet() || likely};
+}
+QString Weather::advice() const {
+    if (!valid) return "暂不按天气筛选，选好城市或输入手动条件后再推荐。";
+    const auto c=conditions();
+    QStringList parts{c.freezing?"低温宜三层叠穿":c.cold?"优先保暖衣物和外套":c.hot?"优先轻薄透气单品":"优先适中厚度或春秋单品"};
+    if (c.rain) parts<<(wet()?"选防水外套和鞋履":"降水概率较高，备防水外套和鞋履");
+    if (c.windy) parts<<"外层注意防风";
+    if (c.swing) parts<<"温差大，外层宜方便穿脱";
+    return parts.join("，")+"。";
+}
+QString Weather::conditionName() const {
+    if (!valid) return "天气不可用";
+    if (code>=95) return "雷暴";
+    if ((code>=71 && code<=77) || code==85 || code==86) return "降雪";
+    if (wet()) return "有降水";
+    if (code<0) return "无降水";
+    if (code<=1) return "晴朗";
+    if (code==2) return "多云";
+    if (code==3) return "阴天";
+    if (code==45 || code==48) return "有雾";
+    return "无降水";
+}
 QString Weather::description() const {
     if (!valid) return place.isEmpty()?source:place + "  ·  " + source;
     QString fields = QString("%1°C · %2").arg(temperature).arg(wet()?"有降水":"无降水");
@@ -84,15 +111,11 @@ void WeatherService::request(double lat,double lon,const QString& label) {
 
 Outfit todayPersonalOutfit(const Catalog& catalog,const Weather& w,const QString& scene,const QString& style,int variant) {
     Outfit o; o.name="我的今日搭配"; o.scene=scene; if (!style.isEmpty()) o.tags<<style;
-    const bool hot=w.valid && w.feels>=25, cold=w.valid && w.feels<=14;
+    const auto [hot,cold,freezing,swing,windy,rainLikely,rain]=w.conditions();
     QStringList categories{"上衣","下装","鞋履"}, missing, notes, colors;
-    const bool swing=w.valid && w.dailyMin && w.dailyMax && *w.dailyMax-*w.dailyMin>=10;
-    const bool windy=w.valid && w.windSpeed && *w.windSpeed>=25;
     if(swing) notes<<QString("今日温差 %1°C，建议携带可穿脱的外层。").arg(*w.dailyMax-*w.dailyMin);
     if(windy) notes<<QString("当前风速 %1 km/h，考虑增加外层。").arg(*w.windSpeed);
-    const bool rainLikely=w.valid && w.rainProbability && *w.rainProbability>=60;
     if(rainLikely) notes<<QString("当日最高降水概率 %1%，优先考虑有雨天适用依据的单品。").arg(*w.rainProbability);
-    const bool rain=w.wet() || rainLikely, freezing=cold && w.feels<=8;
     if (freezing) categories.prepend("内层");
     if (cold || rain || swing || windy) categories<<"外套";
     if (w.valid) notes<<QString("体感 %1°C · %2").arg(w.feels).arg(cold?QString("寒冷，优先保暖"):hot?QString("炎热，优先轻薄透气"):QString("温和，优先适中厚度或春秋单品"));

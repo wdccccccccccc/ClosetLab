@@ -5,6 +5,9 @@
 #include <QDir>
 #include <QFile>
 #include <QImageReader>
+#include <QCryptographicHash>
+#include <QFileInfo>
+#include <QDateTime>
 #include <QPixmapCache>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -312,17 +315,64 @@ bool Catalog::updateGarment(const Garment& input,QString* error) {
     applyAttributes(record->second,decode(patch)); rebuild(); return true;
 }
 
+namespace {
+QString containedFile(const QDir& root, const QString& relative) {
+    const auto path = root.filePath(relative);
+    const auto base = QFileInfo(root.absolutePath()).canonicalFilePath();
+    const auto real = QFileInfo(path).canonicalFilePath();
+    if (base.isEmpty() || real != base + '/' + relative) return {};
+    return path;
+}
+}
 QString Catalog::imagePath(const Garment& g) const {
-    if (!QUuid(g.id).isNull() && g.image == "imports/" + g.id + ".png") return QDir(userRoot_).filePath(g.image);
+    if (g.source == Garment::Source::Personal) {
+        return !QUuid(g.id).isNull() && g.image == "imports/" + g.id + ".png" ? containedFile(QDir(userRoot_),g.image) : QString();
+    }
     const auto path = QDir::cleanPath(g.image);
-    return path.startsWith("images/") ? catalogDir().filePath(path) : QString();
+    return path == g.image && path.startsWith("images/") ? containedFile(catalogDir(),path) : QString();
 }
 
 QPixmap Catalog::pixmap(const Garment& g, QSize size) const {
     if (size.isEmpty()) return {};
     const auto path = imagePath(g);
     QPixmap source;
-    const auto key = QStringLiteral("catalog:%1:%2:%3x%4").arg(g.id, path).arg(size.width()).arg(size.height());
+    QString cut;
+    if (QRegularExpression(QStringLiteral("^[A-Za-z0-9_{}-]+$")).match(g.id).hasMatch()) {
+        QDir root(userRoot_);
+        QString prefix = "cutouts/v2/";
+        if (g.source == Garment::Source::Example) {
+            prefix = "example-cutouts/v2/";
+            if (!QFileInfo::exists(root.filePath(prefix + g.id + ".json"))) {
+                root = catalogDir(); prefix = "images/products/cutouts/v2/";
+            }
+        }
+        QFile manifest(containedFile(root,prefix + g.id + ".json"));
+        if (!manifest.fileName().isEmpty() && manifest.open(QIODevice::ReadOnly)) {
+            const auto entry = QJsonDocument::fromJson(manifest.readAll()).object();
+            const auto digest = entry["displaySha256"].toString();
+            const auto outputDigest = entry["outputSha256"].toString();
+            static const QRegularExpression hashFormat("^[a-f0-9]{64}$");
+            if (entry["id"] == g.id && entry["version"] == "v2" && entry["status"] == "accepted" && entry["rgbMatchesSource"].toBool() && hashFormat.match(digest).hasMatch() && hashFormat.match(outputDigest).hasMatch()) {
+                // pixmap() runs on the GUI thread. Avoid hashing a multi-MB unchanged photo on every repaint.
+                struct Signature { qint64 size; QDateTime modified; QByteArray hash; };
+                static QHash<QString, Signature> signatures;
+                auto fingerprint = [](const QString& file) {
+                    const QFileInfo fileInfo(file);
+                    auto it = signatures.constFind(file);
+                    if (it == signatures.cend() || it->size != fileInfo.size() || it->modified != fileInfo.lastModified()) {
+                        QFile input(file); QCryptographicHash hash(QCryptographicHash::Sha256);
+                        QByteArray value;
+                        if (input.open(QIODevice::ReadOnly) && hash.addData(&input)) value = hash.result().toHex();
+                        it = signatures.insert(file, {fileInfo.size(), fileInfo.lastModified(), value});
+                    }
+                    return it->hash;
+                };
+                const auto candidate = containedFile(root,prefix + g.id + '-' + digest + ".png");
+                if (!path.isEmpty() && !candidate.isEmpty() && fingerprint(path) == digest.toLatin1() && fingerprint(candidate) == outputDigest.toLatin1()) cut = candidate;
+            }
+        }
+    }
+    const auto key = QStringLiteral("catalog:%1:%2:%3:%4:%5x%6").arg(path, cut).arg(QFileInfo(path).lastModified().toMSecsSinceEpoch()).arg(QFileInfo(cut).lastModified().toMSecsSinceEpoch()).arg(size.width()).arg(size.height());
     if (QPixmapCache::find(key, &source)) return source;
     auto read = [&](const QString& relative, QSize limit) {
         QImageReader reader(relative);
@@ -333,8 +383,7 @@ QPixmap Catalog::pixmap(const Garment& g, QSize size) const {
     };
     const int padding=qMax(1,qMin(size.width(),size.height())/16);
     const QSize inner(qMax(1,size.width()-2*padding),qMax(1,size.height()-2*padding));
-    if (g.source==Garment::Source::Example && !g.id.contains('/') && !g.id.contains('\\'))
-        source = read(catalogDir().filePath(QStringLiteral("images/products/cutouts/%1.png").arg(g.id)), inner);
+    if (!cut.isEmpty()) source = read(cut, inner);
     if (source.isNull() && !path.isEmpty()) {
         source = read(path, inner.boundedTo(QSize(720,720)));
     }

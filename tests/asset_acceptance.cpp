@@ -23,6 +23,8 @@
 #include <QDirIterator>
 #include <QFile>
 #include <QImageReader>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QLabel>
 #include <QMap>
 #include <QStackedWidget>
@@ -30,6 +32,7 @@
 #include <QTimer>
 #include <QDialog>
 #include <QDialogButtonBox>
+#include <QMessageBox>
 #include <QPushButton>
 #include <QPainter>
 #include <QSettings>
@@ -98,6 +101,14 @@ bool navigate(QStackedWidget& pages, QButtonGroup& buttons, QWidget* page) {
 
 bool save(MainWindow& window, const QDir& out, const QString& name) {
     QApplication::processEvents();
+    if (name=="Wardrobe") {
+        auto* page=window.findChild<WardrobePage*>();
+        if (!check(page && QTest::qWaitFor([&] {
+            for (auto* label : page->findChildren<QLabel*>("catalogImage"))
+                if (!label->visibleRegion().isEmpty() && !label->pixmap().isNull() && label->width()>100) return true;
+            return false;
+        }),"Wardrobe grid did not expose its garment images")) return false;
+    }
     const auto path = out.absoluteFilePath(name + ".png");
     if (!check(window.grab().save(path, "PNG"), "cannot save " + path)) return false;
     qInfo().noquote() << "saved" << path;
@@ -323,7 +334,14 @@ bool accessoryScale(MainWindow& window, StudioPage* studio, const Catalog& catal
     auto* list=studio->findChild<QListWidget*>("studioLibrary");
     auto* add=action(studio,"添加到画布"); auto* view=studio->findChild<QGraphicsView*>();
     if (!check(list && add && view && view->scene() && !bag.isEmpty(),"missing Studio library or bag")) return false;
+    bool confirmed=false;
+    QTimer::singleShot(0,studio,[&] {
+        auto* prompt=qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
+        if (prompt && prompt->windowTitle()=="替换画布") { confirmed=true; prompt->button(QMessageBox::Yes)->click(); }
+        else if (prompt) prompt->reject();
+    });
     studio->loadOutfit({});
+    if (!check(confirmed && view->scene()->items().isEmpty(),"discard confirmation did not clear the modified Studio canvas")) return false;
     QList<qreal> areas;
     for (const auto& id : {bag,bracelet}) {
         int row=-1; for(int i=0;i<list->count();++i) if(list->item(i)->data(Qt::UserRole).toString()==id) row=i;
@@ -386,7 +404,8 @@ bool studioActions(QWidget* studio) {
     if (!check(!empty.isNull(), "no empty canvas position")) return false;
     QTest::mouseClick(viewport, Qt::LeftButton, {}, empty);
     if (!check(scene->selectedItems().isEmpty(), "blank canvas click did not clear selection")) return false;
-    const QPoint start = view->mapFromScene(item->sceneBoundingRect().center());
+    const QPoint start = hitPoint(view,item);
+    if (!check(start.x()>=0,"selected Studio garment has no clickable silhouette")) return false;
     QTest::mouseClick(viewport, Qt::LeftButton, {}, start);
     if (!check(item->isSelected(), "canvas click did not reselect added item")) return false;
     const QPoint end = start + QPoint(44, 32);
@@ -440,14 +459,32 @@ int main(int argc, char** argv) {
     Catalog catalog(isolated.path());
     if (catalog.garments.isEmpty()) { qCritical() << "empty runtime catalog"; return 1; }
     const QDir root(app.applicationDirPath() + "/resources/catalog");
+    int accepted = 0;
     bool valid = true;
     for (const auto& g : catalog.garments) {
         QImageReader reader(root.filePath(g.image));
         if (!QDir::cleanPath(g.image).startsWith("images/") || reader.read().isNull()) {
             qCritical() << "invalid catalog image" << g.id << g.image << reader.errorString(); valid = false;
         }
+        const QDir derivatives(root.filePath("images/products/cutouts/v2"));
+        QFile manifest(derivatives.filePath(g.id+".json"));
+        if (!check(manifest.open(QIODevice::ReadOnly),"missing v2 decision for "+g.id)) return 1;
+        const auto entry=QJsonDocument::fromJson(manifest.readAll()).object();
+        if (entry["status"]!="accepted") continue;
+        ++accepted;
+        QImageReader cut(derivatives.filePath(g.id+"-"+entry["displaySha256"].toString()+".png"));
+        cut.setScaledSize(cut.size().scaled(QSize(112,112),Qt::KeepAspectRatio));
+        const auto decoded=cut.read();
+        if (!check(!decoded.isNull() && decoded.hasAlphaChannel(),"invalid accepted cutout: "+g.id)) return 1;
+        const auto expected=QPixmap::fromImage(decoded).toImage();
+        const auto shown=catalog.pixmap(g,{128,128}).toImage();
+        if (!check(shown.size()==expected.size()+QSize(16,16),"wrong cutout dimensions: "+g.id)) return 1;
+        const auto inner=shown.copy(8,8,expected.width(),expected.height()).convertToFormat(QImage::Format_ARGB32_Premultiplied);
+        const auto reference=expected.convertToFormat(QImage::Format_ARGB32_Premultiplied);
+        for (int y=0;y<inner.height();++y) if (!check(!memcmp(inner.constScanLine(y),reference.constScanLine(y),inner.width()*4),"display pixels differ from accepted cutout: "+g.id)) return 1;
     }
-    if (!valid) return 1;
+    if (!valid || !check(accepted>0,"no accepted v2 images exercised")) return 1;
+    qInfo() << "verified v2 display pixels for" << accepted << "garments";
     qInfo() << "decoded all" << catalog.garments.size() << "catalog images";
     MainWindow window(catalog);
     window.show();

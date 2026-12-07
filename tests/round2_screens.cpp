@@ -31,8 +31,8 @@ int main(int argc, char** argv) {
     for (const auto id : {"top-450510", "pants-456106", "shoes-11629710800", "bag-479281", "cap-478306"}) {
         const auto* original=catalog.find(id); if (!original) return 4;
         auto g=*original; g.season="四季"; g.styleTags={"日常","简约"};
-        auto path=QCoreApplication::applicationDirPath()+"/resources/catalog/images/products/cutouts/"+id+".png";
-        if (!QFileInfo::exists(path)) path=catalog.imagePath(g);
+        const auto path=profile.filePath(g.id+".png");
+        if (!catalog.pixmap(g,{600,600}).save(path,"PNG")) return 5;
         QString personal; if (!catalog.addGarment(g,path,&personal)) return 5; ids.append(personal);
     }
     QDir journalRoot(QStandardPaths::writableLocation(QStandardPaths::AppDataLocation));

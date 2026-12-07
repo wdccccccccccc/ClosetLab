@@ -38,6 +38,20 @@ QLabel* label(const QString& value, const char* style) {
     result->setWordWrap(true);
     return result;
 }
+bool warmthApplies(const QString& category, const QString& subcategory) {
+    return category != "包袋" && (category != "配饰" || subcategory == "帽子" || subcategory == "围巾");
+}
+QStringList missingFields(const Garment& g) {
+    QStringList fields;
+    if (g.subcategory.trimmed().isEmpty()) fields << "子类别";
+    if (g.brand.trimmed().isEmpty()) fields << "品牌";
+    if (Catalog::values(QString(g.color).replace("/", "、")).isEmpty()) fields << "颜色";
+    if (Catalog::values(g.season).isEmpty()) fields << "季节";
+    if (Catalog::values(g.material).isEmpty()) fields << "材质";
+    if (g.styleTags.isEmpty()) fields << "风格";
+    if (warmthApplies(g.category, g.subcategory) && (g.warmth.isEmpty() || g.warmth == "未知")) fields << "厚薄";
+    return fields;
+}
 QString brandKey(const QString& value) { return value.simplified().toCaseFolded(); }
 QStringList selected(QToolButton* box) {
     QStringList result;
@@ -107,6 +121,9 @@ WardrobePage::WardrobePage(Catalog& catalog, QWidget* parent)
     season_ = multi("wardrobeSeason", "季节"); material_ = multi("wardrobeMaterial", "材质"); style_ = multi("wardrobeStyle", "风格");
     warmth_ = multi("wardrobeWarmth", "厚薄"); source_ = multi("wardrobeSource", "来源");
     sort_ = combo(filters, "wardrobeSort", "目录顺序"); sort_->addItems({"名称顺序", "品牌顺序"});
+    incomplete_ = new QPushButton("待完善"); incomplete_->setObjectName("wardrobeIncomplete");
+    incomplete_->setCheckable(true); details->addWidget(incomplete_);
+    connect(incomplete_, &QPushButton::toggled, this, &WardrobePage::firstPage);
     auto* clear = new QPushButton("清除筛选"); clear->setObjectName("wardrobeClear"); details->addWidget(clear);
     connect(clear, &QPushButton::clicked, this, &WardrobePage::resetFilters);
     details->addStretch();
@@ -156,7 +173,7 @@ void WardrobePage::populateFilters() {
         auto colors=Catalog::values(QString(g.color).replace("/", "、")); if(colors.isEmpty()) colors<<QString();
         for(const auto& v:colors) ++counts[color_][v];
         auto collect = [&](QToolButton* box, QStringList items){ if (items.isEmpty()) items << QString(); options[box].append(items); };
-        collect(warmth_,{g.warmth}); collect(source_,{g.source==Garment::Source::Personal ? QString("个人") : QString("示例")});
+        collect(warmth_,{warmthApplies(g.category,g.subcategory) ? g.warmth : QString("不适用")}); collect(source_,{g.source==Garment::Source::Personal ? QString("个人") : QString("示例")});
         collect(season_, Catalog::values(g.season)); collect(material_, Catalog::values(g.material)); collect(style_, g.styleTags);
     }
     for(auto* box:{category_,subcategory_,brand_,color_}) {
@@ -198,6 +215,8 @@ void WardrobePage::firstPage() {
 
 void WardrobePage::resetFilters() {
     const QSignalBlocker searchBlock(search_);
+    const QSignalBlocker incompleteBlock(incomplete_);
+    incomplete_->setChecked(false);
     search_->clear();
     for (auto* box : {season_,material_,style_,warmth_,source_}) for (auto* a : box->menu()->actions()) a->setChecked(false);
     for (auto* box : {category_, subcategory_, brand_, color_, sort_}) {
@@ -240,10 +259,10 @@ void WardrobePage::editGarment(QString editId) {
     auto* sub = new QComboBox;
     sub->setObjectName("garmentSubcategory");
     form->addRow("子类别", sub);
-    auto update = [category, sub] {
+    auto update = [category, sub, original] {
         sub->clear();
         auto options = Catalog::subcategories(category->currentText());
-        sub->setEditable(options.isEmpty());
+        sub->setEditable(original || options.isEmpty());
         sub->addItems(options);
     };
     connect(category, &QComboBox::currentTextChanged, &dialog, update);
@@ -261,6 +280,14 @@ void WardrobePage::editGarment(QString editId) {
         sub->setCurrentText(original->subcategory); color->setText(original->color); brand->setText(original->brand);
         season->setText(original->season); material->setText(original->material); styles->setText(original->styleTags.join("、")); warmth->setCurrentText(original->warmth);
     }
+    auto updateWarmth = [=] {
+        const bool applies=warmthApplies(category->currentText(), sub->currentText());
+        warmth->setEnabled(applies);
+        qobject_cast<QLabel*>(form->labelForField(warmth))->setText(applies ? "厚薄" : "厚薄（不适用）");
+    };
+    connect(category, &QComboBox::currentTextChanged, &dialog, updateWarmth);
+    connect(sub, &QComboBox::currentTextChanged, &dialog, updateWarmth);
+    updateWarmth();
     auto* image = field("图片（可选）", "garmentImage");
     auto* browse = new QPushButton("选择图片…");
     form->addRow(browse);
@@ -282,11 +309,13 @@ void WardrobePage::editGarment(QString editId) {
         g.season = season->text().trimmed(); g.material = material->text().trimmed();
         g.styleTags = Catalog::values(styles->text());
         QString reason;
-        g.id=id; g.warmth=warmth->currentText();
+        g.id=id;
+        if (warmth->isEnabled()) g.warmth=warmth->currentText();
+        else if (original && !warmthApplies(original->category,original->subcategory)) g.warmth=original->warmth;
         if (!(original ? catalog_.updateGarment(g,&reason) : catalog_.addGarment(g, image->text().trimmed(), &id, &reason))) { error->setText(reason); return; }
         dialog.accept();
     });
-    if (dialog.exec() == QDialog::Accepted) { showGarment(id); emit inventoryChanged(); }
+    if (dialog.exec() == QDialog::Accepted) { if (original) { populateFilters(); firstPage(); } else showGarment(id); emit inventoryChanged(); }
 }
 
 bool WardrobePage::eventFilter(QObject* watched, QEvent* event) {
@@ -327,18 +356,22 @@ void WardrobePage::refresh() {
     const auto warmth=selection(warmth_), sources=selection(source_);
     const auto categories=selected(category_),brands=selected(brand_),colors=selected(color_),subcategories=selected(subcategory_);
     QList<const Garment*> matches;
+    int incompleteCount=0;
     for (const auto& garment : catalog_.garments) {
         if (!intersects(categories,{garment.filterCategory()}) || !intersects(brands,{brandKey(garment.brand)}) ||
             !intersects(colors,Catalog::values(QString(garment.color).replace("/","、"))) || !intersects(subcategories,{garment.subcategory})) continue;
-        if (!intersects(warmth,{garment.warmth}) || !intersects(sources,{garment.source==Garment::Source::Personal ? QString("个人") : QString("示例")})) continue;
+        if (!intersects(warmth,{warmthApplies(garment.category,garment.subcategory) ? garment.warmth : QString("不适用")}) || !intersects(sources,{garment.source==Garment::Source::Personal ? QString("个人") : QString("示例")})) continue;
         if (!intersects(seasons,Catalog::values(garment.season)) || !intersects(materials,Catalog::values(garment.material)) || !intersects(styles,garment.styleTags)) continue;
         const auto tags = garment.tags();
         const auto searchable = garment.name + QLatin1Char(' ') + garment.id + QLatin1Char(' ') + tags.join(QLatin1Char(' '));
         if (!std::all_of(terms.begin(), terms.end(), [&searchable](const QString& term) {
             return searchable.contains(term, Qt::CaseInsensitive);
         })) continue;
+        if (!missingFields(garment).isEmpty()) ++incompleteCount;
+        else if (incomplete_->isChecked()) continue;
         matches.append(&garment);
     }
+    incomplete_->setText(QString("待完善 (%1)").arg(incompleteCount));
     const int order=sort_->currentIndex();
     if (order) std::stable_sort(matches.begin(),matches.end(),[order](const Garment* a,const Garment* b){
         return QString::localeAwareCompare(order==1?a->name:brandKey(a->brand),order==1?b->name:brandKey(b->brand))<0;
@@ -374,7 +407,9 @@ void WardrobePage::refresh() {
         stack->addWidget(image);
         stack->addWidget(label(garment.name, ""));
         QStringList caption{garment.subcategory, garment.brand.trimmed(), garment.color.trimmed(), garment.season, garment.material};
-        caption.append(garment.styleTags); caption.append("厚薄："+garment.warmth);
+        caption.append(garment.styleTags); caption.append("厚薄："+(warmthApplies(garment.category,garment.subcategory) ? garment.warmth : QString("不适用")));
+        const auto missing=missingFields(garment);
+        if (!missing.isEmpty()) caption.append("待完善："+missing.join("、"));
         caption.removeAll(QString());
         stack->addWidget(label(caption.join(QStringLiteral("  /  ")), "muted"));
         auto* edit=new QPushButton("编辑属性"); edit->setObjectName("wardrobeEdit"); stack->addWidget(edit);

@@ -33,7 +33,12 @@ class WardrobeRound2 : public QObject {
 private slots:
     void realBrands() {
         QTemporaryDir tmp; QVERIFY(tmp.isValid()); Catalog catalog(tmp.path());
-        const QMap<QString,int> snapshot{{"",30},{"dior",5},{"uniqlo",4},{"cartier",4},{"adidas",4},{"fila",2},{"chanel",1}};
+        QFile manifest(QCoreApplication::applicationDirPath()+"/resources/catalog/catalog.json");
+        QVERIFY(manifest.open(QIODevice::ReadOnly));
+        const auto rows=QJsonDocument::fromJson(manifest.readAll()).object()["garments"].toArray();
+        QVERIFY(!rows.isEmpty()); QCOMPARE(rows.size(),catalog.garments.size());
+        QMap<QString,int> snapshot;
+        for (const auto& row : rows) ++snapshot[row.toObject()["brand"].toString().simplified().toCaseFolded()];
         QMap<QString,QSet<QString>> expected;
         for (const auto& g : catalog.garments) {
             QVERIFY(!catalog.isPersonal(g.id)); QVERIFY2(QFile::exists(catalog.imagePath(g)),qPrintable(g.id));
@@ -83,7 +88,10 @@ private slots:
         toggle("wardrobeStyle","简约"); QCOMPARE(cards(page),(QSet<QString>{a}));
         toggle("wardrobeStyle","通勤"); QCOMPARE(cards(page),(QSet<QString>{a,b}));
         QTest::mouseClick(clear,Qt::LeftButton); QVERIFY(search->text().isEmpty()); QCOMPARE(sort->currentIndex(),0); QCOMPARE(brand->currentIndex(),0);
-        QCOMPARE(cards(page).size(),catalog.garments.size()); toggle("wardrobeSeason","未设置"); QCOMPARE(cards(page).size(),50);
+        QCOMPARE(cards(page).size(),catalog.garments.size());
+        QSet<QString> unset;
+        for (const auto& garment : catalog.garments) if (garment.season.isEmpty()) unset.insert(garment.id);
+        QVERIFY(!unset.isEmpty()); toggle("wardrobeSeason","未设置"); QCOMPARE(cards(page),unset);
         page.showGarment(legacy); QCOMPARE(cards(page),(QSet<QString>{legacy}));
     }
 };

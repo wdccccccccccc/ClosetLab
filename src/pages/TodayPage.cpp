@@ -42,13 +42,14 @@ QString info(const Garment& g) {
     return fields.join(QStringLiteral(" · "));
 }
 bool hasWeatherPiece(const Catalog& catalog,const QStringList& ids,const Weather& weather) {
-    return weather.valid && std::any_of(ids.cbegin(),ids.cend(),[&](const QString& id){const auto* g=catalog.find(id); return g && catalog.isPersonal(id) && (g->category=="上衣" || g->category=="连衣裙" || g->category=="外套" || g->category=="下装" || (g->category=="鞋履" && (weather.wet() || weather.rainProbability.value_or(0)>=60)));});
+    return weather.valid && std::any_of(ids.cbegin(),ids.cend(),[&](const QString& id){const auto* g=catalog.find(id); return g && catalog.isPersonal(id) && (g->category=="上衣" || g->category=="连衣裙" || g->category=="外套" || g->category=="下装" || (g->category=="鞋履" && weather.conditions().rain));});
 }
 QPixmap weatherSymbol(const Weather& w, qreal scale) {
     QPixmap image(QSize(48,48)*scale); image.setDevicePixelRatio(scale); image.fill(Qt::transparent);
     QPainter p(&image); p.setRenderHint(QPainter::Antialiasing); p.setPen(QPen(QColor("#476478"),2,Qt::SolidLine,Qt::RoundCap));
     if (!w.valid) {p.drawEllipse(QRectF(10,10,28,28)); p.drawText(QRect(10,10,28,28),Qt::AlignCenter,"?"); return image;}
-    if (!w.wet() && w.windSpeed && *w.windSpeed>=25) {
+    if (!w.wet() && w.code<0) {p.drawLine(24,10,24,29); p.drawEllipse(QRectF(19,29,10,10)); p.drawRoundedRect(QRectF(21,7,6,25),3,3); return image;}
+    if (!w.wet() && w.conditions().windy) {
         for(int y:{15,23,31}) {QPainterPath gust; gust.moveTo(6,y); gust.lineTo(31,y); gust.cubicTo(42,y,38,y-10,33,y-6); p.drawPath(gust);} return image;
     }
     if (!w.wet() && w.code<=1) {
@@ -61,6 +62,14 @@ QPixmap weatherSymbol(const Weather& w, qreal scale) {
     else if(w.wet()) for(int x:{14,23,32}) p.drawLine(x,35,x-2,40);
     return image;
 }
+QPixmap metricIcon(int kind, qreal scale) {
+    QPixmap icon(QSize(20,20)*scale); icon.setDevicePixelRatio(scale); icon.fill(Qt::transparent);
+    QPainter p(&icon); p.setRenderHint(QPainter::Antialiasing); p.setPen(QPen(QColor("#516e78"),1.6,Qt::SolidLine,Qt::RoundCap));
+    if (kind==0) {p.drawRoundedRect(QRectF(8,2,4,12),2,2); p.setBrush(QColor("#d99f68")); p.drawEllipse(QRectF(7,12,6,6));}
+    else if (kind==1) {for (int y:{7,12,16}) {QPainterPath path; path.moveTo(2,y); path.lineTo(13,y); path.cubicTo(18,y,17,y-5,14,y-4); p.drawPath(path);}}
+    else {QPainterPath drop; drop.moveTo(10,2); drop.cubicTo(8,6,4,10,4,13); drop.cubicTo(4,20,16,20,16,13); drop.cubicTo(16,10,12,6,10,2); p.setBrush(QColor("#c7d8e1")); p.drawPath(drop);}
+    return icon;
+}
 const char* favoriteKey = "today/favoriteAccessoryIds";
 QSettings accessorySettings() {
     return QSettings(QSettings::defaultFormat(), QSettings::UserScope,
@@ -69,7 +78,7 @@ QSettings accessorySettings() {
 }
 
 TodayPage::TodayPage(const Catalog& catalog, QWidget* parent)
-    : QWidget(parent), catalog_(catalog) {
+    : QWidget(parent), catalog_(catalog), weather_(this) {
     auto* root = new QVBoxLayout(this);
     root->setContentsMargins(0, 0, 0, 0);
     auto* scroll = new QScrollArea;
@@ -92,8 +101,22 @@ TodayPage::TodayPage(const Catalog& catalog, QWidget* parent)
     auto* fetch=button("更新实况","todayFetchWeather"); auto* manual=button("手动条件","todayManualWeather");
     occasion_=new QComboBox; occasion_->addItems({"日常","通勤","运动","旅行","约会"}); style_=new QComboBox; style_->addItems({"不限风格","简约","休闲","复古","运动"});
     conditions->addWidget(location); conditions->addWidget(fetch); conditions->addWidget(manual); conditions->addStretch(); conditions->addWidget(text("场景")); conditions->addWidget(occasion_); conditions->addWidget(text("风格")); conditions->addWidget(style_); page->addLayout(conditions);
-    auto* weatherRow=new QHBoxLayout; weatherIcon_=text({},"todayWeatherIcon"); weatherIcon_->setPixmap(weatherSymbol(weather_.current,devicePixelRatioF())); weatherRow->addWidget(weatherIcon_);
-    weatherInfo_=text(weather_.current.description(),"todayWeather"); weatherRow->addWidget(weatherInfo_,1); page->addLayout(weatherRow);
+    auto* weatherCard=new QFrame; weatherCard->setObjectName("todayWeatherCard");
+    weatherCard->setStyleSheet("QFrame#todayWeatherCard{background:#edf2ef;border:1px solid #cdd8d2;border-radius:9px;} QLabel{background:transparent;color:#314d50;} QLabel#todayTemperature{font-size:36px;font-weight:bold;} QLabel#todayWeather{font-size:16px;font-weight:bold;} QLabel#todayWeatherSource{font-size:12px;color:#586863;} QLabel#todayWeatherAdvice{font-weight:bold;color:#314c43;}");
+    auto* weatherLayout=new QVBoxLayout(weatherCard); weatherLayout->setContentsMargins(16,9,16,9); weatherLayout->setSpacing(5);
+    auto* weatherRow=new QHBoxLayout; weatherLayout->addLayout(weatherRow);
+    auto* icon=text({},"todayWeatherIcon"); auto* temp=text({},"todayTemperature"); temp->setWordWrap(false); weatherRow->addWidget(icon); weatherRow->addWidget(temp);
+    auto* cityColumn=new QVBoxLayout; cityColumn->setSpacing(0); auto* cityStatus=text({},"todayWeather"); auto* range=text({}); cityColumn->addWidget(cityStatus); cityColumn->addWidget(range); weatherRow->addLayout(cityColumn,1);
+    auto* source=text({},"todayWeatherSource"); weatherRow->addWidget(source);
+    auto* metrics=new QHBoxLayout; weatherLayout->addLayout(metrics); QLabel* values[3];
+    for(int i=0;i<3;++i){auto* glyph=text({}); glyph->setPixmap(metricIcon(i,devicePixelRatioF())); metrics->addWidget(glyph); values[i]=text({}); metrics->addWidget(values[i]); metrics->addSpacing(14);} metrics->addStretch();
+    auto* advice=text({},"todayWeatherAdvice"); weatherLayout->addWidget(advice); page->addWidget(weatherCard);
+    auto updateWeather=[=]{const auto& w=weather_.current; auto val=[&](std::optional<double> n,QString unit){return w.valid && n ? QString::number(*n)+unit : QString("—");};
+        icon->setPixmap(weatherSymbol(w,devicePixelRatioF())); temp->setText(val(w.temperature,"°C"));
+        cityStatus->setText((w.place.isEmpty()?QString("未选城市"):w.place.section(" (",0,0))+"  /  "+w.conditionName());
+        range->setText("最高 "+val(w.dailyMax,"°")+"   最低 "+val(w.dailyMin,"°")); source->setText(w.source=="Open-Meteo"?QString("实况 · Open-Meteo"):w.source); source->setToolTip(w.description());
+        values[0]->setText("体感  "+val(w.feels,"°C")); values[1]->setText("风速  "+val(w.windSpeed," km/h")); values[2]->setText("今日降水概率  "+val(w.rainProbability,"%")); advice->setText(w.advice());};
+    updateWeather();
     auto choose=[this,location]{QString city=city_; double lat=latitude_,lon=longitude_; if(!CityPicker::choose(this,city,lat,lon)) return;
         city_=city; latitude_=lat; longitude_=lon; location->setText(city); auto s=accessorySettings(); s.setValue("today/city",city); s.setValue("today/latitude",lat); s.setValue("today/longitude",lon); weather_.request(lat,lon,city);};
     connect(location,&QPushButton::clicked,this,choose); connect(fetch,&QPushButton::clicked,this,[this,choose]{if(city_.isEmpty()) choose(); else weather_.request(latitude_,longitude_,city_);});
@@ -192,7 +215,7 @@ TodayPage::TodayPage(const Catalog& catalog, QWidget* parent)
         const bool suitable=weather_.current.valid?hasWeatherPiece(catalog_,outfit.items,weather_.current):!outfit.items.isEmpty();
         loadLook(suitable || catalog_.outfits.isEmpty() ? -1 : qMax(0,current_)); };
     connect(occasion_,&QComboBox::currentIndexChanged,this,rebuild); connect(style_,&QComboBox::currentIndexChanged,this,rebuild);
-    connect(&weather_,&WeatherService::changed,this,[this,rebuild]{weatherInfo_->setText(weather_.current.description()); weatherIcon_->setPixmap(weatherSymbol(weather_.current,devicePixelRatioF())); if(weather_.current.valid) rebuild(); else refreshInventory();});
+    connect(&weather_,&WeatherService::changed,this,[this,rebuild,updateWeather]{updateWeather(); if(weather_.current.valid) rebuild(); else refreshInventory();});
     loadLook(catalog_.outfits.isEmpty() ? -1 : 0);
     if(!city_.isEmpty()) weather_.request(latitude_,longitude_,city_);
 }
@@ -243,6 +266,8 @@ void TodayPage::refresh() {
             names << g->name; auto* entry = new QListWidgetItem(QIcon(catalog_.pixmap(*g,QSize(72,72))),g->name,pieces_); entry->setData(Qt::UserRole,id); entry->setToolTip(info(*g));
         }
         QString reason=o.reason.isEmpty()?QStringLiteral("尚未填写搭配理由。"):o.reason;
+        if (current_>=0 && weather_.current.valid && !hasWeatherPiece(catalog_,personal_.items,weather_.current))
+            reason=QString("未找到适用的个人搭配，以下为示例而非天气推荐。\n%1\n%2").arg(personal_.reason.section('\n',0,0),reason);
         if (ids_!=originalIds_) {
             QStringList lines;
             if(current_<0) for(const auto& line:o.reason.split('\n')) if(line.startsWith("缺少：") || line.startsWith("天气未知")) lines<<line;

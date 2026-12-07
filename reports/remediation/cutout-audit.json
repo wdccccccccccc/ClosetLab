@@ -1,0 +1,1303 @@
+{
+  "version": "v2",
+  "method": "Qt connected-frame mask or validated native alpha; source RGB unchanged",
+  "modelDecision": "No ONNX weights or runtime needed. Third-party model code, weights and training data require separate license review. Neural CPU cost not benchmarked.",
+  "visualReview": {
+    "scope": "All 50 IDs across the five listed sheets. Candidate mattes compared against original and checkerboard; rejected rows show original only.",
+    "notes": [
+      "Three closed chains (N2241WOMCY_D001, JRDV95006_0000, JRDV95018_0000) initially retained an opaque disc. Reprocessed, then visually checked the now-transparent centers and continuous loops.",
+      "pack-481359 top handle and bottom loops, bag-479281 hardware openings and bag-481610 long strap remained visible. KA9272 was rejected because of cast shadow.",
+      "shoes-11629710800 straps and openings remained visible. shoes-13556810850 bows remained visible. The laced shoes-12249921025 retained the original because its cast shadow overlaps the shoes.",
+      "Rejected E3366WOMCY_D03S after seeing attached floor shadow, and N4802700 after seeing gradient leakage. Native alpha is retained, rather than reinvented, on J13712 and JN0759."
+    ]
+  },
+  "counts": {
+    "accepted": 39,
+    "rejected": 11
+  },
+  "missingAccessorySubtypes": [
+    "其他配饰",
+    "发饰",
+    "围巾",
+    "眼镜",
+    "腰带"
+  ],
+  "cpuSeconds": 14.9373,
+  "comparisonSheets": [
+    "cutout-comparison-01.jpg",
+    "cutout-comparison-02.jpg",
+    "cutout-comparison-03.jpg",
+    "cutout-comparison-04.jpg",
+    "cutout-comparison-05.jpg"
+  ],
+  "items": [
+    {
+      "id": "cap-478306",
+      "version": "v2",
+      "category": "帽子",
+      "sourceSha256": "3b0a9f4e40d285a249802f57194fc9bfc50e152eb2584fda0301384850a5b566",
+      "displaySha256": "ba1e5b2f0529862d7127313decdc412cddba1771e38b1ed5090c85a5ea33d784",
+      "frameOutlierFraction": 0,
+      "holesOpened": 0,
+      "method": "frame-connected-matte",
+      "reason": "ok",
+      "workerCpuSeconds": 0.234375,
+      "status": "accepted",
+      "alphaPixels": {
+        "clear": 2687174,
+        "soft": 685,
+        "opaque": 312141
+      },
+      "dimensions": [
+        1500,
+        2000
+      ],
+      "rgbMatchesSource": true,
+      "outputSha256": "7b2c7ab825e37257fb6d06252b3f4d0060e70405677636681e700f36d4d47166",
+      "sourceSha256After": "3b0a9f4e40d285a249802f57194fc9bfc50e152eb2584fda0301384850a5b566",
+      "sourceUnchanged": true,
+      "cpuSeconds": 0.3125,
+      "wallSeconds": 0.3407
+    },
+    {
+      "id": "pack-481359",
+      "version": "v2",
+      "category": "双肩包",
+      "sourceSha256": "995964ddf797ada81dba9dc55bef33214895006eb5db2512f2f1d885ec98b208",
+      "displaySha256": "e9ae11f2152a97efa127c48d84254f2c0d6b6f62adc55b22e65a51a8c276b60f",
+      "frameOutlierFraction": 0,
+      "holesOpened": 2,
+      "method": "frame-connected-matte",
+      "reason": "ok",
+      "workerCpuSeconds": 0.109375,
+      "status": "accepted",
+      "alphaPixels": {
+        "clear": 146071,
+        "soft": 1052,
+        "opaque": 66077
+      },
+      "dimensions": [
+        400,
+        533
+      ],
+      "rgbMatchesSource": true,
+      "outputSha256": "ae250ac22b91890554591d315dab3e4e689a9ea23a54bca26c45a302b1aa4677",
+      "sourceSha256After": "995964ddf797ada81dba9dc55bef33214895006eb5db2512f2f1d885ec98b208",
+      "sourceUnchanged": true,
+      "cpuSeconds": 0.1406,
+      "wallSeconds": 0.2131
+    },
+    {
+      "id": "bag-479281",
+      "version": "v2",
+      "category": "单肩包",
+      "sourceSha256": "2cc63de09e30d4f8b734780500090ddb47edfed0b54b3480fa9589ec363687b2",
+      "displaySha256": "c2fea38b4965a984c406c60b37d45e808207e68db856fa606542f73fc2457e1d",
+      "frameOutlierFraction": 0.0053475935828877,
+      "holesOpened": 2,
+      "method": "frame-connected-matte",
+      "reason": "ok",
+      "workerCpuSeconds": 0.0625,
+      "status": "accepted",
+      "alphaPixels": {
+        "clear": 160707,
+        "soft": 261,
+        "opaque": 52232
+      },
+      "dimensions": [
+        400,
+        533
+      ],
+      "rgbMatchesSource": true,
+      "outputSha256": "59592b9402cc9087161856bd166817a433ae3e6c6ac4d11e6169f797b041c3fa",
+      "sourceSha256After": "2cc63de09e30d4f8b734780500090ddb47edfed0b54b3480fa9589ec363687b2",
+      "sourceUnchanged": true,
+      "cpuSeconds": 0.0938,
+      "wallSeconds": 0.1211
+    },
+    {
+      "id": "bag-481610",
+      "version": "v2",
+      "category": "单肩包",
+      "sourceSha256": "dbc6521a8d34eff0c7dc75183a6553346cdc8be8cd3d4de34c3f92c464bbbaf8",
+      "displaySha256": "d34bb21080b19337e5889bd3a4f1918fe1ce085057be0ab5182741fffe388956",
+      "frameOutlierFraction": 0,
+      "holesOpened": 2,
+      "method": "frame-connected-matte",
+      "reason": "ok",
+      "workerCpuSeconds": 0.046875,
+      "status": "accepted",
+      "alphaPixels": {
+        "clear": 184106,
+        "soft": 267,
+        "opaque": 28827
+      },
+      "dimensions": [
+        400,
+        533
+      ],
+      "rgbMatchesSource": true,
+      "outputSha256": "dc239dd4111e3cc7bd8ba933bad560825c8248dfd41e5374b9457f117bd88e67",
+      "sourceSha256After": "dbc6521a8d34eff0c7dc75183a6553346cdc8be8cd3d4de34c3f92c464bbbaf8",
+      "sourceUnchanged": true,
+      "cpuSeconds": 0.0625,
+      "wallSeconds": 0.0926
+    },
+    {
+      "id": "skirt-453595",
+      "version": "v2",
+      "category": "bottoms",
+      "sourceSha256": "01d83a69dd449b73641eda410026266bb927e5062624a45f07937a905f95dc33",
+      "displaySha256": "884b96ccc46a991384b2b078c97c13d89c60362b21b73341861dc385fcd4b1d0",
+      "frameOutlierFraction": 0,
+      "holesOpened": 0,
+      "method": "frame-connected-matte",
+      "reason": "ok",
+      "workerCpuSeconds": 0.265625,
+      "status": "accepted",
+      "alphaPixels": {
+        "clear": 2280133,
+        "soft": 4200,
+        "opaque": 715667
+      },
+      "dimensions": [
+        1500,
+        2000
+      ],
+      "rgbMatchesSource": true,
+      "outputSha256": "2867e4e50a8f3ec0b5572296c1e90ce1f327f99c88cb55075b56a8b66348da4e",
+      "sourceSha256After": "01d83a69dd449b73641eda410026266bb927e5062624a45f07937a905f95dc33",
+      "sourceUnchanged": true,
+      "cpuSeconds": 0.3281,
+      "wallSeconds": 0.3337
+    },
+    {
+      "id": "pants-456106",
+      "version": "v2",
+      "category": "工装裤",
+      "sourceSha256": "f154edb7ac55090e453505bd1c241764bcd2debd61d52a69a8dcb6e236a9f027",
+      "displaySha256": "170ac6d37ba69976e249b7555969d43210926dcfc7c2f91b53d542a1e7b256d6",
+      "frameOutlierFraction": 0,
+      "holesOpened": 0,
+      "method": "frame-connected-matte",
+      "reason": "ok",
+      "workerCpuSeconds": 0.109375,
+      "status": "accepted",
+      "alphaPixels": {
+        "clear": 363532,
+        "soft": 1747,
+        "opaque": 114721
+      },
+      "dimensions": [
+        600,
+        800
+      ],
+      "rgbMatchesSource": true,
+      "outputSha256": "97f3b604b38577faa271f3f00be8bdd2ba372988168307d574fb454b95bdd0b3",
+      "sourceSha256After": "f154edb7ac55090e453505bd1c241764bcd2debd61d52a69a8dcb6e236a9f027",
+      "sourceUnchanged": true,
+      "cpuSeconds": 0.125,
+      "wallSeconds": 0.1301
+    },
+    {
+      "id": "pants-436604",
+      "version": "v2",
+      "category": "bottoms",
+      "sourceSha256": "bf6c608b43177059b98be9d1d35a2cadb99a085c54e9f497f5be0ceb14f4200a",
+      "displaySha256": "1f042b6c285c1a9dbe980a2a193771e687f1cf91721d966eeb1b4cc8aa1ece2f",
+      "frameOutlierFraction": 0.42857142857142855,
+      "reason": "background changes along the frame",
+      "workerCpuSeconds": 0.0625,
+      "status": "rejected",
+      "alphaPixels": null,
+      "sourceSha256After": "bf6c608b43177059b98be9d1d35a2cadb99a085c54e9f497f5be0ceb14f4200a",
+      "sourceUnchanged": true,
+      "cpuSeconds": 0.1094,
+      "wallSeconds": 0.1236
+    },
+    {
+      "id": "pants-457973",
+      "version": "v2",
+      "category": "九分裤",
+      "sourceSha256": "409e51c2b1f25d80b06ad7159e06c1b9373d41a4447dbea49f1eaa1f3e9761e0",
+      "displaySha256": "d1a9028aa5bedf9b0117876f8def05ad5c164bce52f7a9c88e798ce61c84392c",
+      "frameOutlierFraction": 0,
+      "holesOpened": 0,
+      "method": "frame-connected-matte",
+      "reason": "ok",
+      "workerCpuSeconds": 0.25,
+      "status": "accepted",
+      "alphaPixels": {
+        "clear": 2370241,
+        "soft": 6163,
+        "opaque": 623596
+      },
+      "dimensions": [
+        1500,
+        2000
+      ],
+      "rgbMatchesSource": true,
+      "outputSha256": "9b49b5da58928d6ace1b6060e61dc39d1e828ccfa5bc19b891c94055b18b103d",
+      "sourceSha256After": "409e51c2b1f25d80b06ad7159e06c1b9373d41a4447dbea49f1eaa1f3e9761e0",
+      "sourceUnchanged": true,
+      "cpuSeconds": 0.3281,
+      "wallSeconds": 0.3873
+    },
+    {
+      "id": "pants-476209",
+      "version": "v2",
+      "category": "bottoms",
+      "sourceSha256": "2420abf4c3735ca02eabae8581f6ba0779e7842128e48d70f019929c706c705e",
+      "displaySha256": "4606d5f8775de3fc5b3ccc6d1e0f324b5f3455d141c0bb80fe5c5cbb2c35d1f2",
+      "frameOutlierFraction": 0,
+      "holesOpened": 0,
+      "method": "frame-connected-matte",
+      "reason": "ok",
+      "workerCpuSeconds": 0.0625,
+      "status": "accepted",
+      "alphaPixels": {
+        "clear": 155946,
+        "soft": 1444,
+        "opaque": 55810
+      },
+      "dimensions": [
+        400,
+        533
+      ],
+      "rgbMatchesSource": true,
+      "outputSha256": "1ab788d1b51100745b1f883b12f138366605ca8ff5928b19043f63ed3fc9dec5",
+      "sourceSha256After": "2420abf4c3735ca02eabae8581f6ba0779e7842128e48d70f019929c706c705e",
+      "sourceUnchanged": true,
+      "cpuSeconds": 0.0938,
+      "wallSeconds": 0.0985
+    },
+    {
+      "id": "pants-482280",
+      "version": "v2",
+      "category": "bottoms",
+      "sourceSha256": "131d14d4126b6eeeaada29d58e3848755f28c96fe8856c25c8ed45ab47062867",
+      "displaySha256": "7e019753bd533f0c1116c153b8ae3b78ad22339cd238d7f00991b0299cdb40fc",
+      "frameOutlierFraction": 0,
+      "holesOpened": 0,
+      "method": "frame-connected-matte",
+      "reason": "ok",
+      "workerCpuSeconds": 0.25,
+      "status": "accepted",
+      "alphaPixels": {
+        "clear": 2354066,
+        "soft": 4361,
+        "opaque": 641573
+      },
+      "dimensions": [
+        1500,
+        2000
+      ],
+      "rgbMatchesSource": true,
+      "outputSha256": "eb7ffc876c3fe8eb07ed8323ceadc2b41051d2e92df7f31594c8aa382d408f2e",
+      "sourceSha256After": "131d14d4126b6eeeaada29d58e3848755f28c96fe8856c25c8ed45ab47062867",
+      "sourceUnchanged": true,
+      "cpuSeconds": 0.3125,
+      "wallSeconds": 0.3555
+    },
+    {
+      "id": "shorts-483914",
+      "version": "v2",
+      "category": "bottoms",
+      "sourceSha256": "8dac26d50afec5d70a1aa9111f141dc7023455ea091930cd81d5d4ea0c419bba",
+      "displaySha256": "d8fb70592e0102d11a2deb7ab830e74f4296a73a80fd2e360e5832b69166a2bc",
+      "frameOutlierFraction": 0,
+      "holesOpened": 0,
+      "method": "frame-connected-matte",
+      "reason": "ok",
+      "workerCpuSeconds": 0.265625,
+      "status": "accepted",
+      "alphaPixels": {
+        "clear": 2308648,
+        "soft": 4301,
+        "opaque": 687051
+      },
+      "dimensions": [
+        1500,
+        2000
+      ],
+      "rgbMatchesSource": true,
+      "outputSha256": "dba8ed120f6f8028aa1f658a852f13481614f8c0c6416bd5d161ae909c236137",
+      "sourceSha256After": "8dac26d50afec5d70a1aa9111f141dc7023455ea091930cd81d5d4ea0c419bba",
+      "sourceUnchanged": true,
+      "cpuSeconds": 0.3281,
+      "wallSeconds": 0.3696
+    },
+    {
+      "id": "jacket-419505",
+      "version": "v2",
+      "category": "抓绒夹克",
+      "sourceSha256": "e36c8fccc168866945593c209418cf8d3c09aae61729cad9988dfe415d728755",
+      "displaySha256": "5095b7254805b95041675334897ca92dfd58d1e8137156b577764840c28f3346",
+      "frameOutlierFraction": 0.42780748663101603,
+      "reason": "background changes along the frame",
+      "workerCpuSeconds": 0.078125,
+      "status": "rejected",
+      "alphaPixels": null,
+      "sourceSha256After": "e36c8fccc168866945593c209418cf8d3c09aae61729cad9988dfe415d728755",
+      "sourceUnchanged": true,
+      "cpuSeconds": 0.0938,
+      "wallSeconds": 0.0763
+    },
+    {
+      "id": "jacket-469896",
+      "version": "v2",
+      "category": "羽绒外套",
+      "sourceSha256": "c85643e15c631921934530653571c0f37e949d6b04aae0197ea63830539257f9",
+      "displaySha256": "35b717cb42aa7c99c9ef9b9ab98a938d8a3bab2fbe12bd3b6e437db6ffb767db",
+      "frameOutlierFraction": 0,
+      "holesOpened": 0,
+      "method": "frame-connected-matte",
+      "reason": "ok",
+      "workerCpuSeconds": 0.03125,
+      "status": "accepted",
+      "alphaPixels": {
+        "clear": 150539,
+        "soft": 816,
+        "opaque": 61845
+      },
+      "dimensions": [
+        400,
+        533
+      ],
+      "rgbMatchesSource": true,
+      "outputSha256": "69ebb9b7d44545b6399796af45ada4c293b476905ae6beacd0d5eb6af096333e",
+      "sourceSha256After": "c85643e15c631921934530653571c0f37e949d6b04aae0197ea63830539257f9",
+      "sourceUnchanged": true,
+      "cpuSeconds": 0.0625,
+      "wallSeconds": 0.0917
+    },
+    {
+      "id": "jacket-469292",
+      "version": "v2",
+      "category": "连帽外套",
+      "sourceSha256": "f93a90382e1118c07fde234850aa4abfb02a5c21d97e000ef5f34112148ff10a",
+      "displaySha256": "fd75a4080d546cde635a53436b67c2baeb30a9d491bb212b273654dd4116c1e3",
+      "frameOutlierFraction": 0,
+      "holesOpened": 0,
+      "method": "frame-connected-matte",
+      "reason": "ok",
+      "workerCpuSeconds": 0.3125,
+      "status": "accepted",
+      "alphaPixels": {
+        "clear": 2196212,
+        "soft": 5543,
+        "opaque": 798245
+      },
+      "dimensions": [
+        1500,
+        2000
+      ],
+      "rgbMatchesSource": true,
+      "outputSha256": "657765a108042cb45a098fd4a1cb188deecefd58411660e909205279d8ea89fd",
+      "sourceSha256After": "f93a90382e1118c07fde234850aa4abfb02a5c21d97e000ef5f34112148ff10a",
+      "sourceUnchanged": true,
+      "cpuSeconds": 0.4062,
+      "wallSeconds": 0.418
+    },
+    {
+      "id": "jacket-488726",
+      "version": "v2",
+      "category": "牛仔夹克",
+      "sourceSha256": "997a12b0b115d09d230c7ed45a0c7c84f58beedb00ca1f40b2235f07493e5558",
+      "displaySha256": "b56415b4f4c9d14d6b7415864cdfa06fcaab5f60eed4f15596d24663fca69983",
+      "frameOutlierFraction": 0,
+      "holesOpened": 0,
+      "method": "frame-connected-matte",
+      "reason": "ok",
+      "workerCpuSeconds": 0.0625,
+      "status": "accepted",
+      "alphaPixels": {
+        "clear": 160581,
+        "soft": 816,
+        "opaque": 51803
+      },
+      "dimensions": [
+        400,
+        533
+      ],
+      "rgbMatchesSource": true,
+      "outputSha256": "7c4616592c83f54dc3141c9afa1eb291175a114ec64abcdd73300b050309a8b5",
+      "sourceSha256After": "997a12b0b115d09d230c7ed45a0c7c84f58beedb00ca1f40b2235f07493e5558",
+      "sourceUnchanged": true,
+      "cpuSeconds": 0.0625,
+      "wallSeconds": 0.0939
+    },
+    {
+      "id": "jacket-489026",
+      "version": "v2",
+      "category": "绗缝夹克",
+      "sourceSha256": "9369e00d82944742dbf2368630d64df0e422bca53a6fc0400b47217544aaaa12",
+      "displaySha256": "5387019dc7803eefb66bc8210e5824c7ecb3f94873a27947e6c3091324b03297",
+      "frameOutlierFraction": 0,
+      "holesOpened": 0,
+      "method": "frame-connected-matte",
+      "reason": "ok",
+      "workerCpuSeconds": 0.109375,
+      "status": "accepted",
+      "alphaPixels": {
+        "clear": 151758,
+        "soft": 1017,
+        "opaque": 60425
+      },
+      "dimensions": [
+        400,
+        533
+      ],
+      "rgbMatchesSource": true,
+      "outputSha256": "b885b0a7d72822c264724613b2414e700a5315a5689f32619ae5b1a5a17e383f",
+      "sourceSha256After": "9369e00d82944742dbf2368630d64df0e422bca53a6fc0400b47217544aaaa12",
+      "sourceUnchanged": true,
+      "cpuSeconds": 0.1406,
+      "wallSeconds": 0.1071
+    },
+    {
+      "id": "shoes-11561810700",
+      "version": "v2",
+      "category": "shoes",
+      "sourceSha256": "c33b1e5d12c92e99a5b7bd527d035dc407794f79ee228dcf4c3dafd2daead34e",
+      "displaySha256": "c33b1e5d12c92e99a5b7bd527d035dc407794f79ee228dcf4c3dafd2daead34e",
+      "frameOutlierFraction": 0,
+      "holesOpened": 0,
+      "method": "frame-connected-matte",
+      "reason": "ok",
+      "workerCpuSeconds": 0.109375,
+      "status": "accepted",
+      "alphaPixels": {
+        "clear": 685991,
+        "soft": 2434,
+        "opaque": 155325
+      },
+      "dimensions": [
+        750,
+        1125
+      ],
+      "rgbMatchesSource": true,
+      "outputSha256": "0d9cebe26e5ff0aec45b10b59ba38ae44d5eeda8387f3ecbc8e7e1764117fb78",
+      "sourceSha256After": "c33b1e5d12c92e99a5b7bd527d035dc407794f79ee228dcf4c3dafd2daead34e",
+      "sourceUnchanged": true,
+      "cpuSeconds": 0.1406,
+      "wallSeconds": 0.1599
+    },
+    {
+      "id": "shoes-11629710800",
+      "version": "v2",
+      "category": "shoes",
+      "sourceSha256": "3f986d15e160d1cecfe8c4c40680e0e99cd02e448c6a7414a01603194f9c5aad",
+      "displaySha256": "3f986d15e160d1cecfe8c4c40680e0e99cd02e448c6a7414a01603194f9c5aad",
+      "frameOutlierFraction": 0,
+      "holesOpened": 2,
+      "method": "frame-connected-matte",
+      "reason": "ok",
+      "workerCpuSeconds": 0.21875,
+      "status": "accepted",
+      "alphaPixels": {
+        "clear": 2047637,
+        "soft": 6257,
+        "opaque": 403706
+      },
+      "dimensions": [
+        1280,
+        1920
+      ],
+      "rgbMatchesSource": true,
+      "outputSha256": "0108e2c68a8bb63c19f24bde63237109d27e6fd502f3939fa1ab92caf26246c7",
+      "sourceSha256After": "3f986d15e160d1cecfe8c4c40680e0e99cd02e448c6a7414a01603194f9c5aad",
+      "sourceUnchanged": true,
+      "cpuSeconds": 0.2812,
+      "wallSeconds": 0.2939
+    },
+    {
+      "id": "shoes-12249921025",
+      "version": "v2",
+      "category": "运动鞋",
+      "sourceSha256": "b4ef1220c7812b87fe63add9a27ff5a12aa2a0b3c23be90bea3961651e44011b",
+      "displaySha256": "b4ef1220c7812b87fe63add9a27ff5a12aa2a0b3c23be90bea3961651e44011b",
+      "frameOutlierFraction": 0,
+      "reason": "cast shadow intersects the subject",
+      "workerCpuSeconds": 0.125,
+      "status": "rejected",
+      "alphaPixels": null,
+      "sourceSha256After": "b4ef1220c7812b87fe63add9a27ff5a12aa2a0b3c23be90bea3961651e44011b",
+      "sourceUnchanged": true,
+      "cpuSeconds": 0.1875,
+      "wallSeconds": 0.1387
+    },
+    {
+      "id": "shoes-13556810850",
+      "version": "v2",
+      "category": "芭蕾平底鞋",
+      "sourceSha256": "966fe6fcbb4036857451a919d7cf537da4b468ef26392766b9ee80e589d5d847",
+      "displaySha256": "966fe6fcbb4036857451a919d7cf537da4b468ef26392766b9ee80e589d5d847",
+      "frameOutlierFraction": 0,
+      "holesOpened": 0,
+      "method": "frame-connected-matte",
+      "reason": "ok",
+      "workerCpuSeconds": 0.484375,
+      "status": "accepted",
+      "alphaPixels": {
+        "clear": 4276797,
+        "soft": 10720,
+        "opaque": 1242083
+      },
+      "dimensions": [
+        1920,
+        2880
+      ],
+      "rgbMatchesSource": true,
+      "outputSha256": "b802f18d68e0df9cad439a68d21293ae2dd4c1e66d0e1712bf8675f194eda1b3",
+      "sourceSha256After": "966fe6fcbb4036857451a919d7cf537da4b468ef26392766b9ee80e589d5d847",
+      "sourceUnchanged": true,
+      "cpuSeconds": 0.6094,
+      "wallSeconds": 0.5952
+    },
+    {
+      "id": "top-450510",
+      "version": "v2",
+      "category": "tops",
+      "sourceSha256": "7c3e6f622837f571583c39777d323bae11c44dfbf5329885b4f78605b490c19a",
+      "displaySha256": "728a3b77bc8cfaeb23ad7abf7a56aff5f49fe38ae1aa5daedce551310498248c",
+      "frameOutlierFraction": 0,
+      "holesOpened": 0,
+      "method": "frame-connected-matte",
+      "reason": "ok",
+      "workerCpuSeconds": 0.28125,
+      "status": "accepted",
+      "alphaPixels": {
+        "clear": 2137803,
+        "soft": 4711,
+        "opaque": 857486
+      },
+      "dimensions": [
+        1500,
+        2000
+      ],
+      "rgbMatchesSource": true,
+      "outputSha256": "79fe854297a6898cfcc0e614c7ad35b7053c8a5f6b35272bfc40538b261733ec",
+      "sourceSha256After": "7c3e6f622837f571583c39777d323bae11c44dfbf5329885b4f78605b490c19a",
+      "sourceUnchanged": true,
+      "cpuSeconds": 0.375,
+      "wallSeconds": 0.4037
+    },
+    {
+      "id": "top-444998",
+      "version": "v2",
+      "category": "tops",
+      "sourceSha256": "e9e4239841b1090f24632622b7020b0f4f534f03e36d23fd979daaaa2ccf8700",
+      "displaySha256": "a9b9b8fa4702e0777c9df20d6db60b6cb2b76b95cae3d40918a2f58610bc0350",
+      "frameOutlierFraction": 0,
+      "holesOpened": 0,
+      "method": "frame-connected-matte",
+      "reason": "ok",
+      "workerCpuSeconds": 0.28125,
+      "status": "accepted",
+      "alphaPixels": {
+        "clear": 2400194,
+        "soft": 3976,
+        "opaque": 595830
+      },
+      "dimensions": [
+        1500,
+        2000
+      ],
+      "rgbMatchesSource": true,
+      "outputSha256": "177d47916734f629e9c8d89c068afb54656f69b1905409e5fb88045a615e9284",
+      "sourceSha256After": "e9e4239841b1090f24632622b7020b0f4f534f03e36d23fd979daaaa2ccf8700",
+      "sourceUnchanged": true,
+      "cpuSeconds": 0.3594,
+      "wallSeconds": 0.3479
+    },
+    {
+      "id": "top-470191",
+      "version": "v2",
+      "category": "tops",
+      "sourceSha256": "d35cec9b54e9c988ecad805805b4caeb6bf23b37e616d02a7f1b115f8f959f23",
+      "displaySha256": "f444ac5a389914d0aa517adee4a3ae235a243c725e1777cebe368aaec5413e39",
+      "frameOutlierFraction": 0,
+      "holesOpened": 0,
+      "method": "frame-connected-matte",
+      "reason": "ok",
+      "workerCpuSeconds": 0.296875,
+      "status": "accepted",
+      "alphaPixels": {
+        "clear": 2206498,
+        "soft": 3281,
+        "opaque": 790221
+      },
+      "dimensions": [
+        1500,
+        2000
+      ],
+      "rgbMatchesSource": true,
+      "outputSha256": "652e4a73ba0227aefc0fc3966104b8e3baca4d124c61e231690c303b06552e18",
+      "sourceSha256After": "d35cec9b54e9c988ecad805805b4caeb6bf23b37e616d02a7f1b115f8f959f23",
+      "sourceUnchanged": true,
+      "cpuSeconds": 0.3594,
+      "wallSeconds": 0.4004
+    },
+    {
+      "id": "top-471668",
+      "version": "v2",
+      "category": "tops",
+      "sourceSha256": "0d8f8f5c11f1cf79484520d90d2e61bc5bfe9102b9659e0663eae8de0e22ff75",
+      "displaySha256": "77abdc68be8de456c0c6ce48d1fdd65cccca7ab96e4eafe696eddd99b6b227aa",
+      "frameOutlierFraction": 0,
+      "holesOpened": 0,
+      "method": "frame-connected-matte",
+      "reason": "ok",
+      "workerCpuSeconds": 0.234375,
+      "status": "accepted",
+      "alphaPixels": {
+        "clear": 2323066,
+        "soft": 3079,
+        "opaque": 673855
+      },
+      "dimensions": [
+        1500,
+        2000
+      ],
+      "rgbMatchesSource": true,
+      "outputSha256": "7d4903cb7e861bfc8ec2da5fd7fecdf9099b48b87f98ad6808010648f9638122",
+      "sourceSha256After": "0d8f8f5c11f1cf79484520d90d2e61bc5bfe9102b9659e0663eae8de0e22ff75",
+      "sourceUnchanged": true,
+      "cpuSeconds": 0.3281,
+      "wallSeconds": 0.3568
+    },
+    {
+      "id": "top-450259",
+      "version": "v2",
+      "category": "tops",
+      "sourceSha256": "c6c948faf84e747862cef222334c9fd223bcccc5b80e1b6dbd1fe1f836bc6b67",
+      "displaySha256": "807f7d7526acffe8efb041f8a33f49ef6d4a2f68319269856919b70d37da6326",
+      "frameOutlierFraction": 0,
+      "holesOpened": 0,
+      "method": "frame-connected-matte",
+      "reason": "ok",
+      "workerCpuSeconds": 0.234375,
+      "status": "accepted",
+      "alphaPixels": {
+        "clear": 2262287,
+        "soft": 6874,
+        "opaque": 730839
+      },
+      "dimensions": [
+        1500,
+        2000
+      ],
+      "rgbMatchesSource": true,
+      "outputSha256": "4147341ab3889a6daccf1d2e2d9ec1f406e8bf088234ea4ace846141fe2575f5",
+      "sourceSha256After": "c6c948faf84e747862cef222334c9fd223bcccc5b80e1b6dbd1fe1f836bc6b67",
+      "sourceUnchanged": true,
+      "cpuSeconds": 0.2812,
+      "wallSeconds": 0.3518
+    },
+    {
+      "id": "top-465185",
+      "version": "v2",
+      "category": "tops",
+      "sourceSha256": "507402613ad54d96178db7411311abaa1e3b83fd3583b69b880493705cee119f",
+      "displaySha256": "a422060fd17f6d37bc846d4e1aef48917bd3493a85f3f9d46133d30c993e1fb4",
+      "frameOutlierFraction": 0,
+      "holesOpened": 0,
+      "method": "frame-connected-matte",
+      "reason": "ok",
+      "workerCpuSeconds": 0.296875,
+      "status": "accepted",
+      "alphaPixels": {
+        "clear": 2092748,
+        "soft": 5582,
+        "opaque": 901670
+      },
+      "dimensions": [
+        1500,
+        2000
+      ],
+      "rgbMatchesSource": true,
+      "outputSha256": "7188accec55d92540a7b2530450242ba6fd19205b34c7c134c43252f3cf60aab",
+      "sourceSha256After": "507402613ad54d96178db7411311abaa1e3b83fd3583b69b880493705cee119f",
+      "sourceUnchanged": true,
+      "cpuSeconds": 0.3906,
+      "wallSeconds": 0.4228
+    },
+    {
+      "id": "top-482766",
+      "version": "v2",
+      "category": "tops",
+      "sourceSha256": "aee4e515ddf04ecf70b499d3236b555075d2513b7637333e299d59cfc390f729",
+      "displaySha256": "85dea560d3620f5a16a4f3f7c7cfa81542c223ae61e69ef0fcb976866b2906e7",
+      "frameOutlierFraction": 0,
+      "holesOpened": 1,
+      "method": "frame-connected-matte",
+      "reason": "ok",
+      "workerCpuSeconds": 0.28125,
+      "status": "accepted",
+      "alphaPixels": {
+        "clear": 2214133,
+        "soft": 4784,
+        "opaque": 781083
+      },
+      "dimensions": [
+        1500,
+        2000
+      ],
+      "rgbMatchesSource": true,
+      "outputSha256": "1971ddb7587d698d0f51d9c4c33b9e5c17ff33754da05e15f14b221e42ebd9fd",
+      "sourceSha256After": "aee4e515ddf04ecf70b499d3236b555075d2513b7637333e299d59cfc390f729",
+      "sourceUnchanged": true,
+      "cpuSeconds": 0.375,
+      "wallSeconds": 0.3913
+    },
+    {
+      "id": "top-483461",
+      "version": "v2",
+      "category": "tops",
+      "sourceSha256": "eae3bbd9f583502728e2ae0fd648e3ad12f4e326aa3cf4bf9e1ecdf4521a58b4",
+      "displaySha256": "45c624c9ebc11ff66cbf983f350ea8fa33b5924ce50c78ba019285ba91aba0ea",
+      "frameOutlierFraction": 0,
+      "holesOpened": 0,
+      "method": "frame-connected-matte",
+      "reason": "ok",
+      "workerCpuSeconds": 0.265625,
+      "status": "accepted",
+      "alphaPixels": {
+        "clear": 2341168,
+        "soft": 3646,
+        "opaque": 655186
+      },
+      "dimensions": [
+        1500,
+        2000
+      ],
+      "rgbMatchesSource": true,
+      "outputSha256": "bbf09493fa19aa6d27692d5ae9f86c45b2abb7cf7a3f0f3ab75aed16a068870c",
+      "sourceSha256After": "eae3bbd9f583502728e2ae0fd648e3ad12f4e326aa3cf4bf9e1ecdf4521a58b4",
+      "sourceUnchanged": true,
+      "cpuSeconds": 0.3594,
+      "wallSeconds": 0.3468
+    },
+    {
+      "id": "top-469395",
+      "version": "v2",
+      "category": "圆领毛衣",
+      "sourceSha256": "1faf8c90283b7a59535e8ec3695e16d217465294963d23c3d11ba68dc739e0b0",
+      "displaySha256": "25fda86f2bd616e9f5be3ca579dc0e4f3121d953f3173e4b02cf98bf59a9122c",
+      "frameOutlierFraction": 0,
+      "holesOpened": 0,
+      "method": "frame-connected-matte",
+      "reason": "ok",
+      "workerCpuSeconds": 0.328125,
+      "status": "accepted",
+      "alphaPixels": {
+        "clear": 2195843,
+        "soft": 4850,
+        "opaque": 799307
+      },
+      "dimensions": [
+        1500,
+        2000
+      ],
+      "rgbMatchesSource": true,
+      "outputSha256": "2210962678a4b189afbf52a373a85f3e6f6c265a9789dbd2f723e2280cad6b79",
+      "sourceSha256After": "1faf8c90283b7a59535e8ec3695e16d217465294963d23c3d11ba68dc739e0b0",
+      "sourceUnchanged": true,
+      "cpuSeconds": 0.3906,
+      "wallSeconds": 0.3937
+    },
+    {
+      "id": "top-469052",
+      "version": "v2",
+      "category": "Polo 衫",
+      "sourceSha256": "811ca8c9c0fe0b0c684f6a95d8918b3da84d1998d2b6404f6590a437facb5dfb",
+      "displaySha256": "b928508e4eb8fc0b8450c9057539dedae6cf394e9323c8287e1c8d7b578e96b7",
+      "frameOutlierFraction": 0,
+      "holesOpened": 0,
+      "method": "frame-connected-matte",
+      "reason": "ok",
+      "workerCpuSeconds": 0.28125,
+      "status": "accepted",
+      "alphaPixels": {
+        "clear": 2272686,
+        "soft": 4833,
+        "opaque": 722481
+      },
+      "dimensions": [
+        1500,
+        2000
+      ],
+      "rgbMatchesSource": true,
+      "outputSha256": "c52a5253c85adc1a6942eb254d63bedb1aa303b5b40198fa4bd39a132fd2e550",
+      "sourceSha256After": "811ca8c9c0fe0b0c684f6a95d8918b3da84d1998d2b6404f6590a437facb5dfb",
+      "sourceUnchanged": true,
+      "cpuSeconds": 0.375,
+      "wallSeconds": 0.3637
+    },
+    {
+      "id": "uniqlo-472902-69",
+      "version": "v2",
+      "category": "无袖衬衫",
+      "sourceSha256": "14a477e6b864ff048a969c3177030e91751776d33c17594924b98dc2192e4686",
+      "displaySha256": "14a477e6b864ff048a969c3177030e91751776d33c17594924b98dc2192e4686",
+      "frameOutlierFraction": 0,
+      "holesOpened": 0,
+      "method": "frame-connected-matte",
+      "reason": "ok",
+      "workerCpuSeconds": 0.234375,
+      "status": "accepted",
+      "alphaPixels": {
+        "clear": 2595865,
+        "soft": 4040,
+        "opaque": 400095
+      },
+      "dimensions": [
+        1500,
+        2000
+      ],
+      "rgbMatchesSource": true,
+      "outputSha256": "ce77d25725fb4c9a80dd21350b46a39e7775ffdce97e156b7b110cfbb961c2dc",
+      "sourceSha256After": "14a477e6b864ff048a969c3177030e91751776d33c17594924b98dc2192e4686",
+      "sourceUnchanged": true,
+      "cpuSeconds": 0.2969,
+      "wallSeconds": 0.3132
+    },
+    {
+      "id": "uniqlo-487393-56",
+      "version": "v2",
+      "category": "工装裤",
+      "sourceSha256": "9b9094dd23ba04c18e8d9948c80c6e8bfdd0c369c327a88ec14a7f5b5326dff5",
+      "displaySha256": "9b9094dd23ba04c18e8d9948c80c6e8bfdd0c369c327a88ec14a7f5b5326dff5",
+      "frameOutlierFraction": 0,
+      "holesOpened": 0,
+      "method": "frame-connected-matte",
+      "reason": "ok",
+      "workerCpuSeconds": 0.28125,
+      "status": "accepted",
+      "alphaPixels": {
+        "clear": 2242039,
+        "soft": 6031,
+        "opaque": 751930
+      },
+      "dimensions": [
+        1500,
+        2000
+      ],
+      "rgbMatchesSource": true,
+      "outputSha256": "15e8d75edece0e6a56e8bfcfa8bb8144be3d285f7d26a1a2de02fc450582290b",
+      "sourceSha256After": "9b9094dd23ba04c18e8d9948c80c6e8bfdd0c369c327a88ec14a7f5b5326dff5",
+      "sourceUnchanged": true,
+      "cpuSeconds": 0.3906,
+      "wallSeconds": 0.3873
+    },
+    {
+      "id": "E3366WOMCY_D03S",
+      "version": "v2",
+      "category": "耳饰",
+      "sourceSha256": "18857ebdc2d5fd2fb9bee2203a81e9c0fdc863ff67d75b575c37655e9a179d5f",
+      "displaySha256": "18857ebdc2d5fd2fb9bee2203a81e9c0fdc863ff67d75b575c37655e9a179d5f",
+      "frameOutlierFraction": 0,
+      "holesOpened": 0,
+      "method": "frame-connected-matte",
+      "reason": "pearl reflection and floor shadow remain attached",
+      "workerCpuSeconds": 0.65625,
+      "status": "rejected",
+      "alphaPixels": null,
+      "sourceSha256After": "18857ebdc2d5fd2fb9bee2203a81e9c0fdc863ff67d75b575c37655e9a179d5f",
+      "sourceUnchanged": true,
+      "cpuSeconds": 0.7812,
+      "wallSeconds": 0.7856
+    },
+    {
+      "id": "N2241WOMCY_D001",
+      "version": "v2",
+      "category": "项链",
+      "sourceSha256": "493336e9b9185809eae784133befa88556a47991a04546f388203c7915120bd8",
+      "displaySha256": "493336e9b9185809eae784133befa88556a47991a04546f388203c7915120bd8",
+      "frameOutlierFraction": 0.023376623376623377,
+      "holesOpened": 1,
+      "method": "frame-connected-matte",
+      "reason": "ok",
+      "workerCpuSeconds": 0.625,
+      "status": "accepted",
+      "alphaPixels": {
+        "clear": 3602187,
+        "soft": 13354,
+        "opaque": 84459
+      },
+      "dimensions": [
+        1850,
+        2000
+      ],
+      "rgbMatchesSource": true,
+      "outputSha256": "b10209987aca16e635a6fec7fecfb7b98295f9021da0bc6b4aa394c9545ddf33",
+      "sourceSha256After": "493336e9b9185809eae784133befa88556a47991a04546f388203c7915120bd8",
+      "sourceUnchanged": true,
+      "cpuSeconds": 0.7344,
+      "wallSeconds": 0.7916
+    },
+    {
+      "id": "B6068115",
+      "version": "v2",
+      "category": "手链",
+      "sourceSha256": "2e7c7f222eec6bba164f78879d3b94a33010207fa9739b93a3ae7b607403d2dd",
+      "displaySha256": "2e7c7f222eec6bba164f78879d3b94a33010207fa9739b93a3ae7b607403d2dd",
+      "frameOutlierFraction": 0.13095238095238096,
+      "reason": "background changes along the frame",
+      "workerCpuSeconds": 0.09375,
+      "status": "rejected",
+      "alphaPixels": null,
+      "sourceSha256After": "2e7c7f222eec6bba164f78879d3b94a33010207fa9739b93a3ae7b607403d2dd",
+      "sourceUnchanged": true,
+      "cpuSeconds": 0.1875,
+      "wallSeconds": 0.2355
+    },
+    {
+      "id": "B6048617",
+      "version": "v2",
+      "category": "手链",
+      "sourceSha256": "06f58e6159e499c8048cb77779ae0040269f7a43d566ae79698756d6ae406436",
+      "displaySha256": "06f58e6159e499c8048cb77779ae0040269f7a43d566ae79698756d6ae406436",
+      "frameOutlierFraction": 0.1283068783068783,
+      "reason": "background changes along the frame",
+      "workerCpuSeconds": 0.09375,
+      "status": "rejected",
+      "alphaPixels": null,
+      "sourceSha256After": "06f58e6159e499c8048cb77779ae0040269f7a43d566ae79698756d6ae406436",
+      "sourceUnchanged": true,
+      "cpuSeconds": 0.2188,
+      "wallSeconds": 0.2342
+    },
+    {
+      "id": "B4241900",
+      "version": "v2",
+      "category": "戒指",
+      "sourceSha256": "4862e096b9d0d645ace4a7fe9951b315c2636f25c4c504f4db6672e34f188da7",
+      "displaySha256": "4862e096b9d0d645ace4a7fe9951b315c2636f25c4c504f4db6672e34f188da7",
+      "frameOutlierFraction": 0.0736331569664903,
+      "reason": "background changes along the frame",
+      "workerCpuSeconds": 0.09375,
+      "status": "rejected",
+      "alphaPixels": null,
+      "sourceSha256After": "4862e096b9d0d645ace4a7fe9951b315c2636f25c4c504f4db6672e34f188da7",
+      "sourceUnchanged": true,
+      "cpuSeconds": 0.2344,
+      "wallSeconds": 0.2438
+    },
+    {
+      "id": "J13712",
+      "version": "v2",
+      "category": "耳饰",
+      "sourceSha256": "239b4bc1dfc81bf56a9a00dd948c3b9de93f2bd0c81ffe87dcd1616a62e15c35",
+      "displaySha256": "239b4bc1dfc81bf56a9a00dd948c3b9de93f2bd0c81ffe87dcd1616a62e15c35",
+      "method": "native-alpha",
+      "reason": "ok",
+      "workerCpuSeconds": 0.109375,
+      "status": "accepted",
+      "alphaPixels": {
+        "clear": 2884397,
+        "soft": 53714,
+        "opaque": 159489
+      },
+      "dimensions": [
+        1760,
+        1760
+      ],
+      "rgbMatchesSource": true,
+      "outputSha256": "417c6a63ae614ff66bb749526956dc062086014b1df321f2674a55d24ac42801",
+      "sourceSha256After": "239b4bc1dfc81bf56a9a00dd948c3b9de93f2bd0c81ffe87dcd1616a62e15c35",
+      "sourceUnchanged": true,
+      "cpuSeconds": 0.1562,
+      "wallSeconds": 0.206
+    },
+    {
+      "id": "uniqlo-488204-69",
+      "version": "v2",
+      "category": "迷你裙",
+      "sourceSha256": "33b99c5ffb6772307a441880d78082204db4b3227bd5089c8bfae9f452127681",
+      "displaySha256": "33b99c5ffb6772307a441880d78082204db4b3227bd5089c8bfae9f452127681",
+      "frameOutlierFraction": 0,
+      "holesOpened": 0,
+      "method": "frame-connected-matte",
+      "reason": "ok",
+      "workerCpuSeconds": 0.203125,
+      "status": "accepted",
+      "alphaPixels": {
+        "clear": 2606740,
+        "soft": 2555,
+        "opaque": 390705
+      },
+      "dimensions": [
+        1500,
+        2000
+      ],
+      "rgbMatchesSource": true,
+      "outputSha256": "cec72b26bce59df68834c94d191639861ecf6210fc663846d68903ddb7900592",
+      "sourceSha256After": "33b99c5ffb6772307a441880d78082204db4b3227bd5089c8bfae9f452127681",
+      "sourceUnchanged": true,
+      "cpuSeconds": 0.2656,
+      "wallSeconds": 0.3235
+    },
+    {
+      "id": "uniqlo-461505-63",
+      "version": "v2",
+      "category": "衬衫裙",
+      "sourceSha256": "613a25d1c68d94d38cdb6ffc7370747fabf36252bd5fc89f19f9921a49a947f5",
+      "displaySha256": "613a25d1c68d94d38cdb6ffc7370747fabf36252bd5fc89f19f9921a49a947f5",
+      "frameOutlierFraction": 0,
+      "holesOpened": 0,
+      "method": "frame-connected-matte",
+      "reason": "ok",
+      "workerCpuSeconds": 0.3125,
+      "status": "accepted",
+      "alphaPixels": {
+        "clear": 2259828,
+        "soft": 6311,
+        "opaque": 733861
+      },
+      "dimensions": [
+        1500,
+        2000
+      ],
+      "rgbMatchesSource": true,
+      "outputSha256": "32d545f4be2d633d89322c4bc82d076c03a05929a8350dc3abe8d31bf38afef3",
+      "sourceSha256After": "613a25d1c68d94d38cdb6ffc7370747fabf36252bd5fc89f19f9921a49a947f5",
+      "sourceUnchanged": true,
+      "cpuSeconds": 0.3906,
+      "wallSeconds": 0.4402
+    },
+    {
+      "id": "FS262RS11F001-665",
+      "version": "v2",
+      "category": "tops",
+      "sourceSha256": "f2b2dd5a3478a33fb462a84442db81b6604a655258dc944896a7ae70f2e5a0ae",
+      "displaySha256": "f2b2dd5a3478a33fb462a84442db81b6604a655258dc944896a7ae70f2e5a0ae",
+      "frameOutlierFraction": 0,
+      "holesOpened": 0,
+      "method": "frame-connected-matte",
+      "reason": "ok",
+      "workerCpuSeconds": 0.359375,
+      "status": "accepted",
+      "alphaPixels": {
+        "clear": 954021,
+        "soft": 6913,
+        "opaque": 1825706
+      },
+      "dimensions": [
+        1366,
+        2040
+      ],
+      "rgbMatchesSource": true,
+      "outputSha256": "f23943d58770ed6b2872e17d11c948beb4337fece146dda106125910bcc0d733",
+      "sourceSha256After": "f2b2dd5a3478a33fb462a84442db81b6604a655258dc944896a7ae70f2e5a0ae",
+      "sourceUnchanged": true,
+      "cpuSeconds": 0.4531,
+      "wallSeconds": 0.5172
+    },
+    {
+      "id": "KA9272",
+      "version": "v2",
+      "category": "单肩包",
+      "sourceSha256": "38e83aeed3114267a907be18d8d524116b5de5a82e70400e913c350ace65552b",
+      "displaySha256": "38e83aeed3114267a907be18d8d524116b5de5a82e70400e913c350ace65552b",
+      "frameOutlierFraction": 0,
+      "reason": "cast shadow intersects the subject",
+      "workerCpuSeconds": 0.109375,
+      "status": "rejected",
+      "alphaPixels": null,
+      "sourceSha256After": "38e83aeed3114267a907be18d8d524116b5de5a82e70400e913c350ace65552b",
+      "sourceUnchanged": true,
+      "cpuSeconds": 0.1562,
+      "wallSeconds": 0.1924
+    },
+    {
+      "id": "FS262SK11F001-100",
+      "version": "v2",
+      "category": "bottoms",
+      "sourceSha256": "aef7d753b002487fb56c34eaf85a9a1762cc490750764f761ab9916ff9e41953",
+      "displaySha256": "aef7d753b002487fb56c34eaf85a9a1762cc490750764f761ab9916ff9e41953",
+      "frameOutlierFraction": 0,
+      "holesOpened": 0,
+      "method": "frame-connected-matte",
+      "reason": "ok",
+      "workerCpuSeconds": 0.203125,
+      "status": "accepted",
+      "alphaPixels": {
+        "clear": 1519382,
+        "soft": 6744,
+        "opaque": 1260514
+      },
+      "dimensions": [
+        1366,
+        2040
+      ],
+      "rgbMatchesSource": true,
+      "outputSha256": "fd15ace4f131ef3ff730555cdab1e943144e8787b2765f7b3e2ef74af5f19fef",
+      "sourceSha256After": "aef7d753b002487fb56c34eaf85a9a1762cc490750764f761ab9916ff9e41953",
+      "sourceUnchanged": true,
+      "cpuSeconds": 0.2656,
+      "wallSeconds": 0.337
+    },
+    {
+      "id": "JN0759",
+      "version": "v2",
+      "category": "立领拉链外套",
+      "sourceSha256": "f7a2922a2d77bcd61484b26448e3fb90610b6f8a0e328938fa7c9b638590a6ee",
+      "displaySha256": "f7a2922a2d77bcd61484b26448e3fb90610b6f8a0e328938fa7c9b638590a6ee",
+      "method": "native-alpha",
+      "reason": "ok",
+      "workerCpuSeconds": 0.640625,
+      "status": "accepted",
+      "alphaPixels": {
+        "clear": 2105689,
+        "soft": 9035,
+        "opaque": 1885276
+      },
+      "dimensions": [
+        2000,
+        2000
+      ],
+      "rgbMatchesSource": true,
+      "outputSha256": "ec37e4623874e494eae5537c512bf446580d4b1304a18e745f95b3495211f18e",
+      "sourceSha256After": "f7a2922a2d77bcd61484b26448e3fb90610b6f8a0e328938fa7c9b638590a6ee",
+      "sourceUnchanged": true,
+      "cpuSeconds": 0.8125,
+      "wallSeconds": 0.8164
+    },
+    {
+      "id": "HT7184",
+      "version": "v2",
+      "category": "半身裙",
+      "sourceSha256": "a4ed850cb6e37a416830287dc09cad973f15202e7ea64aa38d3c8412d18c2533",
+      "displaySha256": "a4ed850cb6e37a416830287dc09cad973f15202e7ea64aa38d3c8412d18c2533",
+      "frameOutlierFraction": 0,
+      "reason": "fragmented or ambiguous subject",
+      "workerCpuSeconds": 0.140625,
+      "status": "rejected",
+      "alphaPixels": null,
+      "sourceSha256After": "a4ed850cb6e37a416830287dc09cad973f15202e7ea64aa38d3c8412d18c2533",
+      "sourceUnchanged": true,
+      "cpuSeconds": 0.25,
+      "wallSeconds": 0.2569
+    },
+    {
+      "id": "FM1331",
+      "version": "v2",
+      "category": "帽子",
+      "sourceSha256": "648dde1bfad2514be4c40b63fdcad4f54e8e86c159ff9b28c3e9d92a4f2c54f5",
+      "displaySha256": "648dde1bfad2514be4c40b63fdcad4f54e8e86c159ff9b28c3e9d92a4f2c54f5",
+      "frameOutlierFraction": 0,
+      "reason": "cast shadow intersects the subject",
+      "workerCpuSeconds": 0.078125,
+      "status": "rejected",
+      "alphaPixels": null,
+      "sourceSha256After": "648dde1bfad2514be4c40b63fdcad4f54e8e86c159ff9b28c3e9d92a4f2c54f5",
+      "sourceUnchanged": true,
+      "cpuSeconds": 0.1406,
+      "wallSeconds": 0.158
+    },
+    {
+      "id": "N4802700",
+      "version": "v2",
+      "category": "戒指",
+      "sourceSha256": "35d5a38f8fd0be236df1805999670fa01b5ac887db956dc80b13af544ad0ad9f",
+      "displaySha256": "35d5a38f8fd0be236df1805999670fa01b5ac887db956dc80b13af544ad0ad9f",
+      "frameOutlierFraction": 0.021164021164021163,
+      "holesOpened": 0,
+      "method": "frame-connected-matte",
+      "reason": "gradient leaks into ring opening and left outline",
+      "workerCpuSeconds": 0.53125,
+      "status": "rejected",
+      "alphaPixels": null,
+      "sourceSha256After": "35d5a38f8fd0be236df1805999670fa01b5ac887db956dc80b13af544ad0ad9f",
+      "sourceUnchanged": true,
+      "cpuSeconds": 0.6094,
+      "wallSeconds": 0.6492
+    },
+    {
+      "id": "JRDV95006_0000",
+      "version": "v2",
+      "category": "项链",
+      "sourceSha256": "cb3aaedeee64a53c2ddb852bdb11fa68d590df8232c1da929661eb3b3780d145",
+      "displaySha256": "cb3aaedeee64a53c2ddb852bdb11fa68d590df8232c1da929661eb3b3780d145",
+      "frameOutlierFraction": 0,
+      "holesOpened": 1,
+      "method": "frame-connected-matte",
+      "reason": "ok",
+      "workerCpuSeconds": 0.1875,
+      "status": "accepted",
+      "alphaPixels": {
+        "clear": 3617594,
+        "soft": 3553,
+        "opaque": 78853
+      },
+      "dimensions": [
+        1850,
+        2000
+      ],
+      "rgbMatchesSource": true,
+      "outputSha256": "7b16981473d1865dec396056efd2846847ec90b7f99f8de8c3637409650471da",
+      "sourceSha256After": "cb3aaedeee64a53c2ddb852bdb11fa68d590df8232c1da929661eb3b3780d145",
+      "sourceUnchanged": true,
+      "cpuSeconds": 0.25,
+      "wallSeconds": 0.3154
+    },
+    {
+      "id": "JRDV95018_0000",
+      "version": "v2",
+      "category": "手链",
+      "sourceSha256": "fdd05ef2dc23b801f982063bf4437aec7d941e97afd84923aa83eb78137aeade",
+      "displaySha256": "fdd05ef2dc23b801f982063bf4437aec7d941e97afd84923aa83eb78137aeade",
+      "frameOutlierFraction": 0,
+      "holesOpened": 1,
+      "method": "frame-connected-matte",
+      "reason": "ok",
+      "workerCpuSeconds": 0.21875,
+      "status": "accepted",
+      "alphaPixels": {
+        "clear": 3557185,
+        "soft": 2604,
+        "opaque": 140211
+      },
+      "dimensions": [
+        1850,
+        2000
+      ],
+      "rgbMatchesSource": true,
+      "outputSha256": "5ab2c4dc77c2aa9f64cde597793420841b1b50021a9730e6d622a9bb8f062848",
+      "sourceSha256After": "fdd05ef2dc23b801f982063bf4437aec7d941e97afd84923aa83eb78137aeade",
+      "sourceUnchanged": true,
+      "cpuSeconds": 0.2969,
+      "wallSeconds": 0.3238
+    },
+    {
+      "id": "JRDV94018_0000",
+      "version": "v2",
+      "category": "项链",
+      "sourceSha256": "b422f8cf05eb61b19872421d9cfeb8341119aab341137a08be2f1f0d05624452",
+      "displaySha256": "b422f8cf05eb61b19872421d9cfeb8341119aab341137a08be2f1f0d05624452",
+      "frameOutlierFraction": 0,
+      "holesOpened": 0,
+      "method": "frame-connected-matte",
+      "reason": "ok",
+      "workerCpuSeconds": 0.171875,
+      "status": "accepted",
+      "alphaPixels": {
+        "clear": 3121256,
+        "soft": 5908,
+        "opaque": 72836
+      },
+      "dimensions": [
+        1600,
+        2000
+      ],
+      "rgbMatchesSource": true,
+      "outputSha256": "f191a4e98b677870434a6a6cddefd3375655405ddb128fc4ee74a34f3dbb8819",
+      "sourceSha256After": "b422f8cf05eb61b19872421d9cfeb8341119aab341137a08be2f1f0d05624452",
+      "sourceUnchanged": true,
+      "cpuSeconds": 0.2344,
+      "wallSeconds": 0.2603
+    }
+  ]
+}

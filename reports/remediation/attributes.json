@@ -1,0 +1,5236 @@
+{
+  "total": 50,
+  "changedItems": 33,
+  "changedFields": 72,
+  "fieldTotals": {
+    "brand": {
+      "beforeMissing": 30,
+      "afterUnknown": 10,
+      "notApplicable": 0,
+      "changed": 20
+    },
+    "category": {
+      "beforeMissing": 0,
+      "afterUnknown": 0,
+      "notApplicable": 0,
+      "changed": 0
+    },
+    "color": {
+      "beforeMissing": 0,
+      "afterUnknown": 0,
+      "notApplicable": 0,
+      "changed": 2
+    },
+    "materials": {
+      "beforeMissing": 45,
+      "afterUnknown": 33,
+      "notApplicable": 0,
+      "changed": 12
+    },
+    "name": {
+      "beforeMissing": 0,
+      "afterUnknown": 0,
+      "notApplicable": 0,
+      "changed": 2
+    },
+    "seasons": {
+      "beforeMissing": 50,
+      "afterUnknown": 31,
+      "notApplicable": 10,
+      "changed": 9
+    },
+    "styleTags": {
+      "beforeMissing": 48,
+      "afterUnknown": 40,
+      "notApplicable": 0,
+      "changed": 8
+    },
+    "subcategory": {
+      "beforeMissing": 8,
+      "afterUnknown": 0,
+      "notApplicable": 0,
+      "changed": 16
+    },
+    "warmth": {
+      "beforeMissing": 50,
+      "afterUnknown": 33,
+      "notApplicable": 14,
+      "changed": 3
+    }
+  },
+  "validation": "独立 Qt 6.8.3/MSVC 探针，干净临时用户目录；修改前后均实测装载 50 个 ID，9 字段逐件比对。",
+  "records": [
+    {
+      "id": "cap-478306",
+      "original": {
+        "brand": "",
+        "category": "配饰",
+        "color": "深灰色",
+        "materials": [],
+        "name": "弯檐帽",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "帽子",
+        "warmth": "未知"
+      },
+      "new": {
+        "brand": "",
+        "category": "配饰",
+        "color": "深灰色",
+        "materials": [],
+        "name": "弯檐帽",
+        "seasons": [
+          "夏"
+        ],
+        "styleTags": [],
+        "subcategory": "帽子",
+        "warmth": "未知"
+      },
+      "changedFields": [
+        "seasons"
+      ],
+      "sourceImage": "assets/clothing/accessories/帽子/goods_09_478306_3x4.avif",
+      "sha256": "3b0a9f4e40d285a249802f57194fc9bfc50e152eb2584fda0301384850a5b566",
+      "sourceRecord": {},
+      "fields": {
+        "brand": {
+          "source": "resources/catalog/catalog.json#cap-478306",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "category": {
+          "source": "resources/catalog/catalog.json#cap-478306；assets/clothing/accessories/帽子/goods_09_478306_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：配饰",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "color": {
+          "source": "resources/catalog/catalog.json#cap-478306；assets/clothing/accessories/帽子/goods_09_478306_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：深灰色",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "materials": {
+          "source": "resources/catalog/catalog.json#cap-478306",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "name": {
+          "source": "resources/catalog/catalog.json#cap-478306；assets/clothing/accessories/帽子/goods_09_478306_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：弯檐帽",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "seasons": {
+          "source": "resources/catalog/catalog.json#cap-478306；resources/catalog/catalog.json#outfits/夏日街角",
+          "sourceLevel": "本地编目",
+          "evidence": "夏日出行搭配明确采用此件；不排除其他季节。",
+          "status": "场景推定",
+          "manualReview": true
+        },
+        "styleTags": {
+          "source": "resources/catalog/catalog.json#cap-478306",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "subcategory": {
+          "source": "resources/catalog/catalog.json#cap-478306；assets/clothing/accessories/帽子/goods_09_478306_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：帽子",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "warmth": {
+          "source": "resources/catalog/catalog.json#cap-478306",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        }
+      },
+      "issues": [
+        "候选目录 A04 的公开货号与本图不一致；不据系列链接补品牌、材质。"
+      ]
+    },
+    {
+      "id": "pack-481359",
+      "original": {
+        "brand": "",
+        "category": "包袋",
+        "color": "黑色",
+        "materials": [],
+        "name": "方形双肩包",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "双肩包",
+        "warmth": "未知"
+      },
+      "new": {
+        "brand": "UNIQLO",
+        "category": "包袋",
+        "color": "黑色",
+        "materials": [],
+        "name": "方形双肩包",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "双肩包",
+        "warmth": "未知"
+      },
+      "changedFields": [
+        "brand"
+      ],
+      "sourceImage": "assets/clothing/bags/goods_09_481359_3x4.avif",
+      "sha256": "995964ddf797ada81dba9dc55bef33214895006eb5db2512f2f1d885ec98b208",
+      "sourceRecord": {
+        "ref": "docs/asset_catalog.md#A03",
+        "status": "R",
+        "productUrl": "https://www.uniqlo.com/us/en/products/E481359-000/00",
+        "productNumber": "481359",
+        "title": "Functional Backpack（功能双肩背包）"
+      },
+      "fields": {
+        "brand": {
+          "source": "docs/asset_catalog.md#A03",
+          "sourceLevel": "R",
+          "evidence": "公开货号 481359 与原图编号一致；UNIQLO",
+          "status": "目录货号交叉核对",
+          "manualReview": true
+        },
+        "category": {
+          "source": "resources/catalog/catalog.json#pack-481359；assets/clothing/bags/goods_09_481359_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：包袋",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "color": {
+          "source": "resources/catalog/catalog.json#pack-481359；assets/clothing/bags/goods_09_481359_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：黑色",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "materials": {
+          "source": "resources/catalog/catalog.json#pack-481359",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "name": {
+          "source": "resources/catalog/catalog.json#pack-481359；assets/clothing/bags/goods_09_481359_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：方形双肩包",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "seasons": {
+          "source": "resources/catalog/catalog.json#pack-481359",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "styleTags": {
+          "source": "resources/catalog/catalog.json#pack-481359",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "subcategory": {
+          "source": "resources/catalog/catalog.json#pack-481359；assets/clothing/bags/goods_09_481359_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：双肩包",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "warmth": {
+          "source": "resources/catalog/catalog.json#pack-481359",
+          "sourceLevel": "不适用",
+          "evidence": "沿用现有枚举哨兵；包袋/首饰不参与保暖厚薄评价。",
+          "status": "不适用",
+          "manualReview": false
+        }
+      },
+      "issues": []
+    },
+    {
+      "id": "bag-479281",
+      "original": {
+        "brand": "",
+        "category": "包袋",
+        "color": "橄榄绿",
+        "materials": [],
+        "name": "双前袋肩包",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "单肩包",
+        "warmth": "未知"
+      },
+      "new": {
+        "brand": "UNIQLO",
+        "category": "包袋",
+        "color": "橄榄绿",
+        "materials": [],
+        "name": "双前袋肩包",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "单肩包",
+        "warmth": "未知"
+      },
+      "changedFields": [
+        "brand"
+      ],
+      "sourceImage": "assets/clothing/bags/goods_57_479281_3x4.avif",
+      "sha256": "2cc63de09e30d4f8b734780500090ddb47edfed0b54b3480fa9589ec363687b2",
+      "sourceRecord": {
+        "ref": "docs/asset_catalog.md#A02",
+        "status": "R",
+        "productUrl": "https://www.uniqlo.com/us/en/products/E479281-000/00",
+        "productNumber": "479281",
+        "title": "Multi Pocket Shoulder Bag（多口袋单肩包）"
+      },
+      "fields": {
+        "brand": {
+          "source": "docs/asset_catalog.md#A02",
+          "sourceLevel": "R",
+          "evidence": "公开货号 479281 与原图编号一致；UNIQLO",
+          "status": "目录货号交叉核对",
+          "manualReview": true
+        },
+        "category": {
+          "source": "resources/catalog/catalog.json#bag-479281；assets/clothing/bags/goods_57_479281_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：包袋",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "color": {
+          "source": "resources/catalog/catalog.json#bag-479281；assets/clothing/bags/goods_57_479281_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：橄榄绿",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "materials": {
+          "source": "resources/catalog/catalog.json#bag-479281",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "name": {
+          "source": "resources/catalog/catalog.json#bag-479281；assets/clothing/bags/goods_57_479281_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：双前袋肩包",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "seasons": {
+          "source": "resources/catalog/catalog.json#bag-479281",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "styleTags": {
+          "source": "resources/catalog/catalog.json#bag-479281",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "subcategory": {
+          "source": "resources/catalog/catalog.json#bag-479281；assets/clothing/bags/goods_57_479281_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：单肩包",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "warmth": {
+          "source": "resources/catalog/catalog.json#bag-479281",
+          "sourceLevel": "不适用",
+          "evidence": "沿用现有枚举哨兵；包袋/首饰不参与保暖厚薄评价。",
+          "status": "不适用",
+          "manualReview": false
+        }
+      },
+      "issues": []
+    },
+    {
+      "id": "bag-481610",
+      "original": {
+        "brand": "",
+        "category": "包袋",
+        "color": "暗紫红色",
+        "materials": [],
+        "name": "半月形肩包",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "单肩包",
+        "warmth": "未知"
+      },
+      "new": {
+        "brand": "",
+        "category": "包袋",
+        "color": "暗紫红色",
+        "materials": [],
+        "name": "半月形肩包",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "单肩包",
+        "warmth": "未知"
+      },
+      "changedFields": [],
+      "sourceImage": "assets/clothing/bags/goods_75_481610_3x4.avif",
+      "sha256": "dbc6521a8d34eff0c7dc75183a6553346cdc8be8cd3d4de34c3f92c464bbbaf8",
+      "sourceRecord": {},
+      "fields": {
+        "brand": {
+          "source": "resources/catalog/catalog.json#bag-481610",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "category": {
+          "source": "resources/catalog/catalog.json#bag-481610；assets/clothing/bags/goods_75_481610_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：包袋",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "color": {
+          "source": "resources/catalog/catalog.json#bag-481610；assets/clothing/bags/goods_75_481610_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：暗紫红色",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "materials": {
+          "source": "resources/catalog/catalog.json#bag-481610",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "name": {
+          "source": "resources/catalog/catalog.json#bag-481610；assets/clothing/bags/goods_75_481610_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：半月形肩包",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "seasons": {
+          "source": "resources/catalog/catalog.json#bag-481610",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "styleTags": {
+          "source": "resources/catalog/catalog.json#bag-481610",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "subcategory": {
+          "source": "resources/catalog/catalog.json#bag-481610；assets/clothing/bags/goods_75_481610_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：单肩包",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "warmth": {
+          "source": "resources/catalog/catalog.json#bag-481610",
+          "sourceLevel": "不适用",
+          "evidence": "沿用现有枚举哨兵；包袋/首饰不参与保暖厚薄评价。",
+          "status": "不适用",
+          "manualReview": false
+        }
+      },
+      "issues": [
+        "候选目录 A01 的公开货号与本图不一致；不据系列链接补品牌、材质。"
+      ]
+    },
+    {
+      "id": "skirt-453595",
+      "original": {
+        "brand": "",
+        "category": "下装",
+        "color": "黑色",
+        "materials": [],
+        "name": "褶裥半身裙",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "半身裙",
+        "warmth": "未知"
+      },
+      "new": {
+        "brand": "UNIQLO",
+        "category": "下装",
+        "color": "黑色",
+        "materials": [
+          "缎面"
+        ],
+        "name": "褶裥半身裙",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "半身裙",
+        "warmth": "未知"
+      },
+      "changedFields": [
+        "brand",
+        "materials"
+      ],
+      "sourceImage": "assets/clothing/bottoms/goods_09_453595_3x4.avif",
+      "sha256": "01d83a69dd449b73641eda410026266bb927e5062624a45f07937a905f95dc33",
+      "sourceRecord": {
+        "ref": "docs/asset_catalog.md#B03",
+        "status": "R",
+        "productUrl": "https://www.uniqlo.com/us/en/products/E453595-000/00",
+        "productNumber": "453595",
+        "title": "Satin Pleated Skirt（女装缎面百褶半身裙）"
+      },
+      "fields": {
+        "brand": {
+          "source": "docs/asset_catalog.md#B03",
+          "sourceLevel": "R",
+          "evidence": "公开货号 453595 与原图编号一致；UNIQLO",
+          "status": "目录货号交叉核对",
+          "manualReview": true
+        },
+        "category": {
+          "source": "resources/catalog/catalog.json#skirt-453595；assets/clothing/bottoms/goods_09_453595_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：下装",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "color": {
+          "source": "resources/catalog/catalog.json#skirt-453595；assets/clothing/bottoms/goods_09_453595_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：黑色",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "materials": {
+          "source": "docs/asset_catalog.md#B03",
+          "sourceLevel": "R",
+          "evidence": "Satin Pleated Skirt（女装缎面百褶半身裙）；仅记录标题中的面料/填充物，不代表整件成分。",
+          "status": "目录货号交叉核对",
+          "manualReview": true
+        },
+        "name": {
+          "source": "resources/catalog/catalog.json#skirt-453595；assets/clothing/bottoms/goods_09_453595_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：褶裥半身裙",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "seasons": {
+          "source": "resources/catalog/catalog.json#skirt-453595",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "styleTags": {
+          "source": "resources/catalog/catalog.json#skirt-453595",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "subcategory": {
+          "source": "resources/catalog/catalog.json#skirt-453595；assets/clothing/bottoms/goods_09_453595_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：半身裙",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "warmth": {
+          "source": "resources/catalog/catalog.json#skirt-453595",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        }
+      },
+      "issues": []
+    },
+    {
+      "id": "pants-456106",
+      "original": {
+        "brand": "",
+        "category": "下装",
+        "color": "黑色",
+        "materials": [],
+        "name": "侧袋收脚长裤",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "长裤",
+        "warmth": "未知"
+      },
+      "new": {
+        "brand": "UNIQLO",
+        "category": "下装",
+        "color": "黑色",
+        "materials": [],
+        "name": "侧袋收脚长裤",
+        "seasons": [],
+        "styleTags": [
+          "工装"
+        ],
+        "subcategory": "工装裤",
+        "warmth": "未知"
+      },
+      "changedFields": [
+        "brand",
+        "styleTags",
+        "subcategory"
+      ],
+      "sourceImage": "assets/clothing/bottoms/goods_09_456106_3x4.avif",
+      "sha256": "f154edb7ac55090e453505bd1c241764bcd2debd61d52a69a8dcb6e236a9f027",
+      "sourceRecord": {
+        "ref": "docs/asset_catalog.md#B04",
+        "status": "R",
+        "productUrl": "https://www.uniqlo.com/jp/ja/products/E456106-000/00?colorDisplayCode=09",
+        "productNumber": "456106",
+        "title": "Easy Cargo Pants（女装休闲工装长裤）"
+      },
+      "fields": {
+        "brand": {
+          "source": "docs/asset_catalog.md#B04",
+          "sourceLevel": "R",
+          "evidence": "公开货号 456106 与原图编号一致；UNIQLO",
+          "status": "目录货号交叉核对",
+          "manualReview": true
+        },
+        "category": {
+          "source": "resources/catalog/catalog.json#pants-456106；assets/clothing/bottoms/goods_09_456106_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：下装",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "color": {
+          "source": "resources/catalog/catalog.json#pants-456106；assets/clothing/bottoms/goods_09_456106_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：黑色",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "materials": {
+          "source": "resources/catalog/catalog.json#pants-456106",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "name": {
+          "source": "resources/catalog/catalog.json#pants-456106；assets/clothing/bottoms/goods_09_456106_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：侧袋收脚长裤",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "seasons": {
+          "source": "resources/catalog/catalog.json#pants-456106",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "styleTags": {
+          "source": "docs/asset_catalog.md#B04",
+          "sourceLevel": "R",
+          "evidence": "Easy Cargo Pants（女装休闲工装长裤）",
+          "status": "款式标签",
+          "manualReview": true
+        },
+        "subcategory": {
+          "source": "docs/asset_catalog.md#B04",
+          "sourceLevel": "R",
+          "evidence": "Easy Cargo Pants（女装休闲工装长裤）",
+          "status": "目录货号交叉核对",
+          "manualReview": true
+        },
+        "warmth": {
+          "source": "resources/catalog/catalog.json#pants-456106",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        }
+      },
+      "issues": []
+    },
+    {
+      "id": "pants-436604",
+      "original": {
+        "brand": "",
+        "category": "下装",
+        "color": "浅米色",
+        "materials": [],
+        "name": "浅色直筒长裤",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "长裤",
+        "warmth": "未知"
+      },
+      "new": {
+        "brand": "UNIQLO",
+        "category": "下装",
+        "color": "浅米色",
+        "materials": [
+          "亚麻混纺"
+        ],
+        "name": "浅色直筒长裤",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "长裤",
+        "warmth": "未知"
+      },
+      "changedFields": [
+        "brand",
+        "materials"
+      ],
+      "sourceImage": "assets/clothing/bottoms/goods_31_436604_3x4.avif",
+      "sha256": "bf6c608b43177059b98be9d1d35a2cadb99a085c54e9f497f5be0ceb14f4200a",
+      "sourceRecord": {
+        "ref": "docs/asset_catalog.md#B01",
+        "status": "R",
+        "productUrl": "https://www.uniqlo.com/us/en/products/E436604-000/00",
+        "productNumber": "436604",
+        "title": "Linen Blend Relaxed Straight Pants（女装亚麻混纺宽松直筒长裤）"
+      },
+      "fields": {
+        "brand": {
+          "source": "docs/asset_catalog.md#B01",
+          "sourceLevel": "R",
+          "evidence": "公开货号 436604 与原图编号一致；UNIQLO",
+          "status": "目录货号交叉核对",
+          "manualReview": true
+        },
+        "category": {
+          "source": "resources/catalog/catalog.json#pants-436604；assets/clothing/bottoms/goods_31_436604_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：下装",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "color": {
+          "source": "resources/catalog/catalog.json#pants-436604；assets/clothing/bottoms/goods_31_436604_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：浅米色",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "materials": {
+          "source": "docs/asset_catalog.md#B01",
+          "sourceLevel": "R",
+          "evidence": "Linen Blend Relaxed Straight Pants（女装亚麻混纺宽松直筒长裤）；仅记录标题中的面料/填充物，不代表整件成分。",
+          "status": "目录货号交叉核对",
+          "manualReview": true
+        },
+        "name": {
+          "source": "resources/catalog/catalog.json#pants-436604；assets/clothing/bottoms/goods_31_436604_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：浅色直筒长裤",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "seasons": {
+          "source": "resources/catalog/catalog.json#pants-436604",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "styleTags": {
+          "source": "resources/catalog/catalog.json#pants-436604",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "subcategory": {
+          "source": "resources/catalog/catalog.json#pants-436604；assets/clothing/bottoms/goods_31_436604_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：长裤",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "warmth": {
+          "source": "resources/catalog/catalog.json#pants-436604",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        }
+      },
+      "issues": []
+    },
+    {
+      "id": "pants-457973",
+      "original": {
+        "brand": "",
+        "category": "下装",
+        "color": "米棕色",
+        "materials": [],
+        "name": "小格纹长裤",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "长裤",
+        "warmth": "未知"
+      },
+      "new": {
+        "brand": "UNIQLO",
+        "category": "下装",
+        "color": "米棕色",
+        "materials": [],
+        "name": "小格纹长裤",
+        "seasons": [],
+        "styleTags": [
+          "格纹"
+        ],
+        "subcategory": "九分裤",
+        "warmth": "未知"
+      },
+      "changedFields": [
+        "brand",
+        "styleTags",
+        "subcategory"
+      ],
+      "sourceImage": "assets/clothing/bottoms/goods_32_457973_3x4.avif",
+      "sha256": "409e51c2b1f25d80b06ad7159e06c1b9373d41a4447dbea49f1eaa1f3e9761e0",
+      "sourceRecord": {
+        "ref": "docs/asset_catalog.md#B05",
+        "status": "R",
+        "productUrl": "https://www.uniqlo.com/us/en/products/E457973-000/00",
+        "productNumber": "457973",
+        "title": "Smart Ankle Pants (2-Way Stretch Checked)（女装双向弹力格纹九分裤）"
+      },
+      "fields": {
+        "brand": {
+          "source": "docs/asset_catalog.md#B05",
+          "sourceLevel": "R",
+          "evidence": "公开货号 457973 与原图编号一致；UNIQLO",
+          "status": "目录货号交叉核对",
+          "manualReview": true
+        },
+        "category": {
+          "source": "resources/catalog/catalog.json#pants-457973；assets/clothing/bottoms/goods_32_457973_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：下装",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "color": {
+          "source": "resources/catalog/catalog.json#pants-457973；assets/clothing/bottoms/goods_32_457973_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：米棕色",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "materials": {
+          "source": "resources/catalog/catalog.json#pants-457973",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "name": {
+          "source": "resources/catalog/catalog.json#pants-457973；assets/clothing/bottoms/goods_32_457973_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：小格纹长裤",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "seasons": {
+          "source": "resources/catalog/catalog.json#pants-457973",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "styleTags": {
+          "source": "docs/asset_catalog.md#B05",
+          "sourceLevel": "R",
+          "evidence": "Smart Ankle Pants (2-Way Stretch Checked)（女装双向弹力格纹九分裤）",
+          "status": "款式标签",
+          "manualReview": true
+        },
+        "subcategory": {
+          "source": "docs/asset_catalog.md#B05",
+          "sourceLevel": "R",
+          "evidence": "Smart Ankle Pants (2-Way Stretch Checked)（女装双向弹力格纹九分裤）",
+          "status": "目录货号交叉核对",
+          "manualReview": true
+        },
+        "warmth": {
+          "source": "resources/catalog/catalog.json#pants-457973",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        }
+      },
+      "issues": []
+    },
+    {
+      "id": "pants-476209",
+      "original": {
+        "brand": "",
+        "category": "下装",
+        "color": "浅蓝色",
+        "materials": [],
+        "name": "浅蓝宽腿长裤",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "长裤",
+        "warmth": "未知"
+      },
+      "new": {
+        "brand": "",
+        "category": "下装",
+        "color": "浅蓝色",
+        "materials": [],
+        "name": "浅蓝宽腿长裤",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "长裤",
+        "warmth": "未知"
+      },
+      "changedFields": [],
+      "sourceImage": "assets/clothing/bottoms/goods_476209_sub17_3x4.avif",
+      "sha256": "2420abf4c3735ca02eabae8581f6ba0779e7842128e48d70f019929c706c705e",
+      "sourceRecord": {},
+      "fields": {
+        "brand": {
+          "source": "resources/catalog/catalog.json#pants-476209",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "category": {
+          "source": "resources/catalog/catalog.json#pants-476209；assets/clothing/bottoms/goods_476209_sub17_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：下装",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "color": {
+          "source": "resources/catalog/catalog.json#pants-476209；assets/clothing/bottoms/goods_476209_sub17_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：浅蓝色",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "materials": {
+          "source": "resources/catalog/catalog.json#pants-476209",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "name": {
+          "source": "resources/catalog/catalog.json#pants-476209；assets/clothing/bottoms/goods_476209_sub17_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：浅蓝宽腿长裤",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "seasons": {
+          "source": "resources/catalog/catalog.json#pants-476209",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "styleTags": {
+          "source": "resources/catalog/catalog.json#pants-476209",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "subcategory": {
+          "source": "resources/catalog/catalog.json#pants-476209；assets/clothing/bottoms/goods_476209_sub17_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：长裤",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "warmth": {
+          "source": "resources/catalog/catalog.json#pants-476209",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        }
+      },
+      "issues": [
+        "候选目录 B06 的公开货号与本图不一致；不据系列链接补品牌、材质。"
+      ]
+    },
+    {
+      "id": "pants-482280",
+      "original": {
+        "brand": "",
+        "category": "下装",
+        "color": "水洗蓝",
+        "materials": [],
+        "name": "弧形裤腿长裤",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "长裤",
+        "warmth": "未知"
+      },
+      "new": {
+        "brand": "",
+        "category": "下装",
+        "color": "水洗蓝",
+        "materials": [],
+        "name": "弧形裤腿长裤",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "长裤",
+        "warmth": "未知"
+      },
+      "changedFields": [],
+      "sourceImage": "assets/clothing/bottoms/goods_482280_sub17_3x4.avif",
+      "sha256": "131d14d4126b6eeeaada29d58e3848755f28c96fe8856c25c8ed45ab47062867",
+      "sourceRecord": {},
+      "fields": {
+        "brand": {
+          "source": "resources/catalog/catalog.json#pants-482280",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "category": {
+          "source": "resources/catalog/catalog.json#pants-482280；assets/clothing/bottoms/goods_482280_sub17_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：下装",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "color": {
+          "source": "resources/catalog/catalog.json#pants-482280；assets/clothing/bottoms/goods_482280_sub17_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：水洗蓝",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "materials": {
+          "source": "resources/catalog/catalog.json#pants-482280",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "name": {
+          "source": "resources/catalog/catalog.json#pants-482280；assets/clothing/bottoms/goods_482280_sub17_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：弧形裤腿长裤",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "seasons": {
+          "source": "resources/catalog/catalog.json#pants-482280",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "styleTags": {
+          "source": "resources/catalog/catalog.json#pants-482280",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "subcategory": {
+          "source": "resources/catalog/catalog.json#pants-482280；assets/clothing/bottoms/goods_482280_sub17_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：长裤",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "warmth": {
+          "source": "resources/catalog/catalog.json#pants-482280",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        }
+      },
+      "issues": [
+        "候选目录 B02 的公开货号与本图不一致；不据系列链接补品牌、材质。"
+      ]
+    },
+    {
+      "id": "shorts-483914",
+      "original": {
+        "brand": "",
+        "category": "下装",
+        "color": "浅米色",
+        "materials": [],
+        "name": "松紧腰短裤",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "短裤",
+        "warmth": "未知"
+      },
+      "new": {
+        "brand": "UNIQLO",
+        "category": "下装",
+        "color": "浅米色",
+        "materials": [
+          "棉"
+        ],
+        "name": "松紧腰短裤",
+        "seasons": [
+          "夏"
+        ],
+        "styleTags": [
+          "休闲"
+        ],
+        "subcategory": "短裤",
+        "warmth": "未知"
+      },
+      "changedFields": [
+        "brand",
+        "materials",
+        "seasons",
+        "styleTags"
+      ],
+      "sourceImage": "assets/clothing/bottoms/goods_483914_sub14_3x4.avif",
+      "sha256": "8dac26d50afec5d70a1aa9111f141dc7023455ea091930cd81d5d4ea0c419bba",
+      "sourceRecord": {
+        "ref": "docs/asset_catalog.md#B07",
+        "status": "R",
+        "productUrl": "https://www.uniqlo.com/us/en/products/E483914-000/00",
+        "productNumber": "483914",
+        "title": "Cotton Easy Shorts（女装棉质休闲短裤）"
+      },
+      "fields": {
+        "brand": {
+          "source": "docs/asset_catalog.md#B07",
+          "sourceLevel": "R",
+          "evidence": "公开货号 483914 与原图编号一致；UNIQLO",
+          "status": "目录货号交叉核对",
+          "manualReview": true
+        },
+        "category": {
+          "source": "resources/catalog/catalog.json#shorts-483914；assets/clothing/bottoms/goods_483914_sub14_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：下装",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "color": {
+          "source": "resources/catalog/catalog.json#shorts-483914；assets/clothing/bottoms/goods_483914_sub14_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：浅米色",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "materials": {
+          "source": "docs/asset_catalog.md#B07",
+          "sourceLevel": "R",
+          "evidence": "Cotton Easy Shorts（女装棉质休闲短裤）；仅记录标题中的面料/填充物，不代表整件成分。",
+          "status": "目录货号交叉核对",
+          "manualReview": true
+        },
+        "name": {
+          "source": "resources/catalog/catalog.json#shorts-483914；assets/clothing/bottoms/goods_483914_sub14_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：松紧腰短裤",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "seasons": {
+          "source": "resources/catalog/catalog.json#shorts-483914；resources/catalog/catalog.json#outfits/夏日街角",
+          "sourceLevel": "本地编目",
+          "evidence": "夏日出行搭配明确采用此件；不排除其他季节。",
+          "status": "场景推定",
+          "manualReview": true
+        },
+        "styleTags": {
+          "source": "docs/asset_catalog.md#B07",
+          "sourceLevel": "R",
+          "evidence": "Cotton Easy Shorts（女装棉质休闲短裤）",
+          "status": "款式标签",
+          "manualReview": true
+        },
+        "subcategory": {
+          "source": "resources/catalog/catalog.json#shorts-483914；assets/clothing/bottoms/goods_483914_sub14_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：短裤",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "warmth": {
+          "source": "resources/catalog/catalog.json#shorts-483914",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        }
+      },
+      "issues": []
+    },
+    {
+      "id": "jacket-419505",
+      "original": {
+        "brand": "",
+        "category": "外套",
+        "color": "奶油色",
+        "materials": [],
+        "name": "立领绒面外套",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "",
+        "warmth": "未知"
+      },
+      "new": {
+        "brand": "UNIQLO",
+        "category": "外套",
+        "color": "奶油色",
+        "materials": [
+          "摇粒绒"
+        ],
+        "name": "立领绒面外套",
+        "seasons": [
+          "秋"
+        ],
+        "styleTags": [],
+        "subcategory": "抓绒夹克",
+        "warmth": "适中"
+      },
+      "changedFields": [
+        "brand",
+        "materials",
+        "seasons",
+        "subcategory",
+        "warmth"
+      ],
+      "sourceImage": "assets/clothing/outerwear/goods_01_419505_3x4.avif",
+      "sha256": "e36c8fccc168866945593c209418cf8d3c09aae61729cad9988dfe415d728755",
+      "sourceRecord": {
+        "ref": "docs/asset_catalog.md#O05",
+        "status": "R",
+        "productUrl": "https://www.uniqlo.com/us/en/products/E419505-000/00",
+        "productNumber": "419505",
+        "title": "Fluffy Yarn Fleece Full-Zip Jacket（长绒摇粒绒拉链外套）"
+      },
+      "fields": {
+        "brand": {
+          "source": "docs/asset_catalog.md#O05",
+          "sourceLevel": "R",
+          "evidence": "公开货号 419505 与原图编号一致；UNIQLO",
+          "status": "目录货号交叉核对",
+          "manualReview": true
+        },
+        "category": {
+          "source": "resources/catalog/catalog.json#jacket-419505；assets/clothing/outerwear/goods_01_419505_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：外套",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "color": {
+          "source": "resources/catalog/catalog.json#jacket-419505；assets/clothing/outerwear/goods_01_419505_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：奶油色",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "materials": {
+          "source": "docs/asset_catalog.md#O05",
+          "sourceLevel": "R",
+          "evidence": "Fluffy Yarn Fleece Full-Zip Jacket（长绒摇粒绒拉链外套）；仅记录标题中的面料/填充物，不代表整件成分。",
+          "status": "目录货号交叉核对",
+          "manualReview": true
+        },
+        "name": {
+          "source": "resources/catalog/catalog.json#jacket-419505；assets/clothing/outerwear/goods_01_419505_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：立领绒面外套",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "seasons": {
+          "source": "docs/asset_catalog.md#O05；assets/clothing/outerwear/goods_01_419505_3x4.avif",
+          "sourceLevel": "R",
+          "evidence": "依据上述外套结构及厚薄，非厂家限定季节。",
+          "status": "推定",
+          "manualReview": true
+        },
+        "styleTags": {
+          "source": "resources/catalog/catalog.json#jacket-419505",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "subcategory": {
+          "source": "docs/asset_catalog.md#O05",
+          "sourceLevel": "R",
+          "evidence": "Fluffy Yarn Fleece Full-Zip Jacket（长绒摇粒绒拉链外套）",
+          "status": "目录货号交叉核对",
+          "manualReview": true
+        },
+        "warmth": {
+          "source": "docs/asset_catalog.md#O05；assets/clothing/outerwear/goods_01_419505_3x4.avif",
+          "sourceLevel": "R",
+          "evidence": "Fluffy Yarn Fleece Full-Zip Jacket（长绒摇粒绒拉链外套）：绒层或夹棉结构可见；非实测克重",
+          "status": "推定",
+          "manualReview": true
+        }
+      },
+      "issues": []
+    },
+    {
+      "id": "jacket-469896",
+      "original": {
+        "brand": "",
+        "category": "外套",
+        "color": "黑色",
+        "materials": [],
+        "name": "连帽蓬松外套",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "",
+        "warmth": "未知"
+      },
+      "new": {
+        "brand": "UNIQLO",
+        "category": "外套",
+        "color": "黑色",
+        "materials": [
+          "羽绒"
+        ],
+        "name": "连帽蓬松外套",
+        "seasons": [
+          "冬"
+        ],
+        "styleTags": [],
+        "subcategory": "羽绒外套",
+        "warmth": "厚实"
+      },
+      "changedFields": [
+        "brand",
+        "materials",
+        "seasons",
+        "subcategory",
+        "warmth"
+      ],
+      "sourceImage": "assets/clothing/outerwear/goods_09_469896_3x4.avif",
+      "sha256": "c85643e15c631921934530653571c0f37e949d6b04aae0197ea63830539257f9",
+      "sourceRecord": {
+        "ref": "docs/asset_catalog.md#O03",
+        "status": "R",
+        "productUrl": "https://www.uniqlo.com/us/en/products/E469896-000/00?colorDisplayCode=09&sizeDisplayCode=002",
+        "productNumber": "469896",
+        "title": "Seamless Down Parka"
+      },
+      "fields": {
+        "brand": {
+          "source": "docs/asset_catalog.md#O03",
+          "sourceLevel": "R",
+          "evidence": "公开货号 469896 与原图编号一致；UNIQLO",
+          "status": "目录货号交叉核对",
+          "manualReview": true
+        },
+        "category": {
+          "source": "resources/catalog/catalog.json#jacket-469896；assets/clothing/outerwear/goods_09_469896_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：外套",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "color": {
+          "source": "resources/catalog/catalog.json#jacket-469896；assets/clothing/outerwear/goods_09_469896_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：黑色",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "materials": {
+          "source": "docs/asset_catalog.md#O03",
+          "sourceLevel": "R",
+          "evidence": "Seamless Down Parka；仅记录标题中的面料/填充物，不代表整件成分。",
+          "status": "目录货号交叉核对",
+          "manualReview": true
+        },
+        "name": {
+          "source": "resources/catalog/catalog.json#jacket-469896；assets/clothing/outerwear/goods_09_469896_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：连帽蓬松外套",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "seasons": {
+          "source": "docs/asset_catalog.md#O03；assets/clothing/outerwear/goods_09_469896_3x4.avif",
+          "sourceLevel": "R",
+          "evidence": "依据上述外套结构及厚薄，非厂家限定季节。",
+          "status": "推定",
+          "manualReview": true
+        },
+        "styleTags": {
+          "source": "resources/catalog/catalog.json#jacket-469896",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "subcategory": {
+          "source": "docs/asset_catalog.md#O03",
+          "sourceLevel": "R",
+          "evidence": "Seamless Down Parka",
+          "status": "目录货号交叉核对",
+          "manualReview": true
+        },
+        "warmth": {
+          "source": "docs/asset_catalog.md#O03；assets/clothing/outerwear/goods_09_469896_3x4.avif",
+          "sourceLevel": "R",
+          "evidence": "Seamless Down Parka：羽绒填充且原图廓形蓬起",
+          "status": "推定",
+          "manualReview": true
+        }
+      },
+      "issues": []
+    },
+    {
+      "id": "jacket-469292",
+      "original": {
+        "brand": "",
+        "category": "外套",
+        "color": "暗红色",
+        "materials": [],
+        "name": "连帽拉链外套",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "",
+        "warmth": "未知"
+      },
+      "new": {
+        "brand": "",
+        "category": "外套",
+        "color": "暗红色",
+        "materials": [],
+        "name": "连帽拉链外套",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "连帽外套",
+        "warmth": "未知"
+      },
+      "changedFields": [
+        "subcategory"
+      ],
+      "sourceImage": "assets/clothing/outerwear/goods_469292_sub14_3x4.avif",
+      "sha256": "f93a90382e1118c07fde234850aa4abfb02a5c21d97e000ef5f34112148ff10a",
+      "sourceRecord": {},
+      "fields": {
+        "brand": {
+          "source": "resources/catalog/catalog.json#jacket-469292",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "category": {
+          "source": "resources/catalog/catalog.json#jacket-469292；assets/clothing/outerwear/goods_469292_sub14_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：外套",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "color": {
+          "source": "resources/catalog/catalog.json#jacket-469292；assets/clothing/outerwear/goods_469292_sub14_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：暗红色",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "materials": {
+          "source": "resources/catalog/catalog.json#jacket-469292",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "name": {
+          "source": "resources/catalog/catalog.json#jacket-469292；assets/clothing/outerwear/goods_469292_sub14_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：连帽拉链外套",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "seasons": {
+          "source": "resources/catalog/catalog.json#jacket-469292",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "styleTags": {
+          "source": "resources/catalog/catalog.json#jacket-469292",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "subcategory": {
+          "source": "assets/clothing/outerwear/goods_469292_sub14_3x4.avif",
+          "sourceLevel": "原图",
+          "evidence": "连帽、前开襟的外套轮廓",
+          "status": "轮廓推定",
+          "manualReview": true
+        },
+        "warmth": {
+          "source": "resources/catalog/catalog.json#jacket-469292",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        }
+      },
+      "issues": [
+        "候选目录 O01 的公开货号与本图不一致；不据系列链接补品牌、材质。"
+      ]
+    },
+    {
+      "id": "jacket-488726",
+      "original": {
+        "brand": "",
+        "category": "外套",
+        "color": "深灰色",
+        "materials": [],
+        "name": "深色翻领短外套",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "",
+        "warmth": "未知"
+      },
+      "new": {
+        "brand": "UNIQLO",
+        "category": "外套",
+        "color": "深灰色",
+        "materials": [
+          "牛仔布"
+        ],
+        "name": "深色翻领短外套",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "牛仔夹克",
+        "warmth": "未知"
+      },
+      "changedFields": [
+        "brand",
+        "materials",
+        "subcategory"
+      ],
+      "sourceImage": "assets/clothing/outerwear/goods_488726_sub14_3x4.avif",
+      "sha256": "997a12b0b115d09d230c7ed45a0c7c84f58beedb00ca1f40b2235f07493e5558",
+      "sourceRecord": {
+        "ref": "docs/asset_catalog.md#O04",
+        "status": "R",
+        "productUrl": "https://www.uniqlo.com/us/en/products/E488726-000/00?colorDisplayCode=09",
+        "productNumber": "496607、488726（官网并列）",
+        "title": "Denim Trucker Jacket（牛仔夹克）"
+      },
+      "fields": {
+        "brand": {
+          "source": "docs/asset_catalog.md#O04",
+          "sourceLevel": "R",
+          "evidence": "公开货号 496607、488726（官网并列） 与原图编号一致；UNIQLO",
+          "status": "目录货号交叉核对",
+          "manualReview": true
+        },
+        "category": {
+          "source": "resources/catalog/catalog.json#jacket-488726；assets/clothing/outerwear/goods_488726_sub14_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：外套",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "color": {
+          "source": "resources/catalog/catalog.json#jacket-488726；assets/clothing/outerwear/goods_488726_sub14_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：深灰色",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "materials": {
+          "source": "docs/asset_catalog.md#O04",
+          "sourceLevel": "R",
+          "evidence": "Denim Trucker Jacket（牛仔夹克）；仅记录标题中的面料/填充物，不代表整件成分。",
+          "status": "目录货号交叉核对",
+          "manualReview": true
+        },
+        "name": {
+          "source": "resources/catalog/catalog.json#jacket-488726；assets/clothing/outerwear/goods_488726_sub14_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：深色翻领短外套",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "seasons": {
+          "source": "resources/catalog/catalog.json#jacket-488726",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "styleTags": {
+          "source": "resources/catalog/catalog.json#jacket-488726",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "subcategory": {
+          "source": "docs/asset_catalog.md#O04",
+          "sourceLevel": "R",
+          "evidence": "Denim Trucker Jacket（牛仔夹克）",
+          "status": "目录货号交叉核对",
+          "manualReview": true
+        },
+        "warmth": {
+          "source": "resources/catalog/catalog.json#jacket-488726",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        }
+      },
+      "issues": []
+    },
+    {
+      "id": "jacket-489026",
+      "original": {
+        "brand": "",
+        "category": "外套",
+        "color": "灰绿色 / 深棕色",
+        "materials": [],
+        "name": "撞色领绗缝外套",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "",
+        "warmth": "未知"
+      },
+      "new": {
+        "brand": "UNIQLO",
+        "category": "外套",
+        "color": "灰绿色 / 深棕色",
+        "materials": [],
+        "name": "撞色领绗缝外套",
+        "seasons": [
+          "秋"
+        ],
+        "styleTags": [],
+        "subcategory": "绗缝夹克",
+        "warmth": "适中"
+      },
+      "changedFields": [
+        "brand",
+        "seasons",
+        "subcategory",
+        "warmth"
+      ],
+      "sourceImage": "assets/clothing/outerwear/goods_489026_sub14_3x4.avif",
+      "sha256": "9369e00d82944742dbf2368630d64df0e422bca53a6fc0400b47217544aaaa12",
+      "sourceRecord": {
+        "ref": "docs/asset_catalog.md#O02",
+        "status": "R",
+        "productUrl": "https://www.uniqlo.com/us/en/products/E489026-000/00",
+        "productNumber": "489026",
+        "title": "Padded Utility Short Jacket（Pattern）"
+      },
+      "fields": {
+        "brand": {
+          "source": "docs/asset_catalog.md#O02",
+          "sourceLevel": "R",
+          "evidence": "公开货号 489026 与原图编号一致；UNIQLO",
+          "status": "目录货号交叉核对",
+          "manualReview": true
+        },
+        "category": {
+          "source": "resources/catalog/catalog.json#jacket-489026；assets/clothing/outerwear/goods_489026_sub14_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：外套",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "color": {
+          "source": "resources/catalog/catalog.json#jacket-489026；assets/clothing/outerwear/goods_489026_sub14_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：灰绿色 / 深棕色",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "materials": {
+          "source": "resources/catalog/catalog.json#jacket-489026",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "name": {
+          "source": "resources/catalog/catalog.json#jacket-489026；assets/clothing/outerwear/goods_489026_sub14_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：撞色领绗缝外套",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "seasons": {
+          "source": "docs/asset_catalog.md#O02；assets/clothing/outerwear/goods_489026_sub14_3x4.avif",
+          "sourceLevel": "R",
+          "evidence": "依据上述外套结构及厚薄，非厂家限定季节。",
+          "status": "推定",
+          "manualReview": true
+        },
+        "styleTags": {
+          "source": "resources/catalog/catalog.json#jacket-489026",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "subcategory": {
+          "source": "docs/asset_catalog.md#O02",
+          "sourceLevel": "R",
+          "evidence": "Padded Utility Short Jacket（Pattern）",
+          "status": "目录货号交叉核对",
+          "manualReview": true
+        },
+        "warmth": {
+          "source": "docs/asset_catalog.md#O02；assets/clothing/outerwear/goods_489026_sub14_3x4.avif",
+          "sourceLevel": "R",
+          "evidence": "Padded Utility Short Jacket（Pattern）：绒层或夹棉结构可见；非实测克重",
+          "status": "推定",
+          "manualReview": true
+        }
+      },
+      "issues": []
+    },
+    {
+      "id": "shoes-11561810700",
+      "original": {
+        "brand": "",
+        "category": "鞋履",
+        "color": "深棕色",
+        "materials": [],
+        "name": "深色乐福鞋",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "乐福鞋",
+        "warmth": "未知"
+      },
+      "new": {
+        "brand": "ZARA",
+        "category": "鞋履",
+        "color": "深棕色",
+        "materials": [
+          "皮革"
+        ],
+        "name": "深色乐福鞋",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "乐福鞋",
+        "warmth": "未知"
+      },
+      "changedFields": [
+        "brand",
+        "materials"
+      ],
+      "sourceImage": "assets/clothing/shoes/11561810700-e2.jpg",
+      "sha256": "c33b1e5d12c92e99a5b7bd527d035dc407794f79ee228dcf4c3dafd2daead34e",
+      "sourceRecord": {
+        "ref": "docs/asset_catalog.md#S02",
+        "status": "R",
+        "productUrl": "https://www.zara.com/us/en/leather-loafers-p11561810.html",
+        "productNumber": "1561/810/700",
+        "title": "Leather Loafers"
+      },
+      "fields": {
+        "brand": {
+          "source": "docs/asset_catalog.md#S02",
+          "sourceLevel": "R",
+          "evidence": "公开货号 1561/810/700 与原图编号一致；ZARA",
+          "status": "目录货号交叉核对",
+          "manualReview": true
+        },
+        "category": {
+          "source": "resources/catalog/catalog.json#shoes-11561810700；assets/clothing/shoes/11561810700-e2.jpg",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：鞋履",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "color": {
+          "source": "resources/catalog/catalog.json#shoes-11561810700；assets/clothing/shoes/11561810700-e2.jpg",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：深棕色",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "materials": {
+          "source": "docs/asset_catalog.md#S02",
+          "sourceLevel": "R",
+          "evidence": "Leather Loafers；仅记录标题中的面料/填充物，不代表整件成分。",
+          "status": "目录货号交叉核对",
+          "manualReview": true
+        },
+        "name": {
+          "source": "resources/catalog/catalog.json#shoes-11561810700；assets/clothing/shoes/11561810700-e2.jpg",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：深色乐福鞋",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "seasons": {
+          "source": "resources/catalog/catalog.json#shoes-11561810700",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "styleTags": {
+          "source": "resources/catalog/catalog.json#shoes-11561810700",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "subcategory": {
+          "source": "resources/catalog/catalog.json#shoes-11561810700；assets/clothing/shoes/11561810700-e2.jpg",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：乐福鞋",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "warmth": {
+          "source": "resources/catalog/catalog.json#shoes-11561810700",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        }
+      },
+      "issues": []
+    },
+    {
+      "id": "shoes-11629710800",
+      "original": {
+        "brand": "",
+        "category": "鞋履",
+        "color": "黑色",
+        "materials": [],
+        "name": "夹趾凉鞋",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "凉鞋",
+        "warmth": "未知"
+      },
+      "new": {
+        "brand": "ZARA",
+        "category": "鞋履",
+        "color": "黑色",
+        "materials": [
+          "皮革"
+        ],
+        "name": "夹趾凉鞋",
+        "seasons": [
+          "夏"
+        ],
+        "styleTags": [],
+        "subcategory": "凉鞋",
+        "warmth": "未知"
+      },
+      "changedFields": [
+        "brand",
+        "materials",
+        "seasons"
+      ],
+      "sourceImage": "assets/clothing/shoes/11629710800-e2.jpg",
+      "sha256": "3f986d15e160d1cecfe8c4c40680e0e99cd02e448c6a7414a01603194f9c5aad",
+      "sourceRecord": {
+        "ref": "docs/asset_catalog.md#S04",
+        "status": "R",
+        "productUrl": "https://www.zara.com/us/en/flat-leather-sandals-p11629710.html",
+        "productNumber": "1629/710/800",
+        "title": "Flat Leather Sandals"
+      },
+      "fields": {
+        "brand": {
+          "source": "docs/asset_catalog.md#S04",
+          "sourceLevel": "R",
+          "evidence": "公开货号 1629/710/800 与原图编号一致；ZARA",
+          "status": "目录货号交叉核对",
+          "manualReview": true
+        },
+        "category": {
+          "source": "resources/catalog/catalog.json#shoes-11629710800；assets/clothing/shoes/11629710800-e2.jpg",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：鞋履",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "color": {
+          "source": "resources/catalog/catalog.json#shoes-11629710800；assets/clothing/shoes/11629710800-e2.jpg",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：黑色",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "materials": {
+          "source": "docs/asset_catalog.md#S04",
+          "sourceLevel": "R",
+          "evidence": "Flat Leather Sandals；仅记录标题中的面料/填充物，不代表整件成分。",
+          "status": "目录货号交叉核对",
+          "manualReview": true
+        },
+        "name": {
+          "source": "resources/catalog/catalog.json#shoes-11629710800；assets/clothing/shoes/11629710800-e2.jpg",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：夹趾凉鞋",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "seasons": {
+          "source": "resources/catalog/catalog.json#shoes-11629710800；resources/catalog/catalog.json#outfits/夏日街角",
+          "sourceLevel": "本地编目",
+          "evidence": "夏日出行搭配明确采用此件；不排除其他季节。",
+          "status": "场景推定",
+          "manualReview": true
+        },
+        "styleTags": {
+          "source": "resources/catalog/catalog.json#shoes-11629710800",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "subcategory": {
+          "source": "resources/catalog/catalog.json#shoes-11629710800；assets/clothing/shoes/11629710800-e2.jpg",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：凉鞋",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "warmth": {
+          "source": "resources/catalog/catalog.json#shoes-11629710800",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        }
+      },
+      "issues": []
+    },
+    {
+      "id": "shoes-12249921025",
+      "original": {
+        "brand": "",
+        "category": "鞋履",
+        "color": "深棕色 / 米色",
+        "materials": [],
+        "name": "撞色鞋带休闲鞋",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "休闲鞋",
+        "warmth": "未知"
+      },
+      "new": {
+        "brand": "ZARA",
+        "category": "鞋履",
+        "color": "深棕色 / 米色",
+        "materials": [],
+        "name": "撞色鞋带休闲鞋",
+        "seasons": [],
+        "styleTags": [
+          "复古",
+          "运动"
+        ],
+        "subcategory": "运动鞋",
+        "warmth": "未知"
+      },
+      "changedFields": [
+        "brand",
+        "styleTags",
+        "subcategory"
+      ],
+      "sourceImage": "assets/clothing/shoes/12249921025-e2.jpg",
+      "sha256": "b4ef1220c7812b87fe63add9a27ff5a12aa2a0b3c23be90bea3961651e44011b",
+      "sourceRecord": {
+        "ref": "docs/asset_catalog.md#S01",
+        "status": "R",
+        "productUrl": "https://www.zara.cn/cn/zh/%E5%A4%8D%E5%8F%A4%E9%A3%8E%E6%A0%BC%E8%BF%90%E5%8A%A8%E9%9E%8B-p12249921.html",
+        "productNumber": "2249/921/025",
+        "title": "复古款运动鞋"
+      },
+      "fields": {
+        "brand": {
+          "source": "docs/asset_catalog.md#S01",
+          "sourceLevel": "R",
+          "evidence": "公开货号 2249/921/025 与原图编号一致；ZARA",
+          "status": "目录货号交叉核对",
+          "manualReview": true
+        },
+        "category": {
+          "source": "resources/catalog/catalog.json#shoes-12249921025；assets/clothing/shoes/12249921025-e2.jpg",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：鞋履",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "color": {
+          "source": "resources/catalog/catalog.json#shoes-12249921025；assets/clothing/shoes/12249921025-e2.jpg",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：深棕色 / 米色",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "materials": {
+          "source": "resources/catalog/catalog.json#shoes-12249921025",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "name": {
+          "source": "resources/catalog/catalog.json#shoes-12249921025；assets/clothing/shoes/12249921025-e2.jpg",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：撞色鞋带休闲鞋",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "seasons": {
+          "source": "resources/catalog/catalog.json#shoes-12249921025",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "styleTags": {
+          "source": "docs/asset_catalog.md#S01",
+          "sourceLevel": "R",
+          "evidence": "复古款运动鞋",
+          "status": "款式标签",
+          "manualReview": true
+        },
+        "subcategory": {
+          "source": "docs/asset_catalog.md#S01",
+          "sourceLevel": "R",
+          "evidence": "复古款运动鞋",
+          "status": "目录货号交叉核对",
+          "manualReview": true
+        },
+        "warmth": {
+          "source": "resources/catalog/catalog.json#shoes-12249921025",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        }
+      },
+      "issues": []
+    },
+    {
+      "id": "shoes-13556810850",
+      "original": {
+        "brand": "",
+        "category": "鞋履",
+        "color": "白色 / 黑色",
+        "materials": [],
+        "name": "波点蝴蝶结平底鞋",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "平底鞋",
+        "warmth": "未知"
+      },
+      "new": {
+        "brand": "ZARA",
+        "category": "鞋履",
+        "color": "白色 / 黑色",
+        "materials": [
+          "皮革"
+        ],
+        "name": "波点蝴蝶结平底鞋",
+        "seasons": [],
+        "styleTags": [
+          "波点"
+        ],
+        "subcategory": "芭蕾平底鞋",
+        "warmth": "未知"
+      },
+      "changedFields": [
+        "brand",
+        "materials",
+        "styleTags",
+        "subcategory"
+      ],
+      "sourceImage": "assets/clothing/shoes/13556810850-e2.jpg",
+      "sha256": "966fe6fcbb4036857451a919d7cf537da4b468ef26392766b9ee80e589d5d847",
+      "sourceRecord": {
+        "ref": "docs/asset_catalog.md#S03",
+        "status": "R",
+        "productUrl": "https://www.zara.cn/cn/zh/%E5%8D%B0%E8%8A%B1%E7%9A%AE%E9%9D%A9%E8%8A%AD%E8%95%BE%E9%9E%8B-p13556810.html",
+        "productNumber": "3556/810/850",
+        "title": "印花皮革芭蕾鞋"
+      },
+      "fields": {
+        "brand": {
+          "source": "docs/asset_catalog.md#S03",
+          "sourceLevel": "R",
+          "evidence": "公开货号 3556/810/850 与原图编号一致；ZARA",
+          "status": "目录货号交叉核对",
+          "manualReview": true
+        },
+        "category": {
+          "source": "resources/catalog/catalog.json#shoes-13556810850；assets/clothing/shoes/13556810850-e2.jpg",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：鞋履",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "color": {
+          "source": "resources/catalog/catalog.json#shoes-13556810850；assets/clothing/shoes/13556810850-e2.jpg",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：白色 / 黑色",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "materials": {
+          "source": "docs/asset_catalog.md#S03",
+          "sourceLevel": "R",
+          "evidence": "印花皮革芭蕾鞋；仅记录标题中的面料/填充物，不代表整件成分。",
+          "status": "目录货号交叉核对",
+          "manualReview": true
+        },
+        "name": {
+          "source": "resources/catalog/catalog.json#shoes-13556810850；assets/clothing/shoes/13556810850-e2.jpg",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：波点蝴蝶结平底鞋",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "seasons": {
+          "source": "resources/catalog/catalog.json#shoes-13556810850",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "styleTags": {
+          "source": "resources/catalog/catalog.json#shoes-13556810850",
+          "sourceLevel": "本地编目",
+          "evidence": "波点蝴蝶结平底鞋",
+          "status": "款式标签",
+          "manualReview": true
+        },
+        "subcategory": {
+          "source": "docs/asset_catalog.md#S03",
+          "sourceLevel": "R",
+          "evidence": "印花皮革芭蕾鞋",
+          "status": "目录货号交叉核对",
+          "manualReview": true
+        },
+        "warmth": {
+          "source": "resources/catalog/catalog.json#shoes-13556810850",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        }
+      },
+      "issues": []
+    },
+    {
+      "id": "top-450510",
+      "original": {
+        "brand": "",
+        "category": "上衣",
+        "color": "浅灰色",
+        "materials": [],
+        "name": "圆领纽扣开衫",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "开衫",
+        "warmth": "未知"
+      },
+      "new": {
+        "brand": "",
+        "category": "上衣",
+        "color": "浅灰色",
+        "materials": [],
+        "name": "圆领纽扣开衫",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "开衫",
+        "warmth": "未知"
+      },
+      "changedFields": [],
+      "sourceImage": "assets/clothing/tops/goods_04_450510_3x4.avif",
+      "sha256": "7c3e6f622837f571583c39777d323bae11c44dfbf5329885b4f78605b490c19a",
+      "sourceRecord": {},
+      "fields": {
+        "brand": {
+          "source": "resources/catalog/catalog.json#top-450510",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "category": {
+          "source": "resources/catalog/catalog.json#top-450510；assets/clothing/tops/goods_04_450510_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：上衣",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "color": {
+          "source": "resources/catalog/catalog.json#top-450510；assets/clothing/tops/goods_04_450510_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：浅灰色",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "materials": {
+          "source": "resources/catalog/catalog.json#top-450510",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "name": {
+          "source": "resources/catalog/catalog.json#top-450510；assets/clothing/tops/goods_04_450510_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：圆领纽扣开衫",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "seasons": {
+          "source": "resources/catalog/catalog.json#top-450510",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "styleTags": {
+          "source": "resources/catalog/catalog.json#top-450510",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "subcategory": {
+          "source": "resources/catalog/catalog.json#top-450510；assets/clothing/tops/goods_04_450510_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：开衫",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "warmth": {
+          "source": "resources/catalog/catalog.json#top-450510",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        }
+      },
+      "issues": [
+        "候选目录 T09 的公开货号与本图不一致；不据系列链接补品牌、材质。"
+      ]
+    },
+    {
+      "id": "top-444998",
+      "original": {
+        "brand": "",
+        "category": "上衣",
+        "color": "深灰色",
+        "materials": [],
+        "name": "无袖圆领背心",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "背心",
+        "warmth": "未知"
+      },
+      "new": {
+        "brand": "",
+        "category": "上衣",
+        "color": "深灰色",
+        "materials": [],
+        "name": "无袖圆领背心",
+        "seasons": [
+          "夏"
+        ],
+        "styleTags": [],
+        "subcategory": "背心",
+        "warmth": "未知"
+      },
+      "changedFields": [
+        "seasons"
+      ],
+      "sourceImage": "assets/clothing/tops/goods_08_444998_3x4.avif",
+      "sha256": "e9e4239841b1090f24632622b7020b0f4f534f03e36d23fd979daaaa2ccf8700",
+      "sourceRecord": {},
+      "fields": {
+        "brand": {
+          "source": "resources/catalog/catalog.json#top-444998",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "category": {
+          "source": "resources/catalog/catalog.json#top-444998；assets/clothing/tops/goods_08_444998_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：上衣",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "color": {
+          "source": "resources/catalog/catalog.json#top-444998；assets/clothing/tops/goods_08_444998_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：深灰色",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "materials": {
+          "source": "resources/catalog/catalog.json#top-444998",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "name": {
+          "source": "resources/catalog/catalog.json#top-444998；assets/clothing/tops/goods_08_444998_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：无袖圆领背心",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "seasons": {
+          "source": "resources/catalog/catalog.json#top-444998；assets/clothing/tops/goods_08_444998_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "无袖单穿轮廓，推定夏季适用；不推断面料厚度。",
+          "status": "推定",
+          "manualReview": true
+        },
+        "styleTags": {
+          "source": "resources/catalog/catalog.json#top-444998",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "subcategory": {
+          "source": "resources/catalog/catalog.json#top-444998；assets/clothing/tops/goods_08_444998_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：背心",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "warmth": {
+          "source": "resources/catalog/catalog.json#top-444998",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        }
+      },
+      "issues": [
+        "候选目录 T05 的公开货号与本图不一致；不据系列链接补品牌、材质。"
+      ]
+    },
+    {
+      "id": "top-470191",
+      "original": {
+        "brand": "",
+        "category": "上衣",
+        "color": "深灰色 / 黑色",
+        "materials": [],
+        "name": "深灰格纹衬衫",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "衬衫",
+        "warmth": "未知"
+      },
+      "new": {
+        "brand": "UNIQLO",
+        "category": "上衣",
+        "color": "深灰色 / 黑色",
+        "materials": [
+          "法兰绒"
+        ],
+        "name": "深灰格纹衬衫",
+        "seasons": [],
+        "styleTags": [
+          "格纹"
+        ],
+        "subcategory": "衬衫",
+        "warmth": "未知"
+      },
+      "changedFields": [
+        "brand",
+        "materials",
+        "styleTags"
+      ],
+      "sourceImage": "assets/clothing/tops/goods_08_470191_3x4.avif",
+      "sha256": "d35cec9b54e9c988ecad805805b4caeb6bf23b37e616d02a7f1b115f8f959f23",
+      "sourceRecord": {
+        "ref": "docs/asset_catalog.md#T08",
+        "status": "R",
+        "productUrl": "https://www.uniqlo.com/us/en/products/E470191-000/00",
+        "productNumber": "470191",
+        "title": "Flannel Shirt（格纹法兰绒衬衫）"
+      },
+      "fields": {
+        "brand": {
+          "source": "docs/asset_catalog.md#T08",
+          "sourceLevel": "R",
+          "evidence": "公开货号 470191 与原图编号一致；UNIQLO",
+          "status": "目录货号交叉核对",
+          "manualReview": true
+        },
+        "category": {
+          "source": "resources/catalog/catalog.json#top-470191；assets/clothing/tops/goods_08_470191_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：上衣",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "color": {
+          "source": "resources/catalog/catalog.json#top-470191；assets/clothing/tops/goods_08_470191_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：深灰色 / 黑色",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "materials": {
+          "source": "docs/asset_catalog.md#T08",
+          "sourceLevel": "R",
+          "evidence": "Flannel Shirt（格纹法兰绒衬衫）；仅记录标题中的面料/填充物，不代表整件成分。",
+          "status": "目录货号交叉核对",
+          "manualReview": true
+        },
+        "name": {
+          "source": "resources/catalog/catalog.json#top-470191；assets/clothing/tops/goods_08_470191_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：深灰格纹衬衫",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "seasons": {
+          "source": "resources/catalog/catalog.json#top-470191",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "styleTags": {
+          "source": "docs/asset_catalog.md#T08",
+          "sourceLevel": "R",
+          "evidence": "Flannel Shirt（格纹法兰绒衬衫）",
+          "status": "款式标签",
+          "manualReview": true
+        },
+        "subcategory": {
+          "source": "resources/catalog/catalog.json#top-470191；assets/clothing/tops/goods_08_470191_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：衬衫",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "warmth": {
+          "source": "resources/catalog/catalog.json#top-470191",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        }
+      },
+      "issues": []
+    },
+    {
+      "id": "top-471668",
+      "original": {
+        "brand": "",
+        "category": "上衣",
+        "color": "黑色",
+        "materials": [],
+        "name": "深色圆领长袖上衣",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "长袖上衣",
+        "warmth": "未知"
+      },
+      "new": {
+        "brand": "UNIQLO",
+        "category": "上衣",
+        "color": "黑色",
+        "materials": [],
+        "name": "深色圆领长袖上衣",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "长袖上衣",
+        "warmth": "未知"
+      },
+      "changedFields": [
+        "brand"
+      ],
+      "sourceImage": "assets/clothing/tops/goods_09_471668_3x4.avif",
+      "sha256": "0d8f8f5c11f1cf79484520d90d2e61bc5bfe9102b9659e0663eae8de0e22ff75",
+      "sourceRecord": {
+        "ref": "docs/asset_catalog.md#T10",
+        "status": "R",
+        "productUrl": "https://www.uniqlo.com/us/en/products/E471668-000/00?colorDisplayCode=09&sizeDisplayCode=003",
+        "productNumber": "471668",
+        "title": "Cashmere Relaxed Sweater（V 领羊绒衫）"
+      },
+      "fields": {
+        "brand": {
+          "source": "docs/asset_catalog.md#T10",
+          "sourceLevel": "R",
+          "evidence": "公开货号 471668 与原图编号一致；UNIQLO",
+          "status": "目录货号交叉核对",
+          "manualReview": true
+        },
+        "category": {
+          "source": "resources/catalog/catalog.json#top-471668；assets/clothing/tops/goods_09_471668_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：上衣",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "color": {
+          "source": "resources/catalog/catalog.json#top-471668；assets/clothing/tops/goods_09_471668_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：黑色",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "materials": {
+          "source": "resources/catalog/catalog.json#top-471668",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "name": {
+          "source": "resources/catalog/catalog.json#top-471668；assets/clothing/tops/goods_09_471668_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：深色圆领长袖上衣",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "seasons": {
+          "source": "resources/catalog/catalog.json#top-471668",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "styleTags": {
+          "source": "resources/catalog/catalog.json#top-471668",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "subcategory": {
+          "source": "resources/catalog/catalog.json#top-471668；assets/clothing/tops/goods_09_471668_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：长袖上衣",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "warmth": {
+          "source": "resources/catalog/catalog.json#top-471668",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        }
+      },
+      "issues": [
+        "候选标题称 V 领，与本图及编目圆领不符；同号品牌可追溯，不采用羊绒材质或候选款名。"
+      ]
+    },
+    {
+      "id": "top-450259",
+      "original": {
+        "brand": "",
+        "category": "上衣",
+        "color": "白色",
+        "materials": [],
+        "name": "浅色翻领衬衫",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "衬衫",
+        "warmth": "未知"
+      },
+      "new": {
+        "brand": "",
+        "category": "上衣",
+        "color": "白色",
+        "materials": [],
+        "name": "浅色翻领衬衫",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "衬衫",
+        "warmth": "未知"
+      },
+      "changedFields": [],
+      "sourceImage": "assets/clothing/tops/goods_450259_sub17_3x4.avif",
+      "sha256": "c6c948faf84e747862cef222334c9fd223bcccc5b80e1b6dbd1fe1f836bc6b67",
+      "sourceRecord": {},
+      "fields": {
+        "brand": {
+          "source": "resources/catalog/catalog.json#top-450259",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "category": {
+          "source": "resources/catalog/catalog.json#top-450259；assets/clothing/tops/goods_450259_sub17_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：上衣",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "color": {
+          "source": "resources/catalog/catalog.json#top-450259；assets/clothing/tops/goods_450259_sub17_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：白色",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "materials": {
+          "source": "resources/catalog/catalog.json#top-450259",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "name": {
+          "source": "resources/catalog/catalog.json#top-450259；assets/clothing/tops/goods_450259_sub17_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：浅色翻领衬衫",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "seasons": {
+          "source": "resources/catalog/catalog.json#top-450259",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "styleTags": {
+          "source": "resources/catalog/catalog.json#top-450259",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "subcategory": {
+          "source": "resources/catalog/catalog.json#top-450259；assets/clothing/tops/goods_450259_sub17_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：衬衫",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "warmth": {
+          "source": "resources/catalog/catalog.json#top-450259",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        }
+      },
+      "issues": [
+        "候选目录 T02 的公开货号与本图不一致；不据系列链接补品牌、材质。"
+      ]
+    },
+    {
+      "id": "top-465185",
+      "original": {
+        "brand": "",
+        "category": "上衣",
+        "color": "中蓝色",
+        "materials": [],
+        "name": "蓝色宽袖 T 恤",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "T 恤",
+        "warmth": "未知"
+      },
+      "new": {
+        "brand": "",
+        "category": "上衣",
+        "color": "中蓝色",
+        "materials": [],
+        "name": "蓝色宽袖 T 恤",
+        "seasons": [
+          "夏"
+        ],
+        "styleTags": [],
+        "subcategory": "T 恤",
+        "warmth": "未知"
+      },
+      "changedFields": [
+        "seasons"
+      ],
+      "sourceImage": "assets/clothing/tops/goods_465185_sub17_3x4.avif",
+      "sha256": "507402613ad54d96178db7411311abaa1e3b83fd3583b69b880493705cee119f",
+      "sourceRecord": {},
+      "fields": {
+        "brand": {
+          "source": "resources/catalog/catalog.json#top-465185",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "category": {
+          "source": "resources/catalog/catalog.json#top-465185；assets/clothing/tops/goods_465185_sub17_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：上衣",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "color": {
+          "source": "resources/catalog/catalog.json#top-465185；assets/clothing/tops/goods_465185_sub17_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：中蓝色",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "materials": {
+          "source": "resources/catalog/catalog.json#top-465185",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "name": {
+          "source": "resources/catalog/catalog.json#top-465185；assets/clothing/tops/goods_465185_sub17_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：蓝色宽袖 T 恤",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "seasons": {
+          "source": "resources/catalog/catalog.json#top-465185；resources/catalog/catalog.json#outfits/夏日街角",
+          "sourceLevel": "本地编目",
+          "evidence": "夏日出行搭配明确采用此件；不排除其他季节。",
+          "status": "场景推定",
+          "manualReview": true
+        },
+        "styleTags": {
+          "source": "resources/catalog/catalog.json#top-465185",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "subcategory": {
+          "source": "resources/catalog/catalog.json#top-465185；assets/clothing/tops/goods_465185_sub17_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：T 恤",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "warmth": {
+          "source": "resources/catalog/catalog.json#top-465185",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        }
+      },
+      "issues": [
+        "候选目录 T01 的公开货号与本图不一致；不据系列链接补品牌、材质。"
+      ]
+    },
+    {
+      "id": "top-482766",
+      "original": {
+        "brand": "",
+        "category": "上衣",
+        "color": "灰绿色",
+        "materials": [],
+        "name": "灰绿纽扣长袖上衣",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "长袖上衣",
+        "warmth": "未知"
+      },
+      "new": {
+        "brand": "",
+        "category": "上衣",
+        "color": "灰绿色",
+        "materials": [],
+        "name": "灰绿纽扣长袖上衣",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "长袖上衣",
+        "warmth": "未知"
+      },
+      "changedFields": [],
+      "sourceImage": "assets/clothing/tops/goods_482766_sub17_3x4.avif",
+      "sha256": "aee4e515ddf04ecf70b499d3236b555075d2513b7637333e299d59cfc390f729",
+      "sourceRecord": {},
+      "fields": {
+        "brand": {
+          "source": "resources/catalog/catalog.json#top-482766",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "category": {
+          "source": "resources/catalog/catalog.json#top-482766；assets/clothing/tops/goods_482766_sub17_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：上衣",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "color": {
+          "source": "resources/catalog/catalog.json#top-482766；assets/clothing/tops/goods_482766_sub17_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：灰绿色",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "materials": {
+          "source": "resources/catalog/catalog.json#top-482766",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "name": {
+          "source": "resources/catalog/catalog.json#top-482766；assets/clothing/tops/goods_482766_sub17_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：灰绿纽扣长袖上衣",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "seasons": {
+          "source": "resources/catalog/catalog.json#top-482766",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "styleTags": {
+          "source": "resources/catalog/catalog.json#top-482766",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "subcategory": {
+          "source": "resources/catalog/catalog.json#top-482766；assets/clothing/tops/goods_482766_sub17_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：长袖上衣",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "warmth": {
+          "source": "resources/catalog/catalog.json#top-482766",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        }
+      },
+      "issues": [
+        "候选目录 T07 的公开货号与本图不一致；不据系列链接补品牌、材质。"
+      ]
+    },
+    {
+      "id": "top-483461",
+      "original": {
+        "brand": "",
+        "category": "上衣",
+        "color": "灰紫色",
+        "materials": [],
+        "name": "灰紫圆领 T 恤",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "T 恤",
+        "warmth": "未知"
+      },
+      "new": {
+        "brand": "UNIQLO",
+        "category": "上衣",
+        "color": "灰紫色",
+        "materials": [
+          "棉"
+        ],
+        "name": "灰紫圆领 T 恤",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "T 恤",
+        "warmth": "未知"
+      },
+      "changedFields": [
+        "brand",
+        "materials"
+      ],
+      "sourceImage": "assets/clothing/tops/goods_483461_sub14_3x4.avif",
+      "sha256": "eae3bbd9f583502728e2ae0fd648e3ad12f4e326aa3cf4bf9e1ecdf4521a58b4",
+      "sourceRecord": {
+        "ref": "docs/asset_catalog.md#T06",
+        "status": "R",
+        "productUrl": "https://www.uniqlo.com/us/en/products/E483461-000/00",
+        "productNumber": "483461",
+        "title": "SUPIMA Cotton T-Shirt（棉质短袖）"
+      },
+      "fields": {
+        "brand": {
+          "source": "docs/asset_catalog.md#T06",
+          "sourceLevel": "R",
+          "evidence": "公开货号 483461 与原图编号一致；UNIQLO",
+          "status": "目录货号交叉核对",
+          "manualReview": true
+        },
+        "category": {
+          "source": "resources/catalog/catalog.json#top-483461；assets/clothing/tops/goods_483461_sub14_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：上衣",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "color": {
+          "source": "resources/catalog/catalog.json#top-483461；assets/clothing/tops/goods_483461_sub14_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：灰紫色",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "materials": {
+          "source": "docs/asset_catalog.md#T06",
+          "sourceLevel": "R",
+          "evidence": "SUPIMA Cotton T-Shirt（棉质短袖）；仅记录标题中的面料/填充物，不代表整件成分。",
+          "status": "目录货号交叉核对",
+          "manualReview": true
+        },
+        "name": {
+          "source": "resources/catalog/catalog.json#top-483461；assets/clothing/tops/goods_483461_sub14_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：灰紫圆领 T 恤",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "seasons": {
+          "source": "resources/catalog/catalog.json#top-483461",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "styleTags": {
+          "source": "resources/catalog/catalog.json#top-483461",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "subcategory": {
+          "source": "resources/catalog/catalog.json#top-483461；assets/clothing/tops/goods_483461_sub14_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：T 恤",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "warmth": {
+          "source": "resources/catalog/catalog.json#top-483461",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        }
+      },
+      "issues": []
+    },
+    {
+      "id": "top-469395",
+      "original": {
+        "brand": "",
+        "category": "上衣",
+        "color": "深蓝色",
+        "materials": [],
+        "name": "蓝色圆领长袖上衣",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "长袖上衣",
+        "warmth": "未知"
+      },
+      "new": {
+        "brand": "UNIQLO",
+        "category": "上衣",
+        "color": "深蓝色",
+        "materials": [
+          "美利奴羊毛"
+        ],
+        "name": "蓝色圆领长袖上衣",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "圆领毛衣",
+        "warmth": "未知"
+      },
+      "changedFields": [
+        "brand",
+        "materials",
+        "subcategory"
+      ],
+      "sourceImage": "assets/clothing/tops/goods_67_469395_3x4.avif",
+      "sha256": "1faf8c90283b7a59535e8ec3695e16d217465294963d23c3d11ba68dc739e0b0",
+      "sourceRecord": {
+        "ref": "docs/asset_catalog.md#T03",
+        "status": "R",
+        "productUrl": "https://www.uniqlo.com/us/en/products/E469395-000/00",
+        "productNumber": "469395",
+        "title": "Merino Crew Neck Sweater"
+      },
+      "fields": {
+        "brand": {
+          "source": "docs/asset_catalog.md#T03",
+          "sourceLevel": "R",
+          "evidence": "公开货号 469395 与原图编号一致；UNIQLO",
+          "status": "目录货号交叉核对",
+          "manualReview": true
+        },
+        "category": {
+          "source": "resources/catalog/catalog.json#top-469395；assets/clothing/tops/goods_67_469395_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：上衣",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "color": {
+          "source": "resources/catalog/catalog.json#top-469395；assets/clothing/tops/goods_67_469395_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：深蓝色",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "materials": {
+          "source": "docs/asset_catalog.md#T03",
+          "sourceLevel": "R",
+          "evidence": "Merino Crew Neck Sweater；仅记录标题中的面料/填充物，不代表整件成分。",
+          "status": "目录货号交叉核对",
+          "manualReview": true
+        },
+        "name": {
+          "source": "resources/catalog/catalog.json#top-469395；assets/clothing/tops/goods_67_469395_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：蓝色圆领长袖上衣",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "seasons": {
+          "source": "resources/catalog/catalog.json#top-469395",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "styleTags": {
+          "source": "resources/catalog/catalog.json#top-469395",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "subcategory": {
+          "source": "docs/asset_catalog.md#T03",
+          "sourceLevel": "R",
+          "evidence": "Merino Crew Neck Sweater",
+          "status": "目录货号交叉核对",
+          "manualReview": true
+        },
+        "warmth": {
+          "source": "resources/catalog/catalog.json#top-469395",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        }
+      },
+      "issues": []
+    },
+    {
+      "id": "top-469052",
+      "original": {
+        "brand": "",
+        "category": "上衣",
+        "color": "藏蓝色",
+        "materials": [],
+        "name": "深蓝翻领短袖上衣",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "短袖上衣",
+        "warmth": "未知"
+      },
+      "new": {
+        "brand": "UNIQLO",
+        "category": "上衣",
+        "color": "藏蓝色",
+        "materials": [],
+        "name": "深蓝翻领短袖上衣",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "Polo 衫",
+        "warmth": "未知"
+      },
+      "changedFields": [
+        "brand",
+        "subcategory"
+      ],
+      "sourceImage": "assets/clothing/tops/goods_69_469052_3x4.avif",
+      "sha256": "811ca8c9c0fe0b0c684f6a95d8918b3da84d1998d2b6404f6590a437facb5dfb",
+      "sourceRecord": {
+        "ref": "docs/asset_catalog.md#T04",
+        "status": "R",
+        "productUrl": "https://www.uniqlo.com/us/en/products/E469052-000/00",
+        "productNumber": "469052",
+        "title": "Dry Pique Polo Shirt（Tipping Collar）"
+      },
+      "fields": {
+        "brand": {
+          "source": "docs/asset_catalog.md#T04",
+          "sourceLevel": "R",
+          "evidence": "公开货号 469052 与原图编号一致；UNIQLO",
+          "status": "目录货号交叉核对",
+          "manualReview": true
+        },
+        "category": {
+          "source": "resources/catalog/catalog.json#top-469052；assets/clothing/tops/goods_69_469052_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：上衣",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "color": {
+          "source": "resources/catalog/catalog.json#top-469052；assets/clothing/tops/goods_69_469052_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：藏蓝色",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "materials": {
+          "source": "resources/catalog/catalog.json#top-469052",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "name": {
+          "source": "resources/catalog/catalog.json#top-469052；assets/clothing/tops/goods_69_469052_3x4.avif",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：深蓝翻领短袖上衣",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "seasons": {
+          "source": "resources/catalog/catalog.json#top-469052",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "styleTags": {
+          "source": "resources/catalog/catalog.json#top-469052",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "subcategory": {
+          "source": "docs/asset_catalog.md#T04",
+          "sourceLevel": "R",
+          "evidence": "Dry Pique Polo Shirt（Tipping Collar）",
+          "status": "目录货号交叉核对",
+          "manualReview": true
+        },
+        "warmth": {
+          "source": "resources/catalog/catalog.json#top-469052",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        }
+      },
+      "issues": []
+    },
+    {
+      "id": "uniqlo-472902-69",
+      "original": {
+        "brand": "UNIQLO",
+        "category": "上衣",
+        "color": "藏青色",
+        "materials": [
+          "缎面"
+        ],
+        "name": "缎面无袖衬衫",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "无袖衬衫",
+        "warmth": "未知"
+      },
+      "new": {
+        "brand": "UNIQLO",
+        "category": "上衣",
+        "color": "藏青色",
+        "materials": [
+          "缎面"
+        ],
+        "name": "缎面无袖衬衫",
+        "seasons": [
+          "夏"
+        ],
+        "styleTags": [],
+        "subcategory": "无袖衬衫",
+        "warmth": "未知"
+      },
+      "changedFields": [
+        "seasons"
+      ],
+      "sourceImage": "assets/clothing/tops/goods_69_472902_3x4.jpg",
+      "sha256": "14a477e6b864ff048a969c3177030e91751776d33c17594924b98dc2192e4686",
+      "sourceRecord": {
+        "ref": "assets/apparel-sources.json#uniqlo-472902-69",
+        "status": "verified",
+        "productUrl": "https://www.uniqlo.com/us/en/products/E472902-000/00"
+      },
+      "fields": {
+        "brand": {
+          "source": "assets/apparel-sources.json#uniqlo-472902-69",
+          "sourceLevel": "verified",
+          "evidence": "UNIQLO",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "category": {
+          "source": "assets/apparel-sources.json#uniqlo-472902-69",
+          "sourceLevel": "verified",
+          "evidence": "tops",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "color": {
+          "source": "assets/apparel-sources.json#uniqlo-472902-69",
+          "sourceLevel": "verified",
+          "evidence": "69 Navy",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "materials": {
+          "source": "assets/apparel-sources.json#uniqlo-472902-69",
+          "sourceLevel": "verified",
+          "evidence": "Women's Satin Blouse | Sleeveless",
+          "status": "标题明示材质",
+          "manualReview": false
+        },
+        "name": {
+          "source": "assets/apparel-sources.json#uniqlo-472902-69",
+          "sourceLevel": "verified",
+          "evidence": "Women's Satin Blouse | Sleeveless",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "seasons": {
+          "source": "resources/catalog/catalog.json#uniqlo-472902-69；assets/clothing/tops/goods_69_472902_3x4.jpg",
+          "sourceLevel": "本地编目",
+          "evidence": "无袖单穿轮廓，推定夏季适用；不推断面料厚度。",
+          "status": "推定",
+          "manualReview": true
+        },
+        "styleTags": {
+          "source": "resources/catalog/catalog.json#uniqlo-472902-69",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "subcategory": {
+          "source": "assets/apparel-sources.json#uniqlo-472902-69",
+          "sourceLevel": "verified",
+          "evidence": "sleeveless blouse",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "warmth": {
+          "source": "resources/catalog/catalog.json#uniqlo-472902-69",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        }
+      },
+      "issues": []
+    },
+    {
+      "id": "uniqlo-487393-56",
+      "original": {
+        "brand": "UNIQLO",
+        "category": "下装",
+        "color": "橄榄绿",
+        "materials": [],
+        "name": "桶形工装裤",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "工装裤",
+        "warmth": "未知"
+      },
+      "new": {
+        "brand": "UNIQLO",
+        "category": "下装",
+        "color": "橄榄绿",
+        "materials": [],
+        "name": "桶形工装裤",
+        "seasons": [],
+        "styleTags": [
+          "工装"
+        ],
+        "subcategory": "工装裤",
+        "warmth": "未知"
+      },
+      "changedFields": [
+        "styleTags"
+      ],
+      "sourceImage": "assets/clothing/bottoms/goods_487393_sub14_3x4.jpg",
+      "sha256": "9b9094dd23ba04c18e8d9948c80c6e8bfdd0c369c327a88ec14a7f5b5326dff5",
+      "sourceRecord": {
+        "ref": "assets/apparel-sources.json#uniqlo-487393-56",
+        "status": "verified",
+        "productUrl": "https://www.uniqlo.com/us/en/products/E487393-000/00"
+      },
+      "fields": {
+        "brand": {
+          "source": "assets/apparel-sources.json#uniqlo-487393-56",
+          "sourceLevel": "verified",
+          "evidence": "UNIQLO",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "category": {
+          "source": "assets/apparel-sources.json#uniqlo-487393-56",
+          "sourceLevel": "verified",
+          "evidence": "bottoms",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "color": {
+          "source": "assets/apparel-sources.json#uniqlo-487393-56",
+          "sourceLevel": "verified",
+          "evidence": "56 Olive",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "materials": {
+          "source": "resources/catalog/catalog.json#uniqlo-487393-56",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "name": {
+          "source": "assets/apparel-sources.json#uniqlo-487393-56",
+          "sourceLevel": "verified",
+          "evidence": "Women's Barrel Cargo Pants",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "seasons": {
+          "source": "resources/catalog/catalog.json#uniqlo-487393-56",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "styleTags": {
+          "source": "resources/catalog/catalog.json#uniqlo-487393-56",
+          "sourceLevel": "本地编目",
+          "evidence": "桶形工装裤",
+          "status": "款式标签",
+          "manualReview": true
+        },
+        "subcategory": {
+          "source": "assets/apparel-sources.json#uniqlo-487393-56",
+          "sourceLevel": "verified",
+          "evidence": "cargo pants",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "warmth": {
+          "source": "resources/catalog/catalog.json#uniqlo-487393-56",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        }
+      },
+      "issues": []
+    },
+    {
+      "id": "E3366WOMCY_D03S",
+      "original": {
+        "brand": "Dior",
+        "category": "配饰",
+        "color": "金色、珍珠白",
+        "materials": [],
+        "name": "Dior 珠饰 CD 耳环",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "耳饰",
+        "warmth": "未知"
+      },
+      "new": {
+        "brand": "Dior",
+        "category": "配饰",
+        "color": "金色、珍珠白",
+        "materials": [],
+        "name": "Dior 珠饰 CD 耳环",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "耳饰",
+        "warmth": "未知"
+      },
+      "changedFields": [],
+      "sourceImage": "assets/clothing/accessories/耳饰/Dior-E3366WOMCY_D03S.jpg",
+      "sha256": "18857ebdc2d5fd2fb9bee2203a81e9c0fdc863ff67d75b575c37655e9a179d5f",
+      "sourceRecord": {
+        "ref": "assets/jewelry-sources.json#E3366WOMCY_D03S",
+        "status": "verified_local",
+        "productUrl": "https://www.dior.cn/zh_cn/fashion/products/E3366WOMCY_D03S"
+      },
+      "fields": {
+        "brand": {
+          "source": "assets/jewelry-sources.json#E3366WOMCY_D03S",
+          "sourceLevel": "verified_local",
+          "evidence": "Dior",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "category": {
+          "source": "assets/jewelry-sources.json#E3366WOMCY_D03S",
+          "sourceLevel": "verified_local",
+          "evidence": "配饰",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "color": {
+          "source": "assets/jewelry-sources.json#E3366WOMCY_D03S",
+          "sourceLevel": "verified_local",
+          "evidence": "金色、珍珠白",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "materials": {
+          "source": "resources/catalog/catalog.json#E3366WOMCY_D03S",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "name": {
+          "source": "assets/jewelry-sources.json#E3366WOMCY_D03S",
+          "sourceLevel": "verified_local",
+          "evidence": "Dior 珠饰 CD 耳环",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "seasons": {
+          "source": "resources/catalog/catalog.json#E3366WOMCY_D03S",
+          "sourceLevel": "不适用",
+          "evidence": "首饰无穿衣气候限定，不写四季标签。",
+          "status": "不适用",
+          "manualReview": false
+        },
+        "styleTags": {
+          "source": "resources/catalog/catalog.json#E3366WOMCY_D03S",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "subcategory": {
+          "source": "assets/jewelry-sources.json#E3366WOMCY_D03S",
+          "sourceLevel": "verified_local",
+          "evidence": "耳饰",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "warmth": {
+          "source": "resources/catalog/catalog.json#E3366WOMCY_D03S",
+          "sourceLevel": "不适用",
+          "evidence": "沿用现有枚举哨兵；包袋/首饰不参与保暖厚薄评价。",
+          "status": "不适用",
+          "manualReview": false
+        }
+      },
+      "issues": []
+    },
+    {
+      "id": "N2241WOMCY_D001",
+      "original": {
+        "brand": "Dior",
+        "category": "配饰",
+        "color": "银色",
+        "materials": [],
+        "name": "Dior CD 项链",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "项链",
+        "warmth": "未知"
+      },
+      "new": {
+        "brand": "Dior",
+        "category": "配饰",
+        "color": "银色",
+        "materials": [],
+        "name": "Dior CD 项链",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "项链",
+        "warmth": "未知"
+      },
+      "changedFields": [],
+      "sourceImage": "assets/clothing/accessories/项链/Dior-N2241WOMCY_D001.jpg",
+      "sha256": "493336e9b9185809eae784133befa88556a47991a04546f388203c7915120bd8",
+      "sourceRecord": {
+        "ref": "assets/jewelry-sources.json#N2241WOMCY_D001",
+        "status": "verified_local",
+        "productUrl": "https://www.dior.cn/zh_cn/fashion/products/N2241WOMCY_D001"
+      },
+      "fields": {
+        "brand": {
+          "source": "assets/jewelry-sources.json#N2241WOMCY_D001",
+          "sourceLevel": "verified_local",
+          "evidence": "Dior",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "category": {
+          "source": "assets/jewelry-sources.json#N2241WOMCY_D001",
+          "sourceLevel": "verified_local",
+          "evidence": "配饰",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "color": {
+          "source": "assets/jewelry-sources.json#N2241WOMCY_D001",
+          "sourceLevel": "verified_local",
+          "evidence": "银色",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "materials": {
+          "source": "resources/catalog/catalog.json#N2241WOMCY_D001",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "name": {
+          "source": "assets/jewelry-sources.json#N2241WOMCY_D001",
+          "sourceLevel": "verified_local",
+          "evidence": "Dior CD 项链",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "seasons": {
+          "source": "resources/catalog/catalog.json#N2241WOMCY_D001",
+          "sourceLevel": "不适用",
+          "evidence": "首饰无穿衣气候限定，不写四季标签。",
+          "status": "不适用",
+          "manualReview": false
+        },
+        "styleTags": {
+          "source": "resources/catalog/catalog.json#N2241WOMCY_D001",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "subcategory": {
+          "source": "assets/jewelry-sources.json#N2241WOMCY_D001",
+          "sourceLevel": "verified_local",
+          "evidence": "项链",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "warmth": {
+          "source": "resources/catalog/catalog.json#N2241WOMCY_D001",
+          "sourceLevel": "不适用",
+          "evidence": "沿用现有枚举哨兵；包袋/首饰不参与保暖厚薄评价。",
+          "status": "不适用",
+          "manualReview": false
+        }
+      },
+      "issues": []
+    },
+    {
+      "id": "B6068115",
+      "original": {
+        "brand": "Cartier",
+        "category": "配饰",
+        "color": "金色、玫瑰金色、银色",
+        "materials": [],
+        "name": "Cartier 三环手链",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "手链",
+        "warmth": "未知"
+      },
+      "new": {
+        "brand": "Cartier",
+        "category": "配饰",
+        "color": "金色、玫瑰金色、银色",
+        "materials": [],
+        "name": "Cartier 三环手链",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "手链",
+        "warmth": "未知"
+      },
+      "changedFields": [],
+      "sourceImage": "assets/clothing/accessories/手链/Cartier-B6068115.jpg",
+      "sha256": "2e7c7f222eec6bba164f78879d3b94a33010207fa9739b93a3ae7b607403d2dd",
+      "sourceRecord": {
+        "ref": "assets/jewelry-sources.json#B6068115",
+        "status": "verified_local",
+        "productUrl": "https://www.cartier.cn/creation/B6068115"
+      },
+      "fields": {
+        "brand": {
+          "source": "assets/jewelry-sources.json#B6068115",
+          "sourceLevel": "verified_local",
+          "evidence": "Cartier",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "category": {
+          "source": "assets/jewelry-sources.json#B6068115",
+          "sourceLevel": "verified_local",
+          "evidence": "配饰",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "color": {
+          "source": "assets/jewelry-sources.json#B6068115",
+          "sourceLevel": "verified_local",
+          "evidence": "金色、玫瑰金色、银色",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "materials": {
+          "source": "resources/catalog/catalog.json#B6068115",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "name": {
+          "source": "assets/jewelry-sources.json#B6068115",
+          "sourceLevel": "verified_local",
+          "evidence": "Cartier 三环手链",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "seasons": {
+          "source": "resources/catalog/catalog.json#B6068115",
+          "sourceLevel": "不适用",
+          "evidence": "首饰无穿衣气候限定，不写四季标签。",
+          "status": "不适用",
+          "manualReview": false
+        },
+        "styleTags": {
+          "source": "resources/catalog/catalog.json#B6068115",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "subcategory": {
+          "source": "assets/jewelry-sources.json#B6068115",
+          "sourceLevel": "verified_local",
+          "evidence": "手链",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "warmth": {
+          "source": "resources/catalog/catalog.json#B6068115",
+          "sourceLevel": "不适用",
+          "evidence": "沿用现有枚举哨兵；包袋/首饰不参与保暖厚薄评价。",
+          "status": "不适用",
+          "manualReview": false
+        }
+      },
+      "issues": []
+    },
+    {
+      "id": "B6048617",
+      "original": {
+        "brand": "Cartier",
+        "category": "配饰",
+        "color": "金色",
+        "materials": [],
+        "name": "Cartier 钉形手镯",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "手链",
+        "warmth": "未知"
+      },
+      "new": {
+        "brand": "Cartier",
+        "category": "配饰",
+        "color": "金色",
+        "materials": [],
+        "name": "Cartier 钉形手镯",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "手链",
+        "warmth": "未知"
+      },
+      "changedFields": [],
+      "sourceImage": "assets/clothing/accessories/手链/Cartier-B6048617.jpg",
+      "sha256": "06f58e6159e499c8048cb77779ae0040269f7a43d566ae79698756d6ae406436",
+      "sourceRecord": {
+        "ref": "assets/jewelry-sources.json#B6048617",
+        "status": "verified_local",
+        "productUrl": "https://www.cartier.cn/creation/B6048617"
+      },
+      "fields": {
+        "brand": {
+          "source": "assets/jewelry-sources.json#B6048617",
+          "sourceLevel": "verified_local",
+          "evidence": "Cartier",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "category": {
+          "source": "assets/jewelry-sources.json#B6048617",
+          "sourceLevel": "verified_local",
+          "evidence": "配饰",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "color": {
+          "source": "assets/jewelry-sources.json#B6048617",
+          "sourceLevel": "verified_local",
+          "evidence": "金色",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "materials": {
+          "source": "resources/catalog/catalog.json#B6048617",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "name": {
+          "source": "assets/jewelry-sources.json#B6048617",
+          "sourceLevel": "verified_local",
+          "evidence": "Cartier 钉形手镯",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "seasons": {
+          "source": "resources/catalog/catalog.json#B6048617",
+          "sourceLevel": "不适用",
+          "evidence": "首饰无穿衣气候限定，不写四季标签。",
+          "status": "不适用",
+          "manualReview": false
+        },
+        "styleTags": {
+          "source": "resources/catalog/catalog.json#B6048617",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "subcategory": {
+          "source": "assets/jewelry-sources.json#B6048617",
+          "sourceLevel": "verified_local",
+          "evidence": "手链",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "warmth": {
+          "source": "resources/catalog/catalog.json#B6048617",
+          "sourceLevel": "不适用",
+          "evidence": "沿用现有枚举哨兵；包袋/首饰不参与保暖厚薄评价。",
+          "status": "不适用",
+          "manualReview": false
+        }
+      },
+      "issues": []
+    },
+    {
+      "id": "B4241900",
+      "original": {
+        "brand": "Cartier",
+        "category": "配饰",
+        "color": "金色、玫瑰金色、银色",
+        "materials": [],
+        "name": "Cartier 三色交叠戒指",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "戒指",
+        "warmth": "未知"
+      },
+      "new": {
+        "brand": "Cartier",
+        "category": "配饰",
+        "color": "金色、玫瑰金色、银色",
+        "materials": [],
+        "name": "Cartier 三色交叠戒指",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "戒指",
+        "warmth": "未知"
+      },
+      "changedFields": [],
+      "sourceImage": "assets/clothing/accessories/戒指/Cartier-B4241900.jpg",
+      "sha256": "4862e096b9d0d645ace4a7fe9951b315c2636f25c4c504f4db6672e34f188da7",
+      "sourceRecord": {
+        "ref": "assets/jewelry-sources.json#B4241900",
+        "status": "verified_local",
+        "productUrl": "https://www.cartier.cn/creation/B4241900"
+      },
+      "fields": {
+        "brand": {
+          "source": "assets/jewelry-sources.json#B4241900",
+          "sourceLevel": "verified_local",
+          "evidence": "Cartier",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "category": {
+          "source": "assets/jewelry-sources.json#B4241900",
+          "sourceLevel": "verified_local",
+          "evidence": "配饰",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "color": {
+          "source": "assets/jewelry-sources.json#B4241900",
+          "sourceLevel": "verified_local",
+          "evidence": "金色、玫瑰金色、银色",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "materials": {
+          "source": "resources/catalog/catalog.json#B4241900",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "name": {
+          "source": "assets/jewelry-sources.json#B4241900",
+          "sourceLevel": "verified_local",
+          "evidence": "Cartier 三色交叠戒指",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "seasons": {
+          "source": "resources/catalog/catalog.json#B4241900",
+          "sourceLevel": "不适用",
+          "evidence": "首饰无穿衣气候限定，不写四季标签。",
+          "status": "不适用",
+          "manualReview": false
+        },
+        "styleTags": {
+          "source": "resources/catalog/catalog.json#B4241900",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "subcategory": {
+          "source": "assets/jewelry-sources.json#B4241900",
+          "sourceLevel": "verified_local",
+          "evidence": "戒指",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "warmth": {
+          "source": "resources/catalog/catalog.json#B4241900",
+          "sourceLevel": "不适用",
+          "evidence": "沿用现有枚举哨兵；包袋/首饰不参与保暖厚薄评价。",
+          "status": "不适用",
+          "manualReview": false
+        }
+      },
+      "issues": []
+    },
+    {
+      "id": "J13712",
+      "original": {
+        "brand": "Chanel",
+        "category": "配饰",
+        "color": "银白色",
+        "materials": [
+          "白18K金"
+        ],
+        "name": "COCO CRUSH耳环 - 白18K金",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "耳饰",
+        "warmth": "未知"
+      },
+      "new": {
+        "brand": "Chanel",
+        "category": "配饰",
+        "color": "银白色",
+        "materials": [
+          "白18K金"
+        ],
+        "name": "COCO CRUSH耳环 - 白18K金",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "耳饰",
+        "warmth": "未知"
+      },
+      "changedFields": [],
+      "sourceImage": "assets/clothing/accessories/耳饰/Chanel-J13712.png",
+      "sha256": "239b4bc1dfc81bf56a9a00dd948c3b9de93f2bd0c81ffe87dcd1616a62e15c35",
+      "sourceRecord": {
+        "ref": "assets/jewelry-sources.json#J13712",
+        "status": "verified_local",
+        "productUrl": "https://www.chanel.cn/cn/fine-jewelry/p/J13712/coco-crush-earrings/"
+      },
+      "fields": {
+        "brand": {
+          "source": "assets/jewelry-sources.json#J13712",
+          "sourceLevel": "verified_local",
+          "evidence": "Chanel",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "category": {
+          "source": "assets/jewelry-sources.json#J13712",
+          "sourceLevel": "verified_local",
+          "evidence": "配饰",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "color": {
+          "source": "assets/jewelry-sources.json#J13712",
+          "sourceLevel": "verified_local",
+          "evidence": "银白色",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "materials": {
+          "source": "assets/jewelry-sources.json#J13712",
+          "sourceLevel": "verified_local",
+          "evidence": "COCO CRUSH耳环 - 白18K金",
+          "status": "标题明示材质",
+          "manualReview": false
+        },
+        "name": {
+          "source": "assets/jewelry-sources.json#J13712",
+          "sourceLevel": "verified_local",
+          "evidence": "COCO CRUSH耳环 - 白18K金",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "seasons": {
+          "source": "resources/catalog/catalog.json#J13712",
+          "sourceLevel": "不适用",
+          "evidence": "首饰无穿衣气候限定，不写四季标签。",
+          "status": "不适用",
+          "manualReview": false
+        },
+        "styleTags": {
+          "source": "resources/catalog/catalog.json#J13712",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "subcategory": {
+          "source": "assets/jewelry-sources.json#J13712",
+          "sourceLevel": "verified_local",
+          "evidence": "耳饰",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "warmth": {
+          "source": "resources/catalog/catalog.json#J13712",
+          "sourceLevel": "不适用",
+          "evidence": "沿用现有枚举哨兵；包袋/首饰不参与保暖厚薄评价。",
+          "status": "不适用",
+          "manualReview": false
+        }
+      },
+      "issues": []
+    },
+    {
+      "id": "uniqlo-488204-69",
+      "original": {
+        "brand": "UNIQLO",
+        "category": "下装",
+        "color": "69 Navy",
+        "materials": [
+          "灯芯绒"
+        ],
+        "name": "Navy Corduroy Mini Skirt",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "mini skirt",
+        "warmth": "未知"
+      },
+      "new": {
+        "brand": "UNIQLO",
+        "category": "下装",
+        "color": "藏青色",
+        "materials": [
+          "灯芯绒"
+        ],
+        "name": "Navy Corduroy Mini Skirt",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "迷你裙",
+        "warmth": "未知"
+      },
+      "changedFields": [
+        "color",
+        "subcategory"
+      ],
+      "sourceImage": "assets/clothing/bottoms/goods_69_488204_3x4.jpg",
+      "sha256": "33b99c5ffb6772307a441880d78082204db4b3227bd5089c8bfae9f452127681",
+      "sourceRecord": {
+        "ref": "assets/apparel-sources.json#uniqlo-488204-69",
+        "status": "verified",
+        "productUrl": "https://www.uniqlo.com/uk/en/products/E488204-000/00"
+      },
+      "fields": {
+        "brand": {
+          "source": "assets/apparel-sources.json#uniqlo-488204-69",
+          "sourceLevel": "verified",
+          "evidence": "UNIQLO",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "category": {
+          "source": "assets/apparel-sources.json#uniqlo-488204-69",
+          "sourceLevel": "verified",
+          "evidence": "bottoms",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "color": {
+          "source": "assets/apparel-sources.json#uniqlo-488204-69",
+          "sourceLevel": "verified",
+          "evidence": "69 Navy",
+          "status": "清单中文归一",
+          "manualReview": false
+        },
+        "materials": {
+          "source": "assets/apparel-sources.json#uniqlo-488204-69",
+          "sourceLevel": "verified",
+          "evidence": "Navy Corduroy Mini Skirt",
+          "status": "标题明示材质",
+          "manualReview": false
+        },
+        "name": {
+          "source": "assets/apparel-sources.json#uniqlo-488204-69",
+          "sourceLevel": "verified",
+          "evidence": "Navy Corduroy Mini Skirt",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "seasons": {
+          "source": "resources/catalog/catalog.json#uniqlo-488204-69",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "styleTags": {
+          "source": "resources/catalog/catalog.json#uniqlo-488204-69",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "subcategory": {
+          "source": "assets/apparel-sources.json#uniqlo-488204-69",
+          "sourceLevel": "verified",
+          "evidence": "mini skirt",
+          "status": "清单中文归一",
+          "manualReview": false
+        },
+        "warmth": {
+          "source": "resources/catalog/catalog.json#uniqlo-488204-69",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        }
+      },
+      "issues": [
+        "来源清单商品页状态：timeout；不视作当前官网复核。"
+      ]
+    },
+    {
+      "id": "uniqlo-461505-63",
+      "original": {
+        "brand": "UNIQLO",
+        "category": "连衣裙",
+        "color": "63 Blue",
+        "materials": [],
+        "name": "Blue Striped Shirt Dress",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "shirt dress",
+        "warmth": "未知"
+      },
+      "new": {
+        "brand": "UNIQLO",
+        "category": "连衣裙",
+        "color": "蓝色",
+        "materials": [],
+        "name": "Blue Striped Shirt Dress",
+        "seasons": [],
+        "styleTags": [
+          "条纹"
+        ],
+        "subcategory": "衬衫裙",
+        "warmth": "未知"
+      },
+      "changedFields": [
+        "color",
+        "styleTags",
+        "subcategory"
+      ],
+      "sourceImage": "assets/clothing/dresses/goods_63_461505_3x4.jpg",
+      "sha256": "613a25d1c68d94d38cdb6ffc7370747fabf36252bd5fc89f19f9921a49a947f5",
+      "sourceRecord": {
+        "ref": "assets/apparel-sources.json#uniqlo-461505-63",
+        "status": "verified",
+        "productUrl": "https://www.uniqlo.com/us/en/products/E461505-000/00"
+      },
+      "fields": {
+        "brand": {
+          "source": "assets/apparel-sources.json#uniqlo-461505-63",
+          "sourceLevel": "verified",
+          "evidence": "UNIQLO",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "category": {
+          "source": "assets/apparel-sources.json#uniqlo-461505-63",
+          "sourceLevel": "verified",
+          "evidence": "dresses",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "color": {
+          "source": "assets/apparel-sources.json#uniqlo-461505-63",
+          "sourceLevel": "verified",
+          "evidence": "63 Blue",
+          "status": "清单中文归一",
+          "manualReview": false
+        },
+        "materials": {
+          "source": "resources/catalog/catalog.json#uniqlo-461505-63",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "name": {
+          "source": "assets/apparel-sources.json#uniqlo-461505-63",
+          "sourceLevel": "verified",
+          "evidence": "Blue Striped Shirt Dress",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "seasons": {
+          "source": "resources/catalog/catalog.json#uniqlo-461505-63",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "styleTags": {
+          "source": "resources/catalog/catalog.json#uniqlo-461505-63",
+          "sourceLevel": "本地编目",
+          "evidence": "Blue Striped Shirt Dress",
+          "status": "款式标签",
+          "manualReview": true
+        },
+        "subcategory": {
+          "source": "assets/apparel-sources.json#uniqlo-461505-63",
+          "sourceLevel": "verified",
+          "evidence": "shirt dress",
+          "status": "清单中文归一",
+          "manualReview": false
+        },
+        "warmth": {
+          "source": "resources/catalog/catalog.json#uniqlo-461505-63",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        }
+      },
+      "issues": [
+        "来源清单商品页状态：timeout；不视作当前官网复核。"
+      ]
+    },
+    {
+      "id": "FS262RS11F001-665",
+      "original": {
+        "brand": "FILA",
+        "category": "上衣",
+        "color": "水蓝渐变",
+        "materials": [],
+        "name": "FILA FS262RS11F001-665",
+        "seasons": [],
+        "styleTags": [
+          "运动"
+        ],
+        "subcategory": "网球背心",
+        "warmth": "未知"
+      },
+      "new": {
+        "brand": "FILA",
+        "category": "上衣",
+        "color": "水蓝渐变",
+        "materials": [],
+        "name": "FILA 无袖网球上衣",
+        "seasons": [],
+        "styleTags": [
+          "运动"
+        ],
+        "subcategory": "网球背心",
+        "warmth": "未知"
+      },
+      "changedFields": [
+        "name"
+      ],
+      "sourceImage": "assets/clothing/tops/fila-fs262rs11f001-665.jpg",
+      "sha256": "f2b2dd5a3478a33fb462a84442db81b6604a655258dc944896a7ae70f2e5a0ae",
+      "sourceRecord": {
+        "ref": "assets/sports-sources.json#FS262RS11F001-665",
+        "status": "saved",
+        "productUrl": "https://fila.co.uk/products/women-s-sleeveless-tennis-top-fs262rs11f001-665"
+      },
+      "fields": {
+        "brand": {
+          "source": "assets/sports-sources.json#FS262RS11F001-665",
+          "sourceLevel": "saved",
+          "evidence": "FILA",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "category": {
+          "source": "assets/sports-sources.json#FS262RS11F001-665",
+          "sourceLevel": "saved",
+          "evidence": "tops",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "color": {
+          "source": "assets/sports-sources.json#FS262RS11F001-665",
+          "sourceLevel": "saved",
+          "evidence": "水蓝渐变",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "materials": {
+          "source": "resources/catalog/catalog.json#FS262RS11F001-665",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "name": {
+          "source": "assets/sports-sources.json#FS262RS11F001-665",
+          "sourceLevel": "saved",
+          "evidence": "https://fila.co.uk/products/women-s-sleeveless-tennis-top-fs262rs11f001-665",
+          "status": "产品链接款名翻译",
+          "manualReview": false
+        },
+        "seasons": {
+          "source": "resources/catalog/catalog.json#FS262RS11F001-665",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "styleTags": {
+          "source": "assets/sports-sources.json#FS262RS11F001-665",
+          "sourceLevel": "saved",
+          "evidence": "https://fila.co.uk/products/women-s-sleeveless-tennis-top-fs262rs11f001-665",
+          "status": "产品链接明确网球款",
+          "manualReview": false
+        },
+        "subcategory": {
+          "source": "assets/sports-sources.json#FS262RS11F001-665",
+          "sourceLevel": "saved",
+          "evidence": "https://fila.co.uk/products/women-s-sleeveless-tennis-top-fs262rs11f001-665",
+          "status": "产品链接明确网球款",
+          "manualReview": false
+        },
+        "warmth": {
+          "source": "resources/catalog/catalog.json#FS262RS11F001-665",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        }
+      },
+      "issues": []
+    },
+    {
+      "id": "KA9272",
+      "original": {
+        "brand": "adidas",
+        "category": "包袋",
+        "color": "暖沙色",
+        "materials": [],
+        "name": "adidas KA9272",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "",
+        "warmth": "未知"
+      },
+      "new": {
+        "brand": "adidas",
+        "category": "包袋",
+        "color": "暖沙色",
+        "materials": [],
+        "name": "adidas KA9272",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "单肩包",
+        "warmth": "未知"
+      },
+      "changedFields": [
+        "subcategory"
+      ],
+      "sourceImage": "assets/clothing/bags/adidas-ka9272.jpg",
+      "sha256": "38e83aeed3114267a907be18d8d524116b5de5a82e70400e913c350ace65552b",
+      "sourceRecord": {
+        "ref": "assets/sports-sources.json#KA9272",
+        "status": "saved",
+        "productUrl": "https://www.adidas.com.cn/pdp?articleId=KA9272"
+      },
+      "fields": {
+        "brand": {
+          "source": "assets/sports-sources.json#KA9272",
+          "sourceLevel": "saved",
+          "evidence": "adidas",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "category": {
+          "source": "assets/sports-sources.json#KA9272",
+          "sourceLevel": "saved",
+          "evidence": "bags",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "color": {
+          "source": "assets/sports-sources.json#KA9272",
+          "sourceLevel": "saved",
+          "evidence": "暖沙色",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "materials": {
+          "source": "resources/catalog/catalog.json#KA9272",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "name": {
+          "source": "resources/catalog/catalog.json#KA9272；assets/clothing/bags/adidas-ka9272.jpg",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：adidas KA9272",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "seasons": {
+          "source": "resources/catalog/catalog.json#KA9272",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "styleTags": {
+          "source": "resources/catalog/catalog.json#KA9272",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "subcategory": {
+          "source": "assets/clothing/bags/adidas-ka9272.jpg",
+          "sourceLevel": "原图",
+          "evidence": "同一条短肩带连接包身两端",
+          "status": "轮廓推定",
+          "manualReview": true
+        },
+        "warmth": {
+          "source": "resources/catalog/catalog.json#KA9272",
+          "sourceLevel": "不适用",
+          "evidence": "沿用现有枚举哨兵；包袋/首饰不参与保暖厚薄评价。",
+          "status": "不适用",
+          "manualReview": false
+        }
+      },
+      "issues": []
+    },
+    {
+      "id": "FS262SK11F001-100",
+      "original": {
+        "brand": "FILA",
+        "category": "下装",
+        "color": "米白",
+        "materials": [],
+        "name": "FILA FS262SK11F001-100",
+        "seasons": [],
+        "styleTags": [
+          "运动"
+        ],
+        "subcategory": "网球裙",
+        "warmth": "未知"
+      },
+      "new": {
+        "brand": "FILA",
+        "category": "下装",
+        "color": "米白",
+        "materials": [],
+        "name": "FILA 百褶裹身网球裙",
+        "seasons": [],
+        "styleTags": [
+          "运动"
+        ],
+        "subcategory": "网球裙",
+        "warmth": "未知"
+      },
+      "changedFields": [
+        "name"
+      ],
+      "sourceImage": "assets/clothing/bottoms/fila-fs262sk11f001-100.jpg",
+      "sha256": "aef7d753b002487fb56c34eaf85a9a1762cc490750764f761ab9916ff9e41953",
+      "sourceRecord": {
+        "ref": "assets/sports-sources.json#FS262SK11F001-100",
+        "status": "saved",
+        "productUrl": "https://fila.co.uk/products/women-s-pleated-wrap-tennis-skirt-fs262sk11f001-100"
+      },
+      "fields": {
+        "brand": {
+          "source": "assets/sports-sources.json#FS262SK11F001-100",
+          "sourceLevel": "saved",
+          "evidence": "FILA",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "category": {
+          "source": "assets/sports-sources.json#FS262SK11F001-100",
+          "sourceLevel": "saved",
+          "evidence": "bottoms",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "color": {
+          "source": "assets/sports-sources.json#FS262SK11F001-100",
+          "sourceLevel": "saved",
+          "evidence": "米白",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "materials": {
+          "source": "resources/catalog/catalog.json#FS262SK11F001-100",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "name": {
+          "source": "assets/sports-sources.json#FS262SK11F001-100",
+          "sourceLevel": "saved",
+          "evidence": "https://fila.co.uk/products/women-s-pleated-wrap-tennis-skirt-fs262sk11f001-100",
+          "status": "产品链接款名翻译",
+          "manualReview": false
+        },
+        "seasons": {
+          "source": "resources/catalog/catalog.json#FS262SK11F001-100",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "styleTags": {
+          "source": "assets/sports-sources.json#FS262SK11F001-100",
+          "sourceLevel": "saved",
+          "evidence": "https://fila.co.uk/products/women-s-pleated-wrap-tennis-skirt-fs262sk11f001-100",
+          "status": "产品链接明确网球款",
+          "manualReview": false
+        },
+        "subcategory": {
+          "source": "assets/sports-sources.json#FS262SK11F001-100",
+          "sourceLevel": "saved",
+          "evidence": "https://fila.co.uk/products/women-s-pleated-wrap-tennis-skirt-fs262sk11f001-100",
+          "status": "产品链接明确网球款",
+          "manualReview": false
+        },
+        "warmth": {
+          "source": "resources/catalog/catalog.json#FS262SK11F001-100",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        }
+      },
+      "issues": []
+    },
+    {
+      "id": "JN0759",
+      "original": {
+        "brand": "adidas",
+        "category": "外套",
+        "color": "黑白",
+        "materials": [],
+        "name": "adidas JN0759",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "",
+        "warmth": "未知"
+      },
+      "new": {
+        "brand": "adidas",
+        "category": "外套",
+        "color": "黑白",
+        "materials": [],
+        "name": "adidas JN0759",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "立领拉链外套",
+        "warmth": "未知"
+      },
+      "changedFields": [
+        "subcategory"
+      ],
+      "sourceImage": "assets/clothing/outerwear/adidas-jn0759.png",
+      "sha256": "f7a2922a2d77bcd61484b26448e3fb90610b6f8a0e328938fa7c9b638590a6ee",
+      "sourceRecord": {
+        "ref": "assets/sports-sources.json#JN0759",
+        "status": "saved",
+        "productUrl": "https://www.adidas.com.cn/pdp?articleId=JN0759"
+      },
+      "fields": {
+        "brand": {
+          "source": "assets/sports-sources.json#JN0759",
+          "sourceLevel": "saved",
+          "evidence": "adidas",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "category": {
+          "source": "assets/sports-sources.json#JN0759",
+          "sourceLevel": "saved",
+          "evidence": "outerwear",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "color": {
+          "source": "assets/sports-sources.json#JN0759",
+          "sourceLevel": "saved",
+          "evidence": "黑白",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "materials": {
+          "source": "resources/catalog/catalog.json#JN0759",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "name": {
+          "source": "resources/catalog/catalog.json#JN0759；assets/clothing/outerwear/adidas-jn0759.png",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：adidas JN0759",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "seasons": {
+          "source": "resources/catalog/catalog.json#JN0759",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "styleTags": {
+          "source": "resources/catalog/catalog.json#JN0759",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "subcategory": {
+          "source": "assets/clothing/outerwear/adidas-jn0759.png",
+          "sourceLevel": "原图",
+          "evidence": "立领、长袖、中央开襟拉链",
+          "status": "轮廓推定",
+          "manualReview": true
+        },
+        "warmth": {
+          "source": "resources/catalog/catalog.json#JN0759",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        }
+      },
+      "issues": []
+    },
+    {
+      "id": "HT7184",
+      "original": {
+        "brand": "adidas",
+        "category": "下装",
+        "color": "白色",
+        "materials": [],
+        "name": "adidas HT7184",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "",
+        "warmth": "未知"
+      },
+      "new": {
+        "brand": "adidas",
+        "category": "下装",
+        "color": "白色",
+        "materials": [],
+        "name": "adidas HT7184",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "半身裙",
+        "warmth": "未知"
+      },
+      "changedFields": [
+        "subcategory"
+      ],
+      "sourceImage": "assets/clothing/bottoms/adidas-ht7184.jpg",
+      "sha256": "a4ed850cb6e37a416830287dc09cad973f15202e7ea64aa38d3c8412d18c2533",
+      "sourceRecord": {
+        "ref": "assets/sports-sources.json#HT7184",
+        "status": "saved",
+        "productUrl": "https://www.adidas.com.cn/pdp?articleId=HT7184"
+      },
+      "fields": {
+        "brand": {
+          "source": "assets/sports-sources.json#HT7184",
+          "sourceLevel": "saved",
+          "evidence": "adidas",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "category": {
+          "source": "assets/sports-sources.json#HT7184",
+          "sourceLevel": "saved",
+          "evidence": "bottoms",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "color": {
+          "source": "assets/sports-sources.json#HT7184",
+          "sourceLevel": "saved",
+          "evidence": "白色",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "materials": {
+          "source": "resources/catalog/catalog.json#HT7184",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "name": {
+          "source": "resources/catalog/catalog.json#HT7184；assets/clothing/bottoms/adidas-ht7184.jpg",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：adidas HT7184",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "seasons": {
+          "source": "resources/catalog/catalog.json#HT7184",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "styleTags": {
+          "source": "resources/catalog/catalog.json#HT7184",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "subcategory": {
+          "source": "assets/clothing/bottoms/adidas-ht7184.jpg",
+          "sourceLevel": "原图",
+          "evidence": "腰头以下为裙片，下摆不分裤腿",
+          "status": "轮廓推定",
+          "manualReview": true
+        },
+        "warmth": {
+          "source": "resources/catalog/catalog.json#HT7184",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        }
+      },
+      "issues": []
+    },
+    {
+      "id": "FM1331",
+      "original": {
+        "brand": "adidas",
+        "category": "配饰",
+        "color": "制服蓝/粉蓝",
+        "materials": [],
+        "name": "adidas FM1331",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "帽子",
+        "warmth": "未知"
+      },
+      "new": {
+        "brand": "adidas",
+        "category": "配饰",
+        "color": "制服蓝/粉蓝",
+        "materials": [],
+        "name": "adidas FM1331",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "帽子",
+        "warmth": "未知"
+      },
+      "changedFields": [],
+      "sourceImage": "assets/clothing/accessories/帽子/adidas-fm1331.jpg",
+      "sha256": "648dde1bfad2514be4c40b63fdcad4f54e8e86c159ff9b28c3e9d92a4f2c54f5",
+      "sourceRecord": {
+        "ref": "assets/sports-sources.json#FM1331",
+        "status": "saved",
+        "productUrl": "https://www.adidas.com.cn/pdp?articleId=FM1331"
+      },
+      "fields": {
+        "brand": {
+          "source": "assets/sports-sources.json#FM1331",
+          "sourceLevel": "saved",
+          "evidence": "adidas",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "category": {
+          "source": "assets/sports-sources.json#FM1331",
+          "sourceLevel": "saved",
+          "evidence": "accessories/帽子",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "color": {
+          "source": "assets/sports-sources.json#FM1331",
+          "sourceLevel": "saved",
+          "evidence": "制服蓝/粉蓝",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "materials": {
+          "source": "resources/catalog/catalog.json#FM1331",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "name": {
+          "source": "resources/catalog/catalog.json#FM1331；assets/clothing/accessories/帽子/adidas-fm1331.jpg",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：adidas FM1331",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "seasons": {
+          "source": "resources/catalog/catalog.json#FM1331",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "styleTags": {
+          "source": "resources/catalog/catalog.json#FM1331",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "subcategory": {
+          "source": "resources/catalog/catalog.json#FM1331；assets/clothing/accessories/帽子/adidas-fm1331.jpg",
+          "sourceLevel": "本地编目",
+          "evidence": "原编目或实测加载值：帽子",
+          "status": "原值保留",
+          "manualReview": false
+        },
+        "warmth": {
+          "source": "resources/catalog/catalog.json#FM1331",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        }
+      },
+      "issues": []
+    },
+    {
+      "id": "N4802700",
+      "original": {
+        "brand": "Cartier",
+        "category": "配饰",
+        "color": "银白色",
+        "materials": [],
+        "name": "Panthère de Cartier 卡地亚猎豹戒指",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "戒指",
+        "warmth": "未知"
+      },
+      "new": {
+        "brand": "Cartier",
+        "category": "配饰",
+        "color": "银白色",
+        "materials": [],
+        "name": "Panthère de Cartier 卡地亚猎豹戒指",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "戒指",
+        "warmth": "未知"
+      },
+      "changedFields": [],
+      "sourceImage": "assets/clothing/accessories/戒指/Cartier-N4802700.jpg",
+      "sha256": "35d5a38f8fd0be236df1805999670fa01b5ac887db956dc80b13af544ad0ad9f",
+      "sourceRecord": {
+        "ref": "assets/jewelry-sources.json#N4802700",
+        "status": "verified_local",
+        "productUrl": "https://www.cartier.cn/creation/N4802700"
+      },
+      "fields": {
+        "brand": {
+          "source": "assets/jewelry-sources.json#N4802700",
+          "sourceLevel": "verified_local",
+          "evidence": "Cartier",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "category": {
+          "source": "assets/jewelry-sources.json#N4802700",
+          "sourceLevel": "verified_local",
+          "evidence": "配饰",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "color": {
+          "source": "assets/jewelry-sources.json#N4802700",
+          "sourceLevel": "verified_local",
+          "evidence": "银白色",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "materials": {
+          "source": "resources/catalog/catalog.json#N4802700",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "name": {
+          "source": "assets/jewelry-sources.json#N4802700",
+          "sourceLevel": "verified_local",
+          "evidence": "Panthère de Cartier 卡地亚猎豹戒指",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "seasons": {
+          "source": "resources/catalog/catalog.json#N4802700",
+          "sourceLevel": "不适用",
+          "evidence": "首饰无穿衣气候限定，不写四季标签。",
+          "status": "不适用",
+          "manualReview": false
+        },
+        "styleTags": {
+          "source": "resources/catalog/catalog.json#N4802700",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "subcategory": {
+          "source": "assets/jewelry-sources.json#N4802700",
+          "sourceLevel": "verified_local",
+          "evidence": "戒指",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "warmth": {
+          "source": "resources/catalog/catalog.json#N4802700",
+          "sourceLevel": "不适用",
+          "evidence": "沿用现有枚举哨兵；包袋/首饰不参与保暖厚薄评价。",
+          "status": "不适用",
+          "manualReview": false
+        }
+      },
+      "issues": []
+    },
+    {
+      "id": "JRDV95006_0000",
+      "original": {
+        "brand": "Dior",
+        "category": "配饰",
+        "color": "金色、绿松石色",
+        "materials": [
+          "绿松石",
+          "金"
+        ],
+        "name": "Rose des Vents 绿松石金项链",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "项链",
+        "warmth": "未知"
+      },
+      "new": {
+        "brand": "Dior",
+        "category": "配饰",
+        "color": "金色、绿松石色",
+        "materials": [
+          "绿松石",
+          "金"
+        ],
+        "name": "Rose des Vents 绿松石金项链",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "项链",
+        "warmth": "未知"
+      },
+      "changedFields": [],
+      "sourceImage": "assets/clothing/accessories/项链/Dior-JRDV95006_0000.jpg",
+      "sha256": "cb3aaedeee64a53c2ddb852bdb11fa68d590df8232c1da929661eb3b3780d145",
+      "sourceRecord": {
+        "ref": "assets/jewelry-sources.json#JRDV95006_0000",
+        "status": "verified_local",
+        "productUrl": "https://www.dior.cn/zh_cn/fashion/products/JRDV95006_0000"
+      },
+      "fields": {
+        "brand": {
+          "source": "assets/jewelry-sources.json#JRDV95006_0000",
+          "sourceLevel": "verified_local",
+          "evidence": "Dior",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "category": {
+          "source": "assets/jewelry-sources.json#JRDV95006_0000",
+          "sourceLevel": "verified_local",
+          "evidence": "配饰",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "color": {
+          "source": "assets/jewelry-sources.json#JRDV95006_0000",
+          "sourceLevel": "verified_local",
+          "evidence": "金色、绿松石色",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "materials": {
+          "source": "assets/jewelry-sources.json#JRDV95006_0000",
+          "sourceLevel": "verified_local",
+          "evidence": "Rose des Vents 绿松石金项链",
+          "status": "标题明示材质",
+          "manualReview": false
+        },
+        "name": {
+          "source": "assets/jewelry-sources.json#JRDV95006_0000",
+          "sourceLevel": "verified_local",
+          "evidence": "Rose des Vents 绿松石金项链",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "seasons": {
+          "source": "resources/catalog/catalog.json#JRDV95006_0000",
+          "sourceLevel": "不适用",
+          "evidence": "首饰无穿衣气候限定，不写四季标签。",
+          "status": "不适用",
+          "manualReview": false
+        },
+        "styleTags": {
+          "source": "resources/catalog/catalog.json#JRDV95006_0000",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "subcategory": {
+          "source": "assets/jewelry-sources.json#JRDV95006_0000",
+          "sourceLevel": "verified_local",
+          "evidence": "项链",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "warmth": {
+          "source": "resources/catalog/catalog.json#JRDV95006_0000",
+          "sourceLevel": "不适用",
+          "evidence": "沿用现有枚举哨兵；包袋/首饰不参与保暖厚薄评价。",
+          "status": "不适用",
+          "manualReview": false
+        }
+      },
+      "issues": []
+    },
+    {
+      "id": "JRDV95018_0000",
+      "original": {
+        "brand": "Dior",
+        "category": "配饰",
+        "color": "玫瑰金色、黑色",
+        "materials": [
+          "黑缟玛瑙",
+          "玫瑰金"
+        ],
+        "name": "Rose des Vents 黑缟玛瑙玫瑰金手链",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "手链",
+        "warmth": "未知"
+      },
+      "new": {
+        "brand": "Dior",
+        "category": "配饰",
+        "color": "玫瑰金色、黑色",
+        "materials": [
+          "黑缟玛瑙",
+          "玫瑰金"
+        ],
+        "name": "Rose des Vents 黑缟玛瑙玫瑰金手链",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "手链",
+        "warmth": "未知"
+      },
+      "changedFields": [],
+      "sourceImage": "assets/clothing/accessories/手链/Dior-JRDV95018_0000.jpg",
+      "sha256": "fdd05ef2dc23b801f982063bf4437aec7d941e97afd84923aa83eb78137aeade",
+      "sourceRecord": {
+        "ref": "assets/jewelry-sources.json#JRDV95018_0000",
+        "status": "verified_local",
+        "productUrl": "https://www.dior.cn/zh_cn/fashion/products/JRDV95018_0000"
+      },
+      "fields": {
+        "brand": {
+          "source": "assets/jewelry-sources.json#JRDV95018_0000",
+          "sourceLevel": "verified_local",
+          "evidence": "Dior",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "category": {
+          "source": "assets/jewelry-sources.json#JRDV95018_0000",
+          "sourceLevel": "verified_local",
+          "evidence": "配饰",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "color": {
+          "source": "assets/jewelry-sources.json#JRDV95018_0000",
+          "sourceLevel": "verified_local",
+          "evidence": "玫瑰金色、黑色",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "materials": {
+          "source": "assets/jewelry-sources.json#JRDV95018_0000",
+          "sourceLevel": "verified_local",
+          "evidence": "Rose des Vents 黑缟玛瑙玫瑰金手链",
+          "status": "标题明示材质",
+          "manualReview": false
+        },
+        "name": {
+          "source": "assets/jewelry-sources.json#JRDV95018_0000",
+          "sourceLevel": "verified_local",
+          "evidence": "Rose des Vents 黑缟玛瑙玫瑰金手链",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "seasons": {
+          "source": "resources/catalog/catalog.json#JRDV95018_0000",
+          "sourceLevel": "不适用",
+          "evidence": "首饰无穿衣气候限定，不写四季标签。",
+          "status": "不适用",
+          "manualReview": false
+        },
+        "styleTags": {
+          "source": "resources/catalog/catalog.json#JRDV95018_0000",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "subcategory": {
+          "source": "assets/jewelry-sources.json#JRDV95018_0000",
+          "sourceLevel": "verified_local",
+          "evidence": "手链",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "warmth": {
+          "source": "resources/catalog/catalog.json#JRDV95018_0000",
+          "sourceLevel": "不适用",
+          "evidence": "沿用现有枚举哨兵；包袋/首饰不参与保暖厚薄评价。",
+          "status": "不适用",
+          "manualReview": false
+        }
+      },
+      "issues": []
+    },
+    {
+      "id": "JRDV94018_0000",
+      "original": {
+        "brand": "Dior",
+        "category": "配饰",
+        "color": "多色",
+        "materials": [],
+        "name": "Rose des Vents 多色短项链",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "项链",
+        "warmth": "未知"
+      },
+      "new": {
+        "brand": "Dior",
+        "category": "配饰",
+        "color": "多色",
+        "materials": [],
+        "name": "Rose des Vents 多色短项链",
+        "seasons": [],
+        "styleTags": [],
+        "subcategory": "项链",
+        "warmth": "未知"
+      },
+      "changedFields": [],
+      "sourceImage": "assets/clothing/accessories/项链/Dior-JRDV94018_0000.jpg",
+      "sha256": "b422f8cf05eb61b19872421d9cfeb8341119aab341137a08be2f1f0d05624452",
+      "sourceRecord": {
+        "ref": "assets/jewelry-sources.json#JRDV94018_0000",
+        "status": "verified_local",
+        "productUrl": "https://www.dior.cn/zh_cn/fashion/products/JRDV94018_0000"
+      },
+      "fields": {
+        "brand": {
+          "source": "assets/jewelry-sources.json#JRDV94018_0000",
+          "sourceLevel": "verified_local",
+          "evidence": "Dior",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "category": {
+          "source": "assets/jewelry-sources.json#JRDV94018_0000",
+          "sourceLevel": "verified_local",
+          "evidence": "配饰",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "color": {
+          "source": "assets/jewelry-sources.json#JRDV94018_0000",
+          "sourceLevel": "verified_local",
+          "evidence": "多色",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "materials": {
+          "source": "resources/catalog/catalog.json#JRDV94018_0000",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "name": {
+          "source": "assets/jewelry-sources.json#JRDV94018_0000",
+          "sourceLevel": "verified_local",
+          "evidence": "Rose des Vents 多色短项链",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "seasons": {
+          "source": "resources/catalog/catalog.json#JRDV94018_0000",
+          "sourceLevel": "不适用",
+          "evidence": "首饰无穿衣气候限定，不写四季标签。",
+          "status": "不适用",
+          "manualReview": false
+        },
+        "styleTags": {
+          "source": "resources/catalog/catalog.json#JRDV94018_0000",
+          "sourceLevel": "无",
+          "evidence": "未找到足以支持此属性的逐件依据。",
+          "status": "未知",
+          "manualReview": true
+        },
+        "subcategory": {
+          "source": "assets/jewelry-sources.json#JRDV94018_0000",
+          "sourceLevel": "verified_local",
+          "evidence": "项链",
+          "status": "清单核对",
+          "manualReview": false
+        },
+        "warmth": {
+          "source": "resources/catalog/catalog.json#JRDV94018_0000",
+          "sourceLevel": "不适用",
+          "evidence": "沿用现有枚举哨兵；包袋/首饰不参与保暖厚薄评价。",
+          "status": "不适用",
+          "manualReview": false
+        }
+      },
+      "issues": []
+    }
+  ]
+}

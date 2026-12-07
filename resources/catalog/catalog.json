@@ -15,7 +15,10 @@
       "pixelSha256": "0d003e7291553078f0ddf99ca786291cd16b8a4001f2bdc406b6017d103252af",
       "image": "images/products/accessories/帽子/goods_09_478306_3x4.png",
       "brand": "",
-      "license": ""
+      "license": "",
+      "seasons": [
+        "夏"
+      ]
     },
     {
       "id": "pack-481359",
@@ -31,7 +34,7 @@
       "sha256": "995964ddf797ada81dba9dc55bef33214895006eb5db2512f2f1d885ec98b208",
       "pixelSha256": "acac7766bb45e15abfd7a193ad13ded4eac34cba8b90bad540304d05eb6c69fc",
       "image": "images/products/bags/goods_09_481359_3x4.png",
-      "brand": "",
+      "brand": "UNIQLO",
       "license": ""
     },
     {
@@ -48,7 +51,7 @@
       "sha256": "2cc63de09e30d4f8b734780500090ddb47edfed0b54b3480fa9589ec363687b2",
       "pixelSha256": "c1d9e0a7581faa91c38c018a908dff9de00c80a449767961da84fe7f08b18534",
       "image": "images/products/bags/goods_57_479281_3x4.png",
-      "brand": "",
+      "brand": "UNIQLO",
       "license": ""
     },
     {
@@ -81,8 +84,11 @@
       "sha256": "01d83a69dd449b73641eda410026266bb927e5062624a45f07937a905f95dc33",
       "pixelSha256": "79950f3c0cdc40ac50a747bfb1b6dfad52521f577f3f866f85f15979c869cf9c",
       "image": "images/products/bottoms/goods_09_453595_3x4.png",
-      "brand": "",
-      "license": ""
+      "brand": "UNIQLO",
+      "license": "",
+      "materials": [
+        "缎面"
+      ]
     },
     {
       "id": "pants-456106",
@@ -97,8 +103,12 @@
       "sha256": "f154edb7ac55090e453505bd1c241764bcd2debd61d52a69a8dcb6e236a9f027",
       "pixelSha256": "d17adfa9a0730ebad27aa6104f161329e0315b3ebd92fab6f1ace8a7e605e817",
       "image": "images/products/bottoms/goods_09_456106_3x4.png",
-      "brand": "",
-      "license": ""
+      "brand": "UNIQLO",
+      "license": "",
+      "styleTags": [
+        "工装"
+      ],
+      "subcategory": "工装裤"
     },
     {
       "id": "pants-436604",
@@ -113,8 +123,11 @@
       "sha256": "bf6c608b43177059b98be9d1d35a2cadb99a085c54e9f497f5be0ceb14f4200a",
       "pixelSha256": "e817065c34f7f32342647189a029d80f1ece302800facf0a482e429e9765c062",
       "image": "images/products/bottoms/goods_31_436604_3x4.png",
-      "brand": "",
-      "license": ""
+      "brand": "UNIQLO",
+      "license": "",
+      "materials": [
+        "亚麻混纺"
+      ]
     },
     {
       "id": "pants-457973",
@@ -129,8 +142,12 @@
       "sha256": "409e51c2b1f25d80b06ad7159e06c1b9373d41a4447dbea49f1eaa1f3e9761e0",
       "pixelSha256": "1d6e1394fdb827b9f67696b475051c925fbd5454a9ee77177061460a1266aaf9",
       "image": "images/products/bottoms/goods_32_457973_3x4.png",
-      "brand": "",
-      "license": ""
+      "brand": "UNIQLO",
+      "license": "",
+      "styleTags": [
+        "格纹"
+      ],
+      "subcategory": "九分裤"
     },
     {
       "id": "pants-476209",
@@ -177,8 +194,17 @@
       "sha256": "8dac26d50afec5d70a1aa9111f141dc7023455ea091930cd81d5d4ea0c419bba",
       "pixelSha256": "7f2403a50e41422e2662a677f94097df5b9fdb948c05eee509d6c40f1aa56e4a",
       "image": "images/products/bottoms/goods_483914_sub14_3x4.png",
-      "brand": "",
-      "license": ""
+      "brand": "UNIQLO",
+      "license": "",
+      "materials": [
+        "棉"
+      ],
+      "seasons": [
+        "夏"
+      ],
+      "styleTags": [
+        "休闲"
+      ]
     },
     {
       "id": "jacket-419505",
@@ -193,8 +219,16 @@
       "sha256": "e36c8fccc168866945593c209418cf8d3c09aae61729cad9988dfe415d728755",
       "pixelSha256": "24452acfe80464851942f5ee087755d349318e88347dee177293e26b2a7b97f1",
       "image": "images/products/outerwear/goods_01_419505_3x4.png",
-      "brand": "",
-      "license": ""
+      "brand": "UNIQLO",
+      "license": "",
+      "materials": [
+        "摇粒绒"
+      ],
+      "seasons": [
+        "秋"
+      ],
+      "subcategory": "抓绒夹克",
+      "warmth": "适中"
     },
     {
       "id": "jacket-469896",
@@ -209,8 +243,16 @@
       "sha256": "c85643e15c631921934530653571c0f37e949d6b04aae0197ea63830539257f9",
       "pixelSha256": "b2a2eeee5905bbbcbf76991f126c9c5ec57ba66346bb3416f27b0cde7fde2d99",
       "image": "images/products/outerwear/goods_09_469896_3x4.png",
-      "brand": "",
-      "license": ""
+      "brand": "UNIQLO",
+      "license": "",
+      "materials": [
+        "羽绒"
+      ],
+      "seasons": [
+        "冬"
+      ],
+      "subcategory": "羽绒外套",
+      "warmth": "厚实"
     },
     {
       "id": "jacket-469292",
@@ -226,7 +268,8 @@
       "pixelSha256": "ece47c07c64eee46d0eb02134f2384819628a13d22ca5b35c07dd15541b0cd1f",
       "image": "images/products/outerwear/goods_469292_sub14_3x4.png",
       "brand": "",
-      "license": ""
+      "license": "",
+      "subcategory": "连帽外套"
     },
     {
       "id": "jacket-488726",
@@ -241,8 +284,12 @@
       "sha256": "997a12b0b115d09d230c7ed45a0c7c84f58beedb00ca1f40b2235f07493e5558",
       "pixelSha256": "ab12c7cb14d9540f31f1eaeab3c2f72216bba86a8975172bde3fc4ebc5b47e95",
       "image": "images/products/outerwear/goods_488726_sub14_3x4.png",
-      "brand": "",
-      "license": ""
+      "brand": "UNIQLO",
+      "license": "",
+      "materials": [
+        "牛仔布"
+      ],
+      "subcategory": "牛仔夹克"
     },
     {
       "id": "jacket-489026",
@@ -257,8 +304,13 @@
       "sha256": "9369e00d82944742dbf2368630d64df0e422bca53a6fc0400b47217544aaaa12",
       "pixelSha256": "e0b05660b94ced756d78accf188f3f784d567aae9f7da46ba9f4f628661b5dca",
       "image": "images/products/outerwear/goods_489026_sub14_3x4.png",
-      "brand": "",
-      "license": ""
+      "brand": "UNIQLO",
+      "license": "",
+      "seasons": [
+        "秋"
+      ],
+      "subcategory": "绗缝夹克",
+      "warmth": "适中"
     },
     {
       "id": "shoes-11561810700",
@@ -273,8 +325,11 @@
       "sha256": "c33b1e5d12c92e99a5b7bd527d035dc407794f79ee228dcf4c3dafd2daead34e",
       "pixelSha256": "703c3429b3aea29adf47eb51ff88374a37ed25c5312b5e680e9efd4ec18a6b9b",
       "image": "images/products/shoes/11561810700-e2.jpg",
-      "brand": "",
-      "license": ""
+      "brand": "ZARA",
+      "license": "",
+      "materials": [
+        "皮革"
+      ]
     },
     {
       "id": "shoes-11629710800",
@@ -289,8 +344,14 @@
       "sha256": "3f986d15e160d1cecfe8c4c40680e0e99cd02e448c6a7414a01603194f9c5aad",
       "pixelSha256": "55286137441716c69aa3c8b3ac4f60b02680341a1fdae6af1695c9b21082e759",
       "image": "images/products/shoes/11629710800-e2.jpg",
-      "brand": "",
-      "license": ""
+      "brand": "ZARA",
+      "license": "",
+      "materials": [
+        "皮革"
+      ],
+      "seasons": [
+        "夏"
+      ]
     },
     {
       "id": "shoes-12249921025",
@@ -305,8 +366,13 @@
       "sha256": "b4ef1220c7812b87fe63add9a27ff5a12aa2a0b3c23be90bea3961651e44011b",
       "pixelSha256": "2fdcc321eccf40e345fff207a8cb461328becf0bd6ab8fe7b02a27974b2435d1",
       "image": "images/products/shoes/12249921025-e2.jpg",
-      "brand": "",
-      "license": ""
+      "brand": "ZARA",
+      "license": "",
+      "styleTags": [
+        "复古",
+        "运动"
+      ],
+      "subcategory": "运动鞋"
     },
     {
       "id": "shoes-13556810850",
@@ -321,8 +387,15 @@
       "sha256": "966fe6fcbb4036857451a919d7cf537da4b468ef26392766b9ee80e589d5d847",
       "pixelSha256": "9b70fe0f18c5b10937d60f9c9e954e6ec8d1ddce05e975635b045d4b6346571f",
       "image": "images/products/shoes/13556810850-e2.jpg",
-      "brand": "",
-      "license": ""
+      "brand": "ZARA",
+      "license": "",
+      "materials": [
+        "皮革"
+      ],
+      "styleTags": [
+        "波点"
+      ],
+      "subcategory": "芭蕾平底鞋"
     },
     {
       "id": "top-450510",
@@ -354,7 +427,10 @@
       "pixelSha256": "c16b998e1ca34af9fd2015571087a1d2ea497ac47e0ac6ce58c2e7229fe44fa4",
       "image": "images/products/tops/goods_08_444998_3x4.png",
       "brand": "",
-      "license": ""
+      "license": "",
+      "seasons": [
+        "夏"
+      ]
     },
     {
       "id": "top-470191",
@@ -369,8 +445,14 @@
       "sha256": "d35cec9b54e9c988ecad805805b4caeb6bf23b37e616d02a7f1b115f8f959f23",
       "pixelSha256": "b67bf50a9a524aa4f12606fd6962f3f662332c5af275f9f162f50457490e767d",
       "image": "images/products/tops/goods_08_470191_3x4.png",
-      "brand": "",
-      "license": ""
+      "brand": "UNIQLO",
+      "license": "",
+      "materials": [
+        "法兰绒"
+      ],
+      "styleTags": [
+        "格纹"
+      ]
     },
     {
       "id": "top-471668",
@@ -385,7 +467,7 @@
       "sha256": "0d8f8f5c11f1cf79484520d90d2e61bc5bfe9102b9659e0663eae8de0e22ff75",
       "pixelSha256": "022ad3deb985eab56dde324a7c30d587f29598f194a874f854dde50805f315ef",
       "image": "images/products/tops/goods_09_471668_3x4.png",
-      "brand": "",
+      "brand": "UNIQLO",
       "license": ""
     },
     {
@@ -418,7 +500,10 @@
       "pixelSha256": "80409b72e8e5d18c93ac656d393332373b58b826516742e307772c6e36f10b8b",
       "image": "images/products/tops/goods_465185_sub17_3x4.png",
       "brand": "",
-      "license": ""
+      "license": "",
+      "seasons": [
+        "夏"
+      ]
     },
     {
       "id": "top-482766",
@@ -449,8 +534,11 @@
       "sha256": "eae3bbd9f583502728e2ae0fd648e3ad12f4e326aa3cf4bf9e1ecdf4521a58b4",
       "pixelSha256": "366c5fbc96fadca15c8d0405a9f77ba566d6dc33f627cfb89097e27fc151f90a",
       "image": "images/products/tops/goods_483461_sub14_3x4.png",
-      "brand": "",
-      "license": ""
+      "brand": "UNIQLO",
+      "license": "",
+      "materials": [
+        "棉"
+      ]
     },
     {
       "id": "top-469395",
@@ -465,8 +553,12 @@
       "sha256": "1faf8c90283b7a59535e8ec3695e16d217465294963d23c3d11ba68dc739e0b0",
       "pixelSha256": "ed161aac59f442d96c3519d8acc415c4a0d75e7d811cd988bf6f1eca91945557",
       "image": "images/products/tops/goods_67_469395_3x4.png",
-      "brand": "",
-      "license": ""
+      "brand": "UNIQLO",
+      "license": "",
+      "materials": [
+        "美利奴羊毛"
+      ],
+      "subcategory": "圆领毛衣"
     },
     {
       "id": "top-469052",
@@ -481,8 +573,9 @@
       "sha256": "811ca8c9c0fe0b0c684f6a95d8918b3da84d1998d2b6404f6590a437facb5dfb",
       "pixelSha256": "b7ec5bcb597cb3a5a67c5988f38e9693085d625ec82bbfb70710e9d66769dad8",
       "image": "images/products/tops/goods_69_469052_3x4.png",
-      "brand": "",
-      "license": ""
+      "brand": "UNIQLO",
+      "license": "",
+      "subcategory": "Polo 衫"
     },
     {
       "id": "uniqlo-472902-69",
@@ -501,7 +594,10 @@
       "height": 2000,
       "sha256": "14a477e6b864ff048a969c3177030e91751776d33c17594924b98dc2192e4686",
       "pixelSha256": "e88d20b674d605f385b35270caf82e3a3ec2d3db9634fb990de7a4ecb0fabef8",
-      "image": "images/products/tops/goods_69_472902_3x4.jpg"
+      "image": "images/products/tops/goods_69_472902_3x4.jpg",
+      "seasons": [
+        "夏"
+      ]
     },
     {
       "id": "uniqlo-487393-56",
@@ -520,7 +616,10 @@
       "height": 2000,
       "sha256": "9b9094dd23ba04c18e8d9948c80c6e8bfdd0c369c327a88ec14a7f5b5326dff5",
       "pixelSha256": "fe413d86bcaa08aa88c4755efdc6bbe0b152a58698171d784f71172c8791269d",
-      "image": "images/products/bottoms/goods_487393_sub14_3x4.jpg"
+      "image": "images/products/bottoms/goods_487393_sub14_3x4.jpg",
+      "styleTags": [
+        "工装"
+      ]
     },
     {
       "id": "E3366WOMCY_D03S",
@@ -639,8 +738,8 @@
     {
       "name": "Navy Corduroy Mini Skirt",
       "id": "uniqlo-488204-69",
-      "subcategory": "mini skirt",
-      "color": "69 Navy",
+      "subcategory": "迷你裙",
+      "color": "藏青色",
       "brand": "UNIQLO",
       "imageUrl": "https://image.uniqlo.com/UQ/ST3/WesternCommon/imagesgoods/488204/item/goods_69_488204_3x4.jpg",
       "productUrl": "https://www.uniqlo.com/uk/en/products/E488204-000/00",
@@ -658,8 +757,8 @@
     {
       "name": "Blue Striped Shirt Dress",
       "id": "uniqlo-461505-63",
-      "subcategory": "shirt dress",
-      "color": "63 Blue",
+      "subcategory": "衬衫裙",
+      "color": "蓝色",
       "brand": "UNIQLO",
       "imageUrl": "https://image.uniqlo.com/UQ/ST3/WesternCommon/imagesgoods/461505/item/goods_63_461505_3x4.jpg",
       "productUrl": "https://www.uniqlo.com/us/en/products/E461505-000/00",
@@ -672,7 +771,10 @@
       "height": 2000,
       "sha256": "613a25d1c68d94d38cdb6ffc7370747fabf36252bd5fc89f19f9921a49a947f5",
       "pixelSha256": "75137dff1b8b40d89e49241c1d32f45af5bc2a23cca2ef969c1e70fada73e732",
-      "image": "images/products/dresses/goods_63_461505_3x4.jpg"
+      "image": "images/products/dresses/goods_63_461505_3x4.jpg",
+      "styleTags": [
+        "条纹"
+      ]
     },
     {
       "color": "水蓝渐变",
@@ -681,7 +783,7 @@
       "sourcePath": "assets/clothing/tops/fila-fs262rs11f001-665.jpg",
       "license": "未确认",
       "id": "FS262RS11F001-665",
-      "name": "FILA FS262RS11F001-665",
+      "name": "FILA 无袖网球上衣",
       "imageUrl": "https://fila.co.uk/cdn/shop/files/TENNIS-101227-FS262RS11F001-665_01.jpg?v=1776418298",
       "productUrl": "https://fila.co.uk/products/women-s-sleeveless-tennis-top-fs262rs11f001-665",
       "format": "JPEG",
@@ -708,7 +810,8 @@
       "height": 2000,
       "sha256": "38e83aeed3114267a907be18d8d524116b5de5a82e70400e913c350ace65552b",
       "pixelSha256": "f3901d5aaaed330089dd735274ec2e1a58f21f05f737dc360c910ec4c26fd6ac",
-      "image": "images/products/bags/adidas-ka9272.jpg"
+      "image": "images/products/bags/adidas-ka9272.jpg",
+      "subcategory": "单肩包"
     },
     {
       "color": "米白",
@@ -717,7 +820,7 @@
       "sourcePath": "assets/clothing/bottoms/fila-fs262sk11f001-100.jpg",
       "license": "未确认",
       "id": "FS262SK11F001-100",
-      "name": "FILA FS262SK11F001-100",
+      "name": "FILA 百褶裹身网球裙",
       "imageUrl": "https://fila.co.uk/cdn/shop/files/TENNIS_-_101236-FS262SK11F001-100_01.jpg?v=1767797571",
       "productUrl": "https://fila.co.uk/products/women-s-pleated-wrap-tennis-skirt-fs262sk11f001-100",
       "format": "JPEG",
@@ -744,7 +847,8 @@
       "height": 2000,
       "sha256": "f7a2922a2d77bcd61484b26448e3fb90610b6f8a0e328938fa7c9b638590a6ee",
       "pixelSha256": "95ef5222667326214308fd6e7367c985d9ecbaba4273614941730d4f4f844f1f",
-      "image": "images/products/outerwear/adidas-jn0759.png"
+      "image": "images/products/outerwear/adidas-jn0759.png",
+      "subcategory": "立领拉链外套"
     },
     {
       "color": "白色",
@@ -762,7 +866,8 @@
       "height": 2400,
       "sha256": "a4ed850cb6e37a416830287dc09cad973f15202e7ea64aa38d3c8412d18c2533",
       "pixelSha256": "9757d5d1b1c6bcd4c0873ef24af2c982f563927aa7b8fb88b28a18e143d51985",
-      "image": "images/products/bottoms/adidas-ht7184.jpg"
+      "image": "images/products/bottoms/adidas-ht7184.jpg",
+      "subcategory": "半身裙"
     },
     {
       "color": "制服蓝/粉蓝",

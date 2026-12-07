@@ -1,5 +1,12 @@
 #include "pages/WardrobePage.h"
+#include "pages/TodayPage.h"
 #include <QApplication>
+#include <QComboBox>
+#include <QDialogButtonBox>
+#include <QLabel>
+#include <QLineEdit>
+#include <QSettings>
+#include <QSignalSpy>
 #include <QDir>
 #include <QFile>
 #include <QFrame>
@@ -17,7 +24,26 @@ int main(int argc,char** argv) {
     QApplication app(argc,argv); QTemporaryDir root; CHECK(root.isValid());
     Catalog c(root.path()); using E=Catalog::Examples;
     const int total=c.exampleCount(E::All), clothing=c.exampleCount(E::Clothing), accessory=c.exampleCount(E::Accessories);
-    CHECK(total==50 && total==clothing+accessory && clothing && accessory);
+    CHECK(total==c.garments.size() && total==clothing+accessory && clothing && accessory);
+    QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,root.path());
+    WardrobePage baseline(c);
+    auto* baselineFilter=baseline.findChild<QPushButton*>("wardrobeIncomplete"); CHECK(baselineFilter);
+    QSet<QString> expectedMissing;
+    for (const auto& item:c.garments) {
+        const bool noWarmth=item.category=="包袋" || (item.category=="配饰" && item.subcategory!="围巾" && item.subcategory!="帽子");
+        if (item.subcategory.isEmpty() || item.brand.isEmpty() || item.color.isEmpty() || item.season.isEmpty() || item.material.isEmpty() || item.styleTags.isEmpty() || (!noWarmth && item.warmth=="未知")) expectedMissing.insert(item.id);
+    }
+    baselineFilter->click();
+    CHECK(baselineFilter->text()==QString("待完善 (%1)").arg(expectedMissing.size()));
+    QSet<QString> found;
+    do {
+        for (auto* card:baseline.findChildren<QFrame*>("card")) found.insert(card->property("garmentId").toString());
+        auto* next=baseline.findChild<QPushButton*>("wardrobeNext"); CHECK(next);
+        if (!next->isEnabled()) break;
+        next->click();
+    } while(true);
+    CHECK(found==expectedMissing);
+    qInfo()<<"baseline examples/incomplete"<<total<<expectedMissing.size();
     const int outfits=c.outfits.size(); CHECK(outfits>0);
     int sub=0, brand=0, color=0, season=0, style=0, material=0, warmth=0;
     for(const auto& g:c.garments) { CHECK(g.source==Garment::Source::Example); sub+=g.subcategory.isEmpty(); brand+=g.brand.isEmpty(); color+=g.color.isEmpty(); season+=g.season.isEmpty(); style+=g.styleTags.isEmpty(); material+=g.material.isEmpty(); warmth+=g.warmth=="未知"; }
@@ -37,6 +63,28 @@ int main(int argc,char** argv) {
     WardrobePage page(loaded); auto toggle=[&](const char* group,const QString& value){auto* b=page.findChild<QToolButton*>(group); if(!b) return false; for(auto* a:b->menu()->actions()) if(a->data()==value && a->property("count").toInt()>0){a->trigger();return true;} return false;};
     CHECK(toggle("wardrobeSource","个人") && toggle("wardrobeSeason","秋") && toggle("wardrobeSeason","春") && toggle("wardrobeWarmth","轻薄"));
     const auto cards=page.findChildren<QFrame*>("card"); CHECK(cards.size()==1 && cards.first()->property("garmentId")==personal);
+    auto* pending=page.findChild<QPushButton*>("wardrobeIncomplete"); CHECK(pending);
+    pending->click(); CHECK(pending->text()=="待完善 (1)" && page.findChildren<QFrame*>("card").size()==1);
+    TodayPage today(loaded); QObject::connect(&page,&WardrobePage::inventoryChanged,&today,&TodayPage::refreshInventory);
+    for (auto* combo:today.findChildren<QComboBox*>()) if (combo->findText("通勤")>=0) combo->setCurrentText("通勤");
+    auto* reason=today.findChild<QLabel*>("todayLookReason"); CHECK(reason); const auto before=reason->text();
+    QSignalSpy changed(&page,&WardrobePage::inventoryChanged);
+    auto* editButton=page.findChild<QPushButton*>("wardrobeEdit"); CHECK(editButton);
+    QTimer::singleShot(0,[]{ auto* dlg=QApplication::activeModalWidget(); if (!dlg) return;
+        dlg->findChild<QComboBox*>("garmentCategory")->setCurrentText("下装");
+        dlg->findChild<QComboBox*>("garmentSubcategory")->setCurrentText("长裤");
+        dlg->findChild<QLineEdit*>("garmentBrand")->setText("测试品牌");
+        dlg->findChild<QLineEdit*>("garmentColor")->setText("蓝");
+        dlg->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Save)->click(); });
+    editButton->click(); CHECK(changed.count()==1 && reason->text()!=before);
+    CHECK(loaded.find(personal)->category=="下装" && loaded.find(personal)->material=="棉、麻" && loaded.find(personal)->warmth=="轻薄");
+    CHECK(pending->isChecked() && pending->text()=="待完善 (0)" && page.findChildren<QFrame*>("card").isEmpty());
+    auto* clear=page.findChild<QPushButton*>("wardrobeClear"); CHECK(clear); clear->click();
+    bool restoredCount=false; for(auto* label:page.findChildren<QLabel*>()) restoredCount|=label->text().contains(QString("%1 / %1 件").arg(loaded.garments.size()));
+    CHECK(!pending->isChecked() && restoredCount);
+    Garment jewelry=*loaded.find(personal); jewelry.category="配饰"; jewelry.subcategory="首饰"; jewelry.warmth="未知";
+    CHECK(loaded.updateGarment(jewelry)); clear->click(); CHECK(toggle("wardrobeSource","个人"));
+    CHECK(pending->text()=="待完善 (0)" && toggle("wardrobeWarmth","不适用") && page.findChildren<QFrame*>("card").size()==1);
     auto* management=page.findChild<QToolButton*>("wardrobeExamples"); CHECK(management);
     for(int i=0;i<3;++i) {
         bool correct=false; int expected=i==0?clothing:i==1?accessory:total;

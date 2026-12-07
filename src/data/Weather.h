@@ -6,6 +6,9 @@
 #include <QNetworkReply>
 #include <optional>
 
+struct DressingConditions {
+    bool hot, cold, freezing, swing, windy, rainLikely, rain;
+};
 struct Weather {
     bool valid = false;
     double temperature = 0, feels = 0, precipitation = 0;
@@ -15,6 +18,9 @@ struct Weather {
     QDateTime observed;
     QString place, source = "未选择地点或手动天气";
     bool wet() const;
+    DressingConditions conditions() const;
+    QString advice() const;
+    QString conditionName() const;
     QString description() const;
 };
 class WeatherService : public QObject {

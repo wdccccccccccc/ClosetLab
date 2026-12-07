@@ -63,6 +63,18 @@ private slots:
         service.request(1,2,"被取消"); QVERIFY(service.manual(30,false)); QCoreApplication::processEvents(); QVERIFY(service.current.source.contains("用户输入")); QCOMPARE(service.current.temperature,30.0);
         QNetworkProxy::setApplicationProxy(previous);
     }
+    void weatherCardScenarios() {
+        QTemporaryDir dir; Catalog catalog(dir.path()); TodayPage today(catalog); today.resize(880,720); today.show();
+        auto* card=today.findChild<QFrame*>("todayWeatherCard"); auto* service=today.findChild<WeatherService*>(); QVERIFY(card && service);
+        auto* advice=card->findChild<QLabel*>("todayWeatherAdvice"); auto* temp=card->findChild<QLabel*>("todayTemperature"); auto* source=card->findChild<QLabel*>("todayWeatherSource"); QVERIFY(advice && temp && source);
+        auto capture=[&](QString name){QCoreApplication::processEvents(); const auto shot=card->grab(); QVERIFY(!shot.isNull()); const QString folder=qEnvironmentVariable("CLOSETLAB_WEATHER_SHOTS"); if (!folder.isEmpty()){QDir out(folder); QVERIFY(out.mkpath(".")); QVERIFY(shot.save(out.filePath("weather-"+name+".png")));}};
+        Weather w; w.valid=true; w.place="杭州"; w.source="Open-Meteo"; w.code=0; w.temperature=31; w.feels=33; w.dailyMax=34; w.dailyMin=26; w.windSpeed=8; w.rainProbability=5;
+        auto set=[&]{service->current=w; emit service->changed();}; set(); QVERIFY(advice->text().contains("轻薄")); QVERIFY(!advice->text().contains("外套")); QCOMPARE(temp->text(),QString("31°C")); capture("sunny");
+        w.feels=8; w.temperature=7; w.dailyMax=9; w.dailyMin=2; w.code=3; set(); QVERIFY(advice->text().contains("三层")); QVERIFY(!advice->text().contains("轻薄")); capture("cold");
+        w.feels=19; w.temperature=18; w.code=63; w.dailyMax=21; w.dailyMin=16; w.rainProbability=80; w.windSpeed=25; w.source="Open-Meteo 缓存（两小时内，非实时）"; set(); QVERIFY(advice->text().contains("防水") && advice->text().contains("防风")); QVERIFY(source->text().contains("非实时")); capture("rain-cache");
+        w={}; w.place="杭州"; w.source="请求失败，无该地点缓存，可手动设置"; set(); QCOMPARE(temp->text(),QString("—")); QVERIFY(advice->text().contains("暂不按天气")); capture("offline");
+        QVERIFY(service->manual(25,false)); QVERIFY(advice->text().contains("轻薄")); QVERIFY(source->text().contains("非实况")); capture("manual");
+    }
     void refuseUnsupportedLayers() {
         QTemporaryDir dir; Catalog wardrobe(dir.path()); Garment g; g.name="无属性外套"; g.category="外套"; g.styleTags={"通勤","简约"}; QString id; QVERIFY(wardrobe.addGarment(g,{},&id));
         WeatherService service; service.manual(5,true); service.current.windSpeed=30;
