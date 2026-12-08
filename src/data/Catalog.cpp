@@ -332,12 +332,12 @@ QString Catalog::imagePath(const Garment& g) const {
     return path == g.image && path.startsWith("images/") ? containedFile(catalogDir(),path) : QString();
 }
 
-QPixmap Catalog::pixmap(const Garment& g, QSize size) const {
+QPixmap Catalog::pixmap(const Garment& g, QSize size, bool originalOnly) const {
     if (size.isEmpty()) return {};
     const auto path = imagePath(g);
     QPixmap source;
     QString cut;
-    if (QRegularExpression(QStringLiteral("^[A-Za-z0-9_{}-]+$")).match(g.id).hasMatch()) {
+    if (!originalOnly && QRegularExpression(QStringLiteral("^[A-Za-z0-9_{}-]+$")).match(g.id).hasMatch()) {
         QDir root(userRoot_);
         QString prefix = "cutouts/v2/";
         if (g.source == Garment::Source::Example) {

@@ -240,7 +240,17 @@ void TodayPage::rebuild(bool preserve) {
 }
 void TodayPage::loadLook(int index) {
     current_=index>=0 && index<looks_.size()?index:-1; choices_->setCurrentIndex(current_);
-    displayed_=current_>=0?looks_[current_]:evaluateTodayOutfit(catalog_,weather_.current,occasion_->currentText(),styleFilter(),{}); baseIds_=displayed_.items; included_.clear(); recommend(); refresh();
+    displayed_=current_>=0?looks_[current_]:evaluateTodayOutfit(catalog_,weather_.current,occasion_->currentText(),styleFilter(),{}); baseIds_=displayed_.items; included_.clear(); recommend();
+    // 先补齐衣鞋；只有新生成的完整造型才自动带一件合适的大配饰。
+    if(std::any_of(baseIds_.cbegin(),baseIds_.cend(),[this](const QString& id){const auto* g=catalog_.find(id); return g && g->category=="鞋履";})) {
+        for(const auto& r:ranked_) {
+            if(r.group!="包袋" && r.group!="帽子" && r.group!="围巾" && r.group!="手套")continue;
+            const int fit=r.score-(catalog_.isPersonal(r.id)?100:0);
+            if(fit<6 || (fit<10 && current_%3==2))continue;
+            included_<<r.id; break;
+        }
+    }
+    refresh();
 }
 void TodayPage::recommend() {
     auto base=evaluateTodayOutfit(catalog_,weather_.current,occasion_->currentText(),styleFilter(),baseIds_);
@@ -317,7 +327,7 @@ void TodayPage::renderAccessories() {
         for(const auto& r:ranked_) if(r.group==group){options<<r.id; if(r.id==id)why=r.reason;}
         auto* tile=new QFrame; tile->setObjectName("todayAccessoryCard"); tile->setProperty("garmentId",id); tile->setProperty("group",group); row->addWidget(tile);
         auto* layout=new QGridLayout(tile); layout->setContentsMargins(7,4,7,4); layout->setSpacing(2);
-        auto* image=text({},"todayAccessoryImage"); image->setPixmap(catalog_.pixmap(*g,{58,58})); layout->addWidget(image,0,0,3,1);
+        auto* image=text({},"todayAccessoryImage"); image->setAlignment(Qt::AlignCenter); image->setPixmap(catalog_.pixmap(*g,{76,76})); layout->addWidget(image,0,0,3,1);
         auto* name=text(g->name,"todayAccessoryName"); name->setWordWrap(false); layout->addWidget(name,0,1);
         auto* source=text(group+"   /   "+(catalog_.isPersonal(id)?"个人衣橱":"已启用示例"),"todayAccessorySource"); layout->addWidget(source,1,1);
         auto* reason=text(why.section(" · ",0,0),"todayAccessoryReason"); reason->setToolTip(why); layout->addWidget(reason,2,1);

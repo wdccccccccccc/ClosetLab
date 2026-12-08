@@ -8,7 +8,7 @@
 #include <QMouseEvent>
 #include <QPainter>
 #include <QResizeEvent>
-#include <QSet>
+#include <algorithm>
 #include <QSignalBlocker>
 #include <QStyleOptionGraphicsItem>
 #include <QVBoxLayout>
@@ -20,62 +20,117 @@ QPixmap missingTile(const QString& id) {
     QPixmap tile(156,186); tile.fill(QColor("#ece5da")); QPainter p(&tile);
     p.drawText(tile.rect().adjusted(5,5,-5,-5),Qt::AlignCenter|Qt::TextWrapAnywhere,"缺件\n"+id); return tile;
 }
-enum Role { Top, Bottom, Shoe, Bag, Outer, Accent, Other };
-enum Mode { Center, Diagonal, Layered, Editorial };
-const char* const modes[] = {"center", "diagonal", "layered", "editorial"};
+enum Role { LongCoat, Dress, Bottom, Outer, Top, Hat, Glasses, Scarf, Belt, Bag, Gloves, Jewel, Shoe, Other };
 Role roleOf(const Garment& g) {
-    const auto c = g.filterCategory();
-    if (c == QStringLiteral("上衣") || c == QStringLiteral("连衣裙")) return Top;
-    if (c == QStringLiteral("下装")) return Bottom;
-    if (c == QStringLiteral("鞋履")) return Shoe;
-    if (c == QStringLiteral("外套")) return Outer;
-    if (c == QStringLiteral("配饰")) return Accent;
-    if (c == QStringLiteral("包袋") || g.subcategory.contains(QStringLiteral("包"))) return Bag;
-    if (c == QStringLiteral("包包及配饰")) return g.name.contains(QStringLiteral("包")) ? Bag : Accent;
+    const auto c=g.filterCategory(), text=g.subcategory+g.name;
+    if (c=="外套") return text.contains("大衣") || text.contains("风衣") || text.contains("长款") ? LongCoat : Outer;
+    if (c=="连衣裙" || text.contains("连衣裙")) return Dress;
+    if (c=="下装") return Bottom;
+    if (c=="上衣") return Top;
+    if (c=="鞋履") return Shoe;
+    if (text.contains("帽")) return Hat;
+    if (text.contains("镜")) return Glasses;
+    if (text.contains("围巾") || text.contains("丝巾") || text.contains("披肩")) return Scarf;
+    if (text.contains("腰带") || text.contains("皮带")) return Belt;
+    if (text.contains("手套")) return Gloves;
+    if (c=="包袋" || text.contains("包")) return Bag;
+    if (c=="配饰" || c=="包包及配饰" || c=="首饰") return Jewel;
     return Other;
 }
-Mode chooseMode(const QList<Role>& roles, const QString& cues) {
-    if (roles.contains(Outer) || (roles.size() >= 3 && cues.contains(QStringLiteral("叠穿")))) return Layered;
-    if (roles.contains(Accent) || roles.size() >= 6 || cues.contains(QStringLiteral("街区"))) return Editorial;
-    if (cues.contains(QStringLiteral("咖啡")) || cues.contains(QStringLiteral("波点")) || cues.contains(QStringLiteral("裙"))) return Diagonal;
-    return Center;
+// Ignore Catalog's synthetic 40 px margin when judging whether an image is a cutout.
+QRect foreground(const QPixmap& src, Role role) {
+    if (!src.hasAlphaChannel()) return {};
+    const QImage img=src.toImage().convertToFormat(QImage::Format_ARGB32);
+    const QRect inner=img.rect().adjusted(40,40,-40,-40);
+    if (inner.isEmpty()) return {};
+    QRect bounds; int clear=0, solid=0, fringe=0;
+    for (int y=inner.top();y<=inner.bottom();++y) {
+        const auto* row=reinterpret_cast<const QRgb*>(img.constScanLine(y));
+        int first=inner.right()+1, last=inner.left()-1;
+        for (int x=inner.left();x<=inner.right();++x) {
+            const int a=qAlpha(row[x]);
+            if (a<=8) ++clear;
+            else { if (a<112) ++fringe; else ++solid; first=qMin(first,x); last=x; }
+        }
+        if (last>=first) bounds|=QRect(first,y,last-first+1,1);
+    }
+    const int total=inner.width()*inner.height(), box=bounds.width()*bounds.height();
+    if (clear<total*.04 || bounds.width()<4 || bounds.height()<4 || solid<24 || fringe>solid*2 ||
+        solid<box*(role==Jewel || role==Glasses ? .012 : .035) ||
+        solid<total*(role==Jewel || role==Glasses ? .0004 : .002)) return {};
+    return bounds;
 }
 struct Slot { double x,y,w,h,angle; };
-// Rows are compositions, columns garment roles. Dimensions are optical envelopes, not image crops.
-const Slot plates[][7] = {
-    {{.06,.01,.48,.65,-2},{.57,.03,.36,.90,2},{.12,.72,.27,.25,-6},{.36,.56,.25,.42,4},{},{.36,.62,.27,.33,2},{}},
-    {{.48,.04,.44,.60,7},{.09,.32,.41,.65,-6},{.55,.71,.30,.25,8},{.18,.00,.29,.35,-6},{},{.23,.02,.28,.31,-3},{}},
-    {{.32,.02,.27,.53,3},{.64,.02,.29,.93,4},{.14,.75,.29,.23,-7},{.41,.55,.24,.42,6},{.04,.04,.38,.68,-6},{.43,.61,.20,.31,3},{}},
-    {{.07,.06,.51,.62,-8},{.57,.41,.35,.54,7},{.23,.72,.28,.24,-9},{.54,.01,.31,.37,7},{},{.53,.02,.32,.37,8},{}}
-};
-QList<Slot> compose(Mode mode, const QList<Role>& roles) {
-    QList<Slot> result;
-    QSet<int> seen;
-    bool regular = roles.size() >= 3;
-    for (auto r : roles) {
-        const Slot s = plates[mode][r];
-        regular &= s.w > 0 && !seen.contains(r);
-        seen.insert(r); result.append(s);
+struct Profile { Role role; double aspect; bool card; };
+QList<Slot> compose(const QList<Profile>& items, QString& mode) {
+    QList<int> garments, accessories; QList<Slot> slotsOut(items.size());
+    for (int i=0;i<items.size();++i) (items[i].role<=Top ? garments : accessories).append(i);
+    auto order=[&](int a,int b){return items[a].role!=items[b].role ? items[a].role<items[b].role : items[a].aspect<items[b].aspect;};
+    std::stable_sort(garments.begin(),garments.end(),order); std::stable_sort(accessories.begin(),accessories.end(),order);
+    auto grid=[&](const QList<int>& indices, QRectF zone){
+        if (indices.isEmpty()) return;
+        double aspect=0; for (int i:indices) aspect+=qBound(.35,items[i].aspect,2.8);
+        const int n=int(indices.size()), cols=qBound(1,int(std::round(std::sqrt(n*zone.width()*area.width()/(zone.height()*area.height())/(aspect/n)))),n);
+        const int rows=(n+cols-1)/cols;
+        for (int k=0;k<n;++k) {
+            const int count=qMin(cols,n-k/cols*cols); double w=zone.width()/count,h=zone.height()/rows;
+            const auto& p=items[indices[k]]; const double fill=p.role==Jewel ? .97 : .92;
+            slotsOut[indices[k]]={zone.x()+(k%cols+(1-fill)/2)*w,zone.y()+(k/cols+(1-fill)/2)*h,w*fill,h*fill,
+                                  p.card || p.role==Jewel ? 0. : p.role==Belt || p.role==Scarf ? -5. : p.role==Bag ? 4. : 0.};
+        }
+    };
+    QRectF body(0,0,1,1), side=body;
+    if (!garments.isEmpty() && !accessories.isEmpty()) {
+        const double rail=qBound(.27,.19+.065*accessories.size(),.48);
+        body.setWidth(1-rail); side.setLeft(1-rail);
     }
-    if (regular && seen.contains(Bag) && seen.contains(Accent)) {
-        result[roles.indexOf(Bag)] = {.53,.02,.24,.32,3};
-        result[roles.indexOf(Accent)] = {.78,.04,.20,.28,7};
+    mode="center";
+    if (!garments.isEmpty() && garments.size()>1 && (items[garments.first()].role<=Dress || items[garments.first()].aspect<.85)) {
+        int hero=garments.takeFirst(); const double width=body.width()*(garments.size()==1 ? .54 : .46);
+        grid({hero},QRectF(0,0,width,1)); body.setLeft(width); mode="layered";
+    } else if (accessories.size()>1) mode="editorial";
+    grid(garments,body); grid(accessories,side);
+    // Each accessory claims a distinct cell near its natural position in the side rail.
+    QList<Slot> cells; for (int i:accessories) cells.append(slotsOut[i]);
+    for (int i:accessories) {
+        QPointF anchor(.5,.5);
+        switch (items[i].role) {
+        case Hat: anchor={.55,.13}; break;
+        case Glasses: anchor={.85,.22}; break;
+        case Scarf: anchor={.22,.30}; break;
+        case Belt: anchor={.25,.52}; break;
+        case Bag: anchor={.72,.58}; break;
+        case Gloves: anchor={.84,.70}; break;
+        case Jewel: anchor={.30,.68}; break;
+        case Shoe: anchor={.48,.90}; break;
+        default: break;
+        }
+        const QPointF target(side.x()+side.width()*anchor.x(),side.y()+side.height()*anchor.y());
+        auto distance=[&](const Slot& s){ return std::hypot((s.x+s.w/2-target.x())*area.width(),(s.y+s.h/2-target.y())*area.height()); };
+        const auto it=std::min_element(cells.begin(),cells.end(),[&](const Slot& a,const Slot& b){return distance(a)<distance(b);});
+        const double angle=slotsOut[i].angle; Slot cell=*it; cells.erase(it); cell.angle=angle;
+        if (accessories.size()==1 && body!=side) {
+            cell.h=qMin(cell.h,items[i].role==Scarf ? .64 : .42);
+            cell.y=qBound(0.,target.y()-cell.h/2,1.-cell.h);
+        }
+        slotsOut[i]=cell;
     }
-    if (regular || roles.isEmpty()) return result;
-    result.clear();
-    const int n = roles.size(), cols = int(std::ceil(std::sqrt(n*1.35))), rows = (n+cols-1)/cols;
-    const int columns = qMin(cols,n);
-    for (int i=0;i<n;++i) {
-        const int k = qMin(columns,n-i/columns*columns);
-        result.append({(.5*(columns-k)+i%columns+.04)/columns,(i/columns+.04)/rows,.92/columns,.92/rows,0});
-    }
-    return result;
+    return slotsOut;
 }
 class Piece final : public QGraphicsPixmapItem {
 public:
-    Piece(const QPixmap& src, const QString& id) : fullCenter_(src.width()/2.,src.height()/2.) {
+    Piece(const QPixmap& src, const QString& id, QRect crop={}, bool card=false) : fullCenter_(src.width()/2.,src.height()/2.) {
         QPainterPath silhouette;
-        if (src.hasAlphaChannel()) {
+        if (!crop.isEmpty() || card) {
+            if (crop.isEmpty()) crop=src.rect();
+            cropOffset_=crop.topLeft();
+            auto image=src.copy(crop);
+            if (card) {
+                QPixmap tile(image.size()); tile.fill(QColor("#faf7f0"));
+                QPainter p(&tile); p.drawPixmap(0,0,image); p.setPen(QColor("#c9bbaa")); p.drawRect(tile.rect().adjusted(0,0,-1,-1)); p.end();
+                setPixmap(tile); silhouette.addRect(tile.rect());
+            } else { setPixmap(image); silhouette.addRegion(QRegion(image.mask())); }
+        } else if (src.hasAlphaChannel()) {
             // Non-zero alpha retains the complete cutout; the bitmap mask defines the interactive silhouette.
             const auto img = src.toImage().convertToFormat(QImage::Format_ARGB32);
             QRect bounds;
@@ -160,11 +215,16 @@ EditorialFlatLay::~EditorialFlatLay() {
 void EditorialFlatLay::setOutfit(const QStringList& ids,const QStringList& tags,const QString& scene) {
     selectGarment({}); sheet_->clear(); savedLayers_.clear(); sheet_->setSceneRect(page);
     sheet_->views().first()->fitInView(page,Qt::KeepAspectRatio);
-    QString cues=scene+tags.join(QLatin1Char(' ')); QStringList names; QList<Role> roles; QList<Piece*> pieces;
+    Q_UNUSED(tags); Q_UNUSED(scene);
+    QStringList names; QList<Profile> profiles; QList<Piece*> pieces;
     for (const auto& id : ids) {
         const auto* g=catalog_.find(id); const auto name=g?g->name:"缺件 · "+id;
         auto src=g?catalog_.pixmap(*g,{640,640}):QPixmap();
         const auto studioPix=g?catalog_.pixmap(*g,{156,186}):QPixmap();
+        const Role role=g?roleOf(*g):Other;
+        QRect crop=g && !catalog_.imagePath(*g).isEmpty() ? foreground(src,role) : QRect();
+        const bool card=crop.isEmpty();
+        if (card && g) { src=catalog_.pixmap(*g,{640,640},true); crop=src.rect().adjusted(40,40,-40,-40); }
         double ratio=1;
         if (src.isNull() || studioPix.isNull()) src=missingTile(id);
         else if(src.size()==QSize(640,640) && studioPix.size()==QSize(156,186))ratio=640./156.;
@@ -172,12 +232,12 @@ void EditorialFlatLay::setOutfit(const QStringList& ids,const QStringList& tags,
             // Catalog adds 40px / 9px transparent margins to these two image sizes.
             ratio=src.width()>src.height()?double(src.width()-80)/(studioPix.width()-18):double(src.height()-80)/(studioPix.height()-18);
         }
-        names.append(name); if(g)cues+=g->name+g->subcategory+g->styleTags.join(QLatin1Char(' ')); roles.append(g?roleOf(*g):Other);
-        auto* piece=new Piece(src,id); piece->setToolTip(name); piece->setData(1,pieces.size()); piece->setData(2,ratio); sheet_->addItem(piece); pieces.append(piece);
+        names.append(name);
+        auto* piece=new Piece(src,id,crop,card); piece->setToolTip(name); piece->setData(1,pieces.size()); piece->setData(2,ratio); sheet_->addItem(piece); pieces.append(piece);
+        profiles.append({role,piece->boundingRect().width()/piece->boundingRect().height(),card});
     }
-    const auto mode=chooseMode(roles,cues); mode_=QLatin1String(modes[mode]);
-    const auto placements=compose(mode,roles);
-    for (int i=0;i<pieces.size();++i) { pieces[i]->place(placements[i]); pieces[i]->setZValue(roles[i]==Outer ? 0 : roles[i]==Bag || roles[i]==Accent ? 2 : 1); }
+    const auto placements=compose(profiles,mode_);
+    for (int i=0;i<pieces.size();++i) { pieces[i]->place(placements[i]); pieces[i]->setZValue(profiles[i].role<=Top ? 1 : 2); }
     setAccessibleDescription(names.join(QStringLiteral("、"))); sheet_->setProperty("count",int(pieces.size())); sheet_->setProperty("mode",mode_); sheet_->update();
 }
 QList<JournalLayer> EditorialFlatLay::layers() const {

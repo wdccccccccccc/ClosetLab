@@ -232,6 +232,47 @@ private slots:
         auto draft=todayOutfits(c,svc.current,{},{}).first(); QVERIFY(draft.reason.contains("上衣（现有候选与天气冲突）")&&draft.reason.contains("鞋履（库存无此类）"));
         Garment one=thick; one.id="jumpsuit"; one.category="下装"; one.subcategory="连体裤"; one.warmth="适中"; one.material="棉"; one.name="短袖连体裤"; Garment shoe; shoe.id="shoe"; shoe.category="鞋履"; c.garments={one,shoe}; auto complete=todayOutfits(c,svc.current,{},{}).first(); QCOMPARE(complete.items,(QStringList{one.id,shoe.id})); QVERIFY(!complete.name.endsWith("草稿"));
     }
+    void realFlatLay_data() {
+        QTest::addColumn<QStringList>("ids");
+        QTest::newRow("01-long-coat-shirt-trousers-loafers")<<QStringList{"exp-goods-487423","top-450259","pants-436604","shoes-11561810700"};
+        QTest::newRow("02-trench-substitute-belted-long-coat-dress-bag")<<QStringList{"exp-goods-487423","uniqlo-461505-63","bag-481610"};
+        QTest::newRow("03-knit-skirt-scarf")<<QStringList{"exp-goods-486087","skirt-453595","exp-goods-486203"};
+        QTest::newRow("04-everyday-top-trousers-cap-bag")<<QStringList{"top-483461","pants-436604","cap-478306","bag-481610"};
+        QTest::newRow("05-dress-necklace-earrings")<<QStringList{"exp-zara-00255157","N2241WOMCY_D001","E3366WOMCY_D03S"};
+        QTest::newRow("06-ring-bracelet")<<QStringList{"B4241900","B6068115"};
+        QTest::newRow("07-coat-many-accessories")<<QStringList{"exp-goods-487423","pants-476209","exp-goods-488440","exp-goods-486760","exp-goods-487802","pack-481359","shoes-11561810700"};
+    }
+    void realFlatLay() {
+        QFETCH(QStringList,ids); const QString fixture=qEnvironmentVariable("CLOSETLAB_REAL_INVENTORY"); if(fixture.isEmpty())QSKIP("Set CLOSETLAB_REAL_INVENTORY to real inventory snapshot");
+        Catalog c(fixture); EditorialFlatLay sheet(c); sheet.resize(855,615); sheet.show(); sheet.setOutfit(ids); QApplication::processEvents(); auto* v=sheet.findChild<QGraphicsView*>(); QVERIFY(v); auto* s=v->scene(); QCOMPARE(s->items().size(),ids.size());
+        const auto pageRect=s->sceneRect(); QList<QRectF> occupied; QJsonArray pieces; QHash<QString,QPointF> centers;
+        for(auto* item:s->items()){const QString id=item->data(0).toString(); auto* g=c.find(id); QVERIFY(g && ids.contains(id)); QVERIFY2(QFileInfo::exists(c.imagePath(*g)),qPrintable(id)); auto* pix=dynamic_cast<QGraphicsPixmapItem*>(item); QVERIFY(pix && !pix->pixmap().isNull()); const QRectF box=item->sceneBoundingRect(); centers[id]=box.center(); QVERIFY(pageRect.contains(box)); for(const auto& prev:occupied)QVERIFY(!prev.intersects(box)); occupied<<box;
+            const bool card=item->shape().contains(item->boundingRect().adjusted(1,1,-1,-1)); if(id=="exp-goods-486203" || id=="exp-goods-486760")QVERIFY2(card,qPrintable(id));
+            QPoint hit(-1,-1); const auto screen=v->mapFromScene(box).boundingRect().intersected(v->viewport()->rect()); for(int y=screen.top();y<=screen.bottom() && hit.x()<0;y+=2)for(int x=screen.left();x<=screen.right();x+=2)if(v->itemAt(x,y)==item){hit={x,y};break;} QVERIFY2(hit.x()>=0,qPrintable(id)); QTest::mouseClick(v->viewport(),Qt::LeftButton,{},hit); QCOMPARE(s->selectedItems(),QList<QGraphicsItem*>{item});
+            pieces.append(QJsonObject{{"id",id},{"name",g->name},{"category",g->category},{"subcategory",g->subcategory},{"originalCard",card},{"bounds",QJsonArray{box.x(),box.y(),box.width(),box.height()}}});
+        }
+        sheet.selectGarment({}); const QString tag=QString::fromLatin1(QTest::currentDataTag()); QVERIFY(sheet.grab().save(output.filePath(tag+".png"))); const auto mode=sheet.layoutMode(); const auto layers=sheet.layers(); QCOMPARE(layers.size(),ids.size()); sheet.setLayers(layers); QCOMPARE(sheet.layers(),layers); const auto studio=s->sceneRect(); const double fit=studio.width()/pageRect.width();
+        for(auto* item:s->items()){const auto id=item->data(0).toString(); const auto expected=studio.center()+(centers[id]-pageRect.center())*fit; QVERIFY2(QLineF(item->sceneBoundingRect().center(),expected).length()<5,qPrintable(id));}
+        evidence["flatLay."+tag]=QJsonObject{{"mode",mode},{"pieces",pieces}};
+    }
+    void realInventoryMatrix() {
+        const QString fixture=qEnvironmentVariable("CLOSETLAB_REAL_INVENTORY"); if(fixture.isEmpty()) QSKIP("Set CLOSETLAB_REAL_INVENTORY to a read-only copy of the real inventory");
+        Catalog c(fixture); QCOMPARE(c.garments.size(),75); TodayPage page(c);
+        auto* list=page.findChild<QListWidget*>("todayPieceList"); auto* next=page.findChild<QPushButton*>("todayNextOutfit"); auto* svc=page.findChild<WeatherService*>(); QVERIFY(list && next && svc);
+        QComboBox *sc=nullptr,*st=nullptr; for(auto* b:page.findChildren<QComboBox*>()){if(b->findText("通勤")>=0)sc=b; if(b->findText("简约")>=0)st=b;} QVERIFY(sc && st);
+        const QStringList jewelry={"耳饰","项链","戒指","手链"}; QJsonObject counts; QJsonArray rows; int total=0;
+        auto groups=[&](const QStringList& ids){QStringList ret; for(const auto& id:ids){const auto* g=c.find(id); if(!g)continue; auto group=todayAccessoryGroup(*g); if(!group.isEmpty() && !ret.contains(group))ret<<group;}return ret;};
+        for(const auto& scene:QStringList{"日常","通勤","运动","旅行","约会"}) for(const auto& style:QStringList{"不限风格","简约","复古"}) for(int t:{5,20,30}) {
+            sc->setCurrentText(scene); st->setCurrentText(style); QVERIFY(svc->manual(t,false)); page.refreshInventory(); const QString filter=style=="不限风格"?QString():style; const auto pool=todayOutfits(c,svc->current,scene,filter); QVERIFY(!pool.isEmpty());
+            for(int round=0;round<qMin(3,int(pool.size()));++round){const auto& base=pool[round]; const auto included=listed(list); QCOMPARE(core(c,included),core(c,base.items)); QStringList candidates,cards;
+                for(const auto& p:todayAccessories(c,svc->current,base,scene,filter)) candidates<<p.id;
+                for(auto* f:page.findChildren<QFrame*>("todayAccessoryCard")) cards<<f->property("garmentId").toString();
+                for(const auto& pair:QList<QPair<QString,QStringList>>{{"candidate",groups(candidates)},{"card",groups(cards)},{"included",groups(included)}}){auto gs=pair.second; bool jewel=false,large=false; for(const auto& g:gs){auto k=pair.first+":"+g; counts[k]=counts[k].toInt()+1; jewel|=jewelry.contains(g); large|=!jewelry.contains(g);} for(const auto& k:QStringList{pair.first+":anyJewelry",pair.first+":anyLarge"}) counts[k]=counts[k].toInt()+(k.endsWith("Jewelry")?jewel:large);}
+                rows.append(QJsonObject{{"scene",scene},{"style",style},{"temperature",t},{"round",round+1},{"base",QJsonArray::fromStringList(base.items)},{"candidates",QJsonArray::fromStringList(candidates)},{"cards",QJsonArray::fromStringList(cards)},{"included",QJsonArray::fromStringList(included)}}); ++total; next->click(); QCoreApplication::sendPostedEvents(nullptr,QEvent::DeferredDelete);
+            }
+        }
+        evidence["realInventoryMatrix"]=QJsonObject{{"inventory",int(c.garments.size())},{"observations",total},{"counts",counts},{"rows",rows}};
+    }
     void releaseOverlay() {
         const auto state=qEnvironmentVariable("CLOSETLAB_OVERLAY_FIXTURE");
         QDir root(temp.filePath("overlay")); QVERIFY(root.mkpath("."));
@@ -294,9 +335,10 @@ private slots:
         QVERIFY(page.findChild<QLabel*>("todayLookReason")->text().contains("未搭配外套"));
     }
     void F_ui() {
+        auto baseOnly=[](const Catalog& c,const QStringList& ids){QStringList base; for(const auto& id:ids)if(auto* g=c.find(id); g && todayAccessoryGroup(*g).isEmpty())base<<id;return base;};
         Catalog c(temp.filePath("F")); MainWindow window(c,{},true); window.show(); QVERIFY(QTest::qWaitForWindowExposed(&window));
         auto* page=window.findChild<TodayPage*>(); QVERIFY(page); auto* list=page->findChild<QListWidget*>("todayPieceList"); auto* next=page->findChild<QPushButton*>("todayNextOutfit"); auto* fav=page->findChild<QPushButton*>("todayFavoriteOutfit"); QVERIFY(list&&next&&fav);
-        auto pool=snapshot("F.initialPool",c); QVERIFY(pool.size()>1); QCOMPARE(listed(list),pool.first().items);
+        auto pool=snapshot("F.initialPool",c); QVERIFY(pool.size()>1); QCOMPARE(baseOnly(c,listed(list)),pool.first().items);
         auto* view=page->findChild<EditorialFlatLay*>()->findChild<QGraphicsView*>(); QVERIFY(view);
         QHash<QString,QSize> smallPieces;
         for(const auto size:{QSize(1100,720),QSize(1440,900)}) {
@@ -324,7 +366,7 @@ private slots:
             QCOMPARE(edit->width(),notes->width()); QCOMPARE(calendar->width(),notes->width());
             auto* scroller=page->findChild<QScrollArea*>("todayPageScroll"); scroller->verticalScrollBar()->setValue(scroller->verticalScrollBar()->maximum());
             QVERIFY(window.grab().save(output.filePath("accessories-"+suffix+".png"))); scroller->verticalScrollBar()->setValue(0);
-            QCOMPARE(listed(list),pool.first().items);
+            QCOMPARE(baseOnly(c,listed(list)),pool.first().items);
             const auto painted=view->viewport()->grab().toImage(); QJsonObject pieces;
             for(auto* item:view->scene()->items()) {
                 const QString id=item->data(0).toString(); item->hide();
@@ -347,13 +389,13 @@ private slots:
         for(int i=0;i<pool.size() && listed(list)!=first;++i) QTest::mouseClick(next,Qt::LeftButton); QCOMPARE(listed(list),first);
         auto* toggle=page->findChild<QPushButton*>("todayPieceListToggle"); QVERIFY(toggle&&list->isVisible()); QTest::mouseClick(toggle,Qt::LeftButton); auto* full=page->findChild<QListWidget*>("todayFullPieceList"); QVERIFY(full&&full->isVisible()); QCOMPARE(listed(full),listed(list)); full->window()->close();
         QComboBox *occasion=nullptr,*style=nullptr; for(auto* combo:page->findChildren<QComboBox*>()){if(combo->findText("通勤")>=0) occasion=combo; if(combo->findText("简约")>=0) style=combo;} QVERIFY(occasion&&style);
-        occasion->setCurrentText("通勤");style->setCurrentText("简约"); const auto filtered=snapshot("F.filtered",c,Weather{},"通勤","简约"); QVERIFY(!filtered.isEmpty()); QCOMPARE(listed(list),filtered.first().items);
+        occasion->setCurrentText("通勤");style->setCurrentText("简约"); const auto filtered=snapshot("F.filtered",c,Weather{},"通勤","简约"); QVERIFY(!filtered.isEmpty()); QCOMPARE(baseOnly(c,listed(list)),filtered.first().items);
         occasion->setCurrentIndex(0);style->setCurrentIndex(0); QCOMPARE(listed(list),first);
         auto* sheet=page->findChild<EditorialFlatLay*>(); auto* choices=page->findChild<QComboBox*>("todayReplacementCandidates"); auto* replace=page->findChild<QPushButton*>("todayReplacePiece"); QVERIFY(sheet&&choices&&replace);
         QString old,fresh; for(const auto& id:first){sheet->selectGarment(id); if(replace->isEnabled()&&choices->count()){old=id;fresh=choices->currentData().toString();break;}}
         QVERIFY(c.find(old)&&c.find(fresh)); QCOMPARE(c.find(old)->category,c.find(fresh)->category); QTest::mouseClick(replace,Qt::LeftButton);
         auto expected=first;expected[expected.indexOf(old)]=fresh; QCOMPARE(listed(list),expected); QVERIFY(!fav->isChecked());
-        const auto evaluated=evaluateTodayOutfit(c,Weather{},"日常",{},expected); QCOMPARE(evaluated.items,expected);
+        const auto evaluated=evaluateTodayOutfit(c,Weather{},"日常",{},expected); QCOMPARE(evaluated.items,baseOnly(c,expected));
         QCOMPARE(page->findChild<QLabel*>("todayLookReason")->toolTip(),evaluated.reason);
         evidence.insert("F.replaced",record(c,evaluated)); QSignalSpy edit(page,&TodayPage::editRequested); auto* editButton=page->findChild<QPushButton*>("todayEditOutfit"); QVERIFY(editButton); editButton->click(); QCOMPARE(edit.count(),1); QCOMPARE(edit.first().first().toStringList(),expected);
         auto piece=*c.find(fresh); piece.name="更新后单品"; QVERIFY(c.updateGarment(piece)); page->refreshInventory();

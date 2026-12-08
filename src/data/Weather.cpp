@@ -323,10 +323,16 @@ QList<AccessoryPick> todayAccessories(const Catalog& catalog,const Weather& w,co
         const auto it=std::find_if(catalog.garments.cbegin(),catalog.garments.cend(),[&](const Garment& g){return g.id==id;});
         if (it==catalog.garments.cend()) return {};
         if (!baseGarment(*it) || pieces.contains(&*it)) continue;
-        pieces<<&*it; baseCategories.insert(it->category); contexts.append(it->styleTags);
+        pieces<<&*it; baseCategories.insert(role(*it)); contexts.append(it->styleTags);
     }
     if (!baseCategories.contains("连衣裙") && !(baseCategories.contains("上衣") && baseCategories.contains("下装"))) return {};
     contexts.append(scene); contexts.append(style);
+    QString tops;
+    for (const auto* p:pieces) if (role(*p)=="上衣" || role(*p)=="连衣裙") tops+=p->name+" "+p->subcategory+" ";
+    const bool highNeck=tops.contains("高领") || tops.contains("立领") || tops.contains("连帽");
+    const bool openNeck=!highNeck && (tops.contains("V领",Qt::CaseInsensitive) || tops.contains("吊带") || tops.contains("一字领") || tops.contains("背心") || tops.contains("方领"));
+    const bool bareWrist=!baseCategories.contains("外套") && (tops.contains("吊带") || tops.contains("背心") || tops.contains("短袖") || tops.contains("无袖") || tops.contains("T 恤"));
+    const bool athletic=scene=="运动" || style=="运动";
     const auto c=w.conditions(); QList<AccessoryPick> result;
     for (const auto& g:catalog.garments) {
         const QString group=todayAccessoryGroup(g), type=g.name+" "+g.subcategory;
@@ -343,6 +349,17 @@ QList<AccessoryPick> todayAccessories(const Catalog& catalog,const Weather& w,co
             (style=="简约" && g.styleTags.contains("极繁")) || (style=="极繁" && g.styleTags.contains("简约"))) continue;
         int score=0; QStringList why;
         auto add=[&](int n,const QString& reason){score+=n; why<<reason;};
+        const bool jewelry=group=="项链" || group=="耳饰" || group=="手链" || group=="戒指" || group=="首饰";
+        if (jewelry) {
+            if (athletic || (group=="项链" && highNeck)) continue;
+            if (group=="项链" && openNeck) add(7,"敞开的领口留出了项链的位置");
+            else if (group=="耳饰" && highNeck) add(6,"领口已有层次，用耳饰点缀");
+            else if (group=="手链" && bareWrist && !c.cold) add(6,"露腕上装适合手链");
+            else if (scene=="约会") add(5,"约会搭配可用"+group+"作点缀");
+            else if ((group=="耳饰" || group=="戒指") && (scene=="通勤" || scene=="日常" || style=="简约")) add(4,"不叠加衣物层次，用"+group+"点缀");
+        } else if (group=="包袋" && (scene=="通勤" || scene=="旅行" || scene=="日常")) {
+            add(scene=="日常"?4:6,scene+"外出可搭配随身包袋");
+        } else if (group=="帽子" && !c.cold && (scene=="旅行" || athletic)) add(5,"户外行程可选帽子");
         if (fit.style>0) add(5,fit.styleWhy);
         for (const auto& pref:QStringList{scene,style}) if (!pref.isEmpty() && g.styleTags.contains(pref)) add(4,"已标注："+pref);
         for (const auto& label:QStringList{"日常","旅行","约会","聚会","户外"})
@@ -366,7 +383,12 @@ QList<AccessoryPick> todayAccessories(const Catalog& catalog,const Weather& w,co
         if (g.source==Garment::Source::Personal) score+=100;
         why.removeDuplicates(); result.append(AccessoryPick{g.id,group,why.mid(0,2).join(" · "),score});
     }
-    std::sort(result.begin(),result.end(),[](const AccessoryPick& a,const AccessoryPick& b){return a.score!=b.score?a.score>b.score:a.id<b.id;});
+    const auto rotation=qHash(base.items.join('|')+scene+style+QDate::currentDate().toString(Qt::ISODate),0);
+    std::sort(result.begin(),result.end(),[rotation](const AccessoryPick& a,const AccessoryPick& b){
+        if (a.score!=b.score) return a.score>b.score;
+        const auto ha=qHash(a.id,rotation), hb=qHash(b.id,rotation);
+        return ha!=hb?ha<hb:a.id<b.id;
+    });
     return result;
 }
 

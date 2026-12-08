@@ -141,7 +141,8 @@ bool outfits(MainWindow& window, QWidget* today, const Catalog& catalog, const Q
     QStringList listed;
     for (int i=0;i<pieces->count();++i) listed << pieces->item(i)->data(Qt::UserRole).toString();
     auto* view=sheet->findChild<QGraphicsView*>();
-    if (!check(view && view->scene() && listed==pool.first().items,"incomplete default Today outfit list")) return false;
+    auto matches=[&](const QStringList& ids,const Outfit& base){QStringList clothing,extras; for(const auto& id:ids){const auto* g=catalog.find(id); if(!g)return false; (todayAccessoryGroup(*g).isEmpty()?clothing:extras)<<id;} if(clothing!=base.items || extras.size()>1)return false; if(extras.isEmpty())return true; const auto ranked=todayAccessories(catalog,Weather{},base,"日常",{}); for(const auto& p:ranked)if(p.id==extras.first() && QStringList{"包袋","围巾","帽子","手套"}.contains(p.group))return true;return false;};
+    if (!check(view && view->scene() && matches(listed,pool.first()),"incomplete default Today outfit list")) return false;
     QStringList displayed;
     for (auto* item : view->scene()->items()) if (!item->data(0).toString().isEmpty()) displayed << item->data(0).toString();
     listed.sort(); displayed.sort();
@@ -158,7 +159,7 @@ bool outfits(MainWindow& window, QWidget* today, const Catalog& catalog, const Q
         seen << images;
         QStringList ids;
         for (int row=0;row<pieces->count();++row) ids << pieces->item(row)->data(Qt::UserRole).toString();
-        if (!check(ids==pool[i].items,"next outfit diverges from generated pool")) return false;
+        if (!check(matches(ids,pool[i]),"next outfit diverges from generated pool")) return false;
         if (!save(window, out, QString("Today-outfit-%1").arg(i + 1))) return false;
     }
     return true;
@@ -274,7 +275,13 @@ bool accessories(MainWindow& window, TodayPage* today, const Catalog& catalog, c
     if (!check(list && sheet && next && fav && name && info && image,"missing integrated accessory controls")) return false;
     const auto count=todayOutfits(catalog,Weather{},"日常",{}).size();
     for(int n=0;n<count;++n){
-        for(int row=0;row<list->count();++row){const auto id=list->item(row)->data(Qt::UserRole).toString(); const auto* g=catalog.find(id); if(!g || g->category!="配饰") continue;
+        QString added;
+        for(auto* tile:today->findChildren<QFrame*>("todayAccessoryCard")) {
+            auto id=tile->property("garmentId").toString(); const auto* g=catalog.find(id);
+            auto* toggle=tile->findChild<QAbstractButton*>("todayAccessoryToggle");
+            if(g && g->category=="配饰" && toggle && !toggle->isChecked()){QTest::mouseClick(toggle,Qt::LeftButton); added=id; break;}
+        }
+        for(int row=0;row<list->count();++row){const auto id=list->item(row)->data(Qt::UserRole).toString(); const auto* g=catalog.find(id); if(id!=added || !g || g->category!="配饰") continue;
             sheet->selectGarment(id); if(!check(fav->isVisible() && info->isVisible() && name->text()==g->name && !image->pixmap().isNull(),"accessory not inspected inside outfit")) return false;
             QTest::mouseClick(fav,Qt::LeftButton); return check(QSettings().value("today/favoriteAccessoryIds").toStringList().contains(id),"accessory favorite not persisted") && save(window,out,"Today-accessories");
         }
