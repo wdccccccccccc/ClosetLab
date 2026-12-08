@@ -44,6 +44,8 @@ QString todayAccessoryGroup(const Garment&);
 struct AccessoryPick { QString id, group, reason; int score; };
 using TodayAccessory = AccessoryPick;
 QList<AccessoryPick> todayAccessories(const Catalog&, const Weather&, const Outfit& base, const QString& scene, const QString& style);
+enum class TodayFit { Strict, Weak, Styling, Excluded };
+TodayFit todayFit(const Garment&, const Weather&, QString* normalizedRole=nullptr);
 QList<Outfit> todayOutfits(const Catalog&, const Weather&, const QString& scene, const QString& style);
 Outfit evaluateTodayOutfit(const Catalog&, const Weather&, const QString& scene, const QString& style, const QStringList& ids);
 Outfit todayPersonalOutfit(const Catalog&, const Weather&, const QString& scene, const QString& style, int variant = 0);

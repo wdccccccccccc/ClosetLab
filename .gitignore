@@ -8,4 +8,5 @@ CMakeUserPresets.json
 /.screenshots/
 /穿搭参考/
 /.local-looks/
+/reports/inspiration-local/
 __pycache__/

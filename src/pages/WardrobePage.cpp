@@ -2,6 +2,8 @@
 #include "data/Weather.h"
 
 #include <QComboBox>
+#include <QCheckBox>
+#include <QScreen>
 #include <QMessageBox>
 #include <QAbstractItemView>
 #include <QMouseEvent>
@@ -64,6 +66,47 @@ QStringList selected(QComboBox* box) {
     for(int i=1;i<box->count();++i) if(box->itemData(i,Qt::CheckStateRole).toInt()==Qt::Checked || box->currentIndex()==i) result<<box->itemData(i).toString();
     return result;
 }
+class CheckFilterCombo : public QComboBox {
+public:
+    std::function<void()> selectionChanged;
+    void showPopup() override {
+        auto* popup = new QFrame(this, Qt::Popup);
+        popup->setAttribute(Qt::WA_DeleteOnClose);
+        auto* layout = new QVBoxLayout(popup);
+        auto* scroll = new QScrollArea;
+        scroll->setWidgetResizable(true);
+        auto* rows = new QWidget;
+        auto* list = new QVBoxLayout(rows);
+        list->setContentsMargins(4,4,4,4);
+        const auto values = selected(this);
+        for (int i=1; i<count(); ++i) {
+            auto* check = new QCheckBox(itemText(i));
+            check->setChecked(values.contains(itemData(i).toString()));
+            list->addWidget(check);
+            connect(check,&QCheckBox::toggled,this,[this,i](bool checked){
+                const QSignalBlocker block(this);
+                if (currentIndex()>0) setItemData(currentIndex(),Qt::Checked,Qt::CheckStateRole);
+                setCurrentIndex(0);
+                setItemData(i,checked?Qt::Checked:Qt::Unchecked,Qt::CheckStateRole);
+                const auto n=selected(this).size();
+                setItemText(0,n?QString("已选 %1 项").arg(n):property("allText").toString());
+                selectionChanged();
+            });
+        }
+        scroll->setWidget(rows);
+        layout->addWidget(scroll);
+        auto* done = new QPushButton("完成");
+        layout->addWidget(done);
+        connect(done,&QPushButton::clicked,popup,&QWidget::close);
+        const QRect bounds=screen()->availableGeometry();
+        popup->resize(qMin(bounds.width(),qMax(width(),rows->sizeHint().width()+48)),
+                      qMin(bounds.height(),qMin(320,rows->sizeHint().height()+done->sizeHint().height()+40)));
+        QPoint pos=mapToGlobal(QPoint(0,height()));
+        if(pos.y()+popup->height()>bounds.bottom()+1) pos.setY(mapToGlobal(QPoint()).y()-popup->height());
+        popup->move(qBound(bounds.left(),pos.x(),bounds.right()-popup->width()+1),qMax(bounds.top(),pos.y()));
+        popup->show();
+    }
+};
 bool intersects(const QStringList& filter, const QStringList& values) {
     if (filter.isEmpty()) return true;
     if (values.isEmpty()) return filter.contains(QString());
@@ -98,8 +141,8 @@ WardrobePage::WardrobePage(Catalog& catalog, QWidget* parent)
     search_->setClearButtonEnabled(true);
     search_->setPlaceholderText(QStringLiteral("搜索名称、货号、颜色、分类或品牌，可用空格组合"));
     filters->addWidget(search_, 1);
-    auto combo = [](QHBoxLayout* row, const char* name, const QString& first) {
-        auto* box = new QComboBox;
+    auto combo = [](QHBoxLayout* row, const char* name, const QString& first, QComboBox* box = nullptr) {
+        if (!box) box = new QComboBox;
         box->setObjectName(name);
         box->addItem(first);
         row->addWidget(box);
@@ -109,8 +152,13 @@ WardrobePage::WardrobePage(Catalog& catalog, QWidget* parent)
     subcategory_ = combo(filters, "wardrobeSubcategory", "全部子类");
     page->addLayout(filters);
     auto* details = new QHBoxLayout;
-    brand_ = combo(details, "wardrobeBrand", "全部品牌");
-    color_ = combo(details, "wardrobeColor", "全部颜色");
+    auto checkCombo = [&](const char* name,const QString& first) {
+        auto* box = new CheckFilterCombo;
+        box->selectionChanged = [this]{ firstPage(); };
+        return combo(details,name,first,box);
+    };
+    brand_ = checkCombo("wardrobeBrand", "全部品牌");
+    color_ = checkCombo("wardrobeColor", "全部颜色");
     auto multi = [&](const char* name, const QString& title) {
         auto* box = new QToolButton(this);
         box->setObjectName(name); box->setProperty("title",title); box->setText(title);
@@ -155,7 +203,7 @@ WardrobePage::WardrobePage(Catalog& catalog, QWidget* parent)
     connect(category_, &QComboBox::currentIndexChanged, this, [this] { populateFilters(); firstPage(); });
     for (auto* box : {brand_, color_, subcategory_, sort_, pageSize_})
         connect(box, &QComboBox::currentIndexChanged, this, &WardrobePage::firstPage);
-    for(auto* box:{category_,subcategory_,brand_,color_}) { box->view()->viewport()->installEventFilter(this); box->view()->installEventFilter(this); }
+    for(auto* box:{category_,subcategory_}) { box->view()->viewport()->installEventFilter(this); box->view()->installEventFilter(this); }
     scroll_->viewport()->installEventFilter(this);
     refresh();
 }
@@ -189,7 +237,9 @@ void WardrobePage::populateFilters() {
         }
         box->setCurrentIndex(active.isValid()?qMax(0,box->findData(active)):0);
         const auto count=selected(box).size();
-        box->setItemText(0,count?QString("已选 %1 项").arg(count):QString("%1 (%2)").arg(box->property("title").toString()).arg(catalog_.garments.size()));
+        const auto allText=QString("%1 (%2)").arg(box->property("title").toString()).arg(catalog_.garments.size());
+        box->setProperty("allText",allText);
+        box->setItemText(0,count?QString("已选 %1 项").arg(count):allText);
     }
     for (auto* box : {season_,material_,style_,warmth_,source_}) {
         const auto oldSelection = selected(box); box->menu()->clear();
@@ -327,7 +377,7 @@ void WardrobePage::editGarment(QString editId) {
 }
 
 bool WardrobePage::eventFilter(QObject* watched, QEvent* event) {
-    if(event->type()==QEvent::MouseButtonRelease || event->type()==QEvent::KeyPress) for(auto* box:{category_,subcategory_,brand_,color_}) {
+    if(event->type()==QEvent::MouseButtonRelease || event->type()==QEvent::KeyPress) for(auto* box:{category_,subcategory_}) {
         int row=-1;
         if(watched==box->view()->viewport() && event->type()==QEvent::MouseButtonRelease) row=box->view()->indexAt(static_cast<QMouseEvent*>(event)->position().toPoint()).row();
         if(watched==box->view() && event->type()==QEvent::KeyPress && static_cast<QKeyEvent*>(event)->key()==Qt::Key_Space) row=box->view()->currentIndex().row();

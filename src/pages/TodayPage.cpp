@@ -300,7 +300,7 @@ void TodayPage::refresh() {
     shape_->setText(fits.isEmpty()?QString("未记录版型，无法判断。"):"版型线索："+fits.mid(0,3).join("、"));
     scene_->setText(matches.isEmpty()?occasion_->currentText()+" · 未找到对应单品标签。":occasion_->currentText()+" · "+matches.first()+"有对应标签。");
     QString weatherLine, missingLine;
-    for(auto line:displayed_.reason.split('\n',Qt::SkipEmptyParts)){line=line.trimmed(); if(line.startsWith("缺少："))missingLine=line; else if(weatherLine.isEmpty())weatherLine=line.startsWith("天气：")?line.mid(3):line;}
+    for(auto line:displayed_.reason.split('\n',Qt::SkipEmptyParts)){line=line.trimmed(); if(line.startsWith("缺少：") || line.startsWith("天气防护：")){if(!missingLine.isEmpty())missingLine+='\n'; missingLine+=line;} else if(weatherLine.isEmpty())weatherLine=line.startsWith("天气：")?line.mid(3):line;}
     reason_->setText(weatherLine.isEmpty()?(weather_.current.valid?QString("体感 %1°C；单品适配依据未提供。").arg(weather_.current.feels):QString("天气未知，暂不判断适配。")):weatherLine); reason_->setToolTip(displayed_.reason);
     missing_->setText(missingLine.isEmpty()?(ids_.isEmpty()?QString("缺少：暂无可用单品"):QString("缺少：无（必需类别已覆盖）")):missingLine); missing_->setToolTip(displayed_.reason);
     origin_->setText(QString("来源：%1").arg(ids_.isEmpty()?QString("暂无组合"):personal==ids_.size()?QString("个人衣橱"):personal?QString("个人衣橱 %1 件 · 内置示例 %2 件").arg(personal).arg(ids_.size()-personal):QString("内置示例衣物")));

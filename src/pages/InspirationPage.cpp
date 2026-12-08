@@ -64,9 +64,9 @@ public:
             full_->setAlignment(Qt::AlignCenter);
             full_->setAttribute(Qt::WA_TransparentForMouseEvents);
         }
-        if (!thumbnail && (test || look.review == "local-research")) {
-            auto* badge = new QLabel(test ? QStringLiteral("测试图片") : QStringLiteral("本地研究 · 权利待核验"), this);
-            badge->setObjectName(test ? "inspirationTestBadge" : "inspirationResearchBadge");
+        if (!thumbnail && test) {
+            auto* badge = new QLabel(QStringLiteral("测试图片"), this);
+            badge->setObjectName("inspirationTestBadge");
             badge->setStyleSheet("background:#404637;color:white;padding:3px 7px;border-radius:2px;");
             badge->adjustSize();
             badge->move(8, 8);
@@ -185,9 +185,9 @@ void InspirationPage::rebuild() {
         auto* card = new QFrame; card->setObjectName("card"); auto* box = new QVBoxLayout(card);
         box->setContentsMargins(6,6,6,8); box->setSpacing(6);
         auto* photo = new Photo(look,catalog_.testMode(),true); photo->setObjectName("inspirationCard_"+look.id); box->addWidget(photo);
-        if (catalog_.testMode() || look.review == "local-research") {
-            auto* badge = new QLabel(catalog_.testMode() ? "测试图片" : "本地研究 · 权利待核验", card);
-            badge->setObjectName(catalog_.testMode() ? "inspirationTestBadge" : "inspirationResearchBadge");
+        if (catalog_.testMode()) {
+            auto* badge = new QLabel("测试图片", card);
+            badge->setObjectName("inspirationTestBadge");
             badge->setStyleSheet("background:#404637;color:white;padding:3px 7px;border-radius:2px;");
             box->addWidget(badge, 0, Qt::AlignLeft);
         }
@@ -255,7 +255,6 @@ void InspirationPage::showDetail(const QString& id) {
         if (!item.wearing.isEmpty()) itemBox->addWidget(label("穿法："+item.wearing));
         box->addWidget(card);
     }
-    box->addWidget(label("影像来源与署名","sectionTitle")); field("摄影",look->photographer); field("发布者",look->publisher); field("来源",look->source); field("署名",look->attribution);
     auto* transfer = button("用我的衣服搭一套","inspirationTransfer"); box->addWidget(transfer,0,Qt::AlignLeft);
     auto* notice = label("仅传递造型及单品编号，不会生成搭配或添加到衣橱。","inspirationTransferNotice"); box->addWidget(notice);
     connect(transfer,&QPushButton::clicked,this,[this,id,look,notice]{ LookTransfer payload; payload.lookId=id; for (const auto& item : look->items) payload.itemIds.append(item.id);

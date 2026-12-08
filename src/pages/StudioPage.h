@@ -18,6 +18,7 @@ class StudioPage final : public QWidget {
 public:
     explicit StudioPage(const Catalog& catalog, QWidget* parent = nullptr);
     ~StudioPage() override;
+    void setCalendarEditMode(bool active);
     void loadOutfit(const QStringList& ids);
     QList<JournalLayer> composition() const;
     bool restoreRecord(const JournalRecord& record);
@@ -31,6 +32,8 @@ public slots:
 
 private:
     bool replaceCanvas(const QList<JournalLayer>& layers, const QString& id);
+    QPushButton* calendarButton_;
+    bool calendarEditMode_ = false;
     QString editingId_;
     QList<JournalLayer> baseline_;
     void refreshLibrary();

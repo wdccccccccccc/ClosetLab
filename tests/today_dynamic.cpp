@@ -3,6 +3,8 @@
 #include "widgets/EditorialFlatLay.h"
 #include <QtTest>
 #include <QComboBox>
+#include <QButtonGroup>
+#include <QStackedWidget>
 #include <QDir>
 #include <QFileInfo>
 #include <QGraphicsItem>
@@ -61,6 +63,18 @@ private slots:
         QSettings::setDefaultFormat(QSettings::IniFormat); QSettings::setPath(QSettings::IniFormat,QSettings::UserScope,temp.path());
         qApp->setStyle("Fusion"); QFile css(":/styles/main.qss"); QVERIFY(css.open(QIODevice::ReadOnly)); qApp->setStyleSheet(QString::fromUtf8(css.readAll()));
     }
+    void sidebarAcrossPages() {
+        Catalog c(temp.filePath("sidebar")); MainWindow window(c,temp.filePath("looks"),true);
+        window.resize(1100,720); window.show();
+        auto* rail=window.findChild<QWidget*>("rail"); QVERIFY(rail);
+        auto* group=rail->findChild<QButtonGroup*>(); auto* pages=window.findChild<QStackedWidget*>(); QVERIFY(group && pages);
+        for(int i : {0,1,2,3,4,5,0}) {
+            auto* button=group->button(i); QVERIFY(button && button->isVisible());
+            QTest::mouseClick(button,Qt::LeftButton); QTRY_COMPARE(pages->currentIndex(),i);
+            QCOMPARE(group->checkedId(),i); QCOMPARE(rail->width(),220);
+            QCOMPARE(window.childAt(button->mapTo(&window,button->rect().center())),button);
+        }
+    }
     void A_baseline() {
         Catalog c(temp.filePath("A")); QCOMPARE(c.garments.size(),75); auto pool=snapshot("A.generated",c); QVERIFY(pool.size()>1);
         QJsonArray presets; for(const auto& o:c.outfits) presets.append(record(c,o)); evidence.insert("A.catalogPresets",presets);
@@ -110,7 +124,28 @@ private slots:
         WeatherService svc;
         for(int t:{20,30}) { QVERIFY(svc.manual(t,false)); auto o=snapshot(QString("G.weak.%1").arg(t),c,svc.current).first(); QVERIFY(o.items.contains(wool)&&o.items.contains(pants)); QVERIFY(o.reason.contains("弱匹配")&&!o.reason.contains("保暖")); }
         auto thin=add(c,"上衣乙","上衣","夏","轻薄","羊毛"); QVERIFY(snapshot("G.thinWool",c,svc.current).first().items.contains(thin));
-        QVERIFY(svc.manual(5,true)); auto cold=snapshot("G.freezingRain",c,svc.current).first(); QVERIFY(cold.items.isEmpty()); QVERIFY(cold.reason.contains("鞋履")&&cold.reason.contains("外套"));
+        QVERIFY(svc.manual(5,true)); auto cold=snapshot("G.freezingRain",c,svc.current).first(); QVERIFY(cold.items.contains(wool)&&cold.items.contains(pants)&&cold.items.contains(shoes)&&!cold.items.contains(thin)); QVERIFY(!cold.name.endsWith("草稿")&&cold.reason.contains("鞋履未确认防水")&&cold.reason.contains("外套保暖依据不足"));
+    }
+    void completeBeforeFragment() {
+        Catalog c(temp.filePath("priority")); QVERIFY(c.setExamplesHidden(Catalog::Examples::All,true));
+        auto top=add(c,"贴身打底","上衣","四季","适中","棉"), dress=add(c,"连衣裙","连衣裙","春秋","适中","棉"), shoes=add(c,"鞋","鞋履","四季","未知",""), coat=add(c,"厚外套","外套","冬","厚实","羽绒");
+        WeatherService svc; QVERIFY(svc.manual(10,false)); for(const auto& o:snapshot("K.complete",c,svc.current)) QVERIFY(o.items.contains(dress)&&o.items.contains(shoes)&&!o.name.endsWith("草稿"));
+        auto pants=add(c,"长裤","下装","四季","适中","棉"); auto layered=evaluateTodayOutfit(c,svc.current,{},{},{top,pants,shoes,coat}); QVERIFY(!layered.name.endsWith("草稿"));
+        QVERIFY(svc.manual(34,true)); for(const auto& o:snapshot("K.hotRain",c,svc.current)) QVERIFY(!o.items.contains(coat)&&o.reason.contains("鞋履未确认防水"));
+        c.garments.removeIf([&](const Garment& g){return g.id!=coat;}); Garment thick=c.garments.first(); thick.id="heavy-top"; thick.category="上衣"; c.garments.append(thick);
+        auto draft=todayOutfits(c,svc.current,{},{}).first(); QVERIFY(draft.reason.contains("上衣（现有候选与天气冲突）")&&draft.reason.contains("鞋履（库存无此类）"));
+        Garment one=thick; one.id="jumpsuit"; one.category="下装"; one.subcategory="连体裤"; one.warmth="适中"; one.material="棉"; one.name="短袖连体裤"; Garment shoe; shoe.id="shoe"; shoe.category="鞋履"; c.garments={one,shoe}; auto complete=todayOutfits(c,svc.current,{},{}).first(); QCOMPARE(complete.items,(QStringList{one.id,shoe.id})); QVERIFY(!complete.name.endsWith("草稿"));
+    }
+    void releaseOverlay() {
+        const auto state=qEnvironmentVariable("CLOSETLAB_OVERLAY_FIXTURE"); if(state.isEmpty()) QSKIP("No isolated examples.json fixture supplied");
+        QDir root(temp.filePath("overlay")); QVERIFY(root.mkpath(".")); QVERIFY(QFile::copy(state,root.filePath("examples.json")));
+        QFile f(root.filePath("examples.json")); QVERIFY(f.open(QIODevice::ReadOnly)); const auto edits=QJsonDocument::fromJson(f.readAll()).object()["edits"].toObject(); QCOMPARE(edits.size(),23);
+        Catalog c(root.path()); QCOMPARE(c.garments.size(),75); for(auto it=edits.begin();it!=edits.end();++it){auto* g=c.find(it.key()); QVERIFY(g); const auto expected=it.value().toObject(); QCOMPARE(g->category,expected["category"].toString()); QCOMPARE(g->warmth,expected["warmth"].toString()); QCOMPARE(g->subcategory,expected["subcategory"].toString());}
+        WeatherService svc; QJsonObject audit;
+        for(int t:{10,20,34,-8}) { QVERIFY(svc.manual(t,t==20)); QJsonObject counts; for(const auto& g:c.garments){QString slot; auto fit=todayFit(g,svc.current,&slot); if(slot.isEmpty())continue; auto n=counts[slot].toObject(); if(n.isEmpty()) n=QJsonObject{{"strict",0},{"weak",0},{"styling",0},{"excluded",0}}; const QString key=QStringList{"strict","weak","styling","excluded"}.at(int(fit)); n[key]=n[key].toInt()+1; counts[slot]=n;}
+            auto pool=todayOutfits(c,svc.current,"日常",{}); QVERIFY(!pool.isEmpty()); for(const auto& o:pool){QSet<QString> roles;for(const auto& id:o.items){auto* g=c.find(id);QVERIFY(g);QString slot; QVERIFY(todayFit(*g,svc.current,&slot)!=TodayFit::Excluded);roles.insert(slot);} QVERIFY(roles.contains("鞋履")&&(roles.contains("连衣裙")||(roles.contains("上衣")&&roles.contains("下装"))));}
+            audit[QString::number(t)]=QJsonObject{{"roleCounts",counts},{"first",record(c,pool.first())}};
+        } evidence["releaseOverlay75x23"]=audit;
     }
     void completenessByRole() {
         Catalog c(temp.filePath("H")); c.garments.clear(); Garment a; a.id="a"; a.name="单品"; a.category="上衣"; Garment z=a; z.id="z"; z.warmth="适中"; c.garments={a,z};
@@ -154,7 +189,7 @@ private slots:
             }
             const QRect flat=rect(page->findChild<QWidget*>("todayFlatLay")), reason=rect(page->findChild<QWidget*>("todayLookReason"));
             auto* notes=page->findChild<QWidget*>("todayNotes"); QVERIFY(!notes->findChild<QScrollArea*>()); QVERIFY(qAbs(flat.height()-qRound(flat.width()*405./500))<=4); QVERIFY(qAbs(3*flat.width()-5*notes->width())<=4);
-            const auto* rail=window.findChild<QWidget*>("rail"); QVERIFY(rail); QVERIFY(qAbs(rail->width()-qRound(size.width()*.15))<=1);
+            const auto* rail=window.findChild<QWidget*>("rail"); QVERIFY(rail); QCOMPARE(rail->width(),220);
             auto* card=page->findChild<QWidget*>("todayFlatLay")->parentWidget();
             auto* accessories=page->findChild<QWidget*>("todayAccessorySection");
             auto gap=[](int end,int start){const int distance=start-end-1; return distance>=12 && distance<=16;};

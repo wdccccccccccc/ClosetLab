@@ -126,15 +126,18 @@ QString todayAccessoryGroup(const Garment& g) {
 }
 
 namespace {
-bool baseGarment(const Garment& g) {
-    return g.category=="上衣" || g.category=="下装" || g.category=="连衣裙" || g.category=="鞋履" || g.category=="外套";
-}
-struct Choice { const Garment* g; int score; QStringList why; };
-QString role(const Garment& g, const Weather& w) {
-    const QString type=g.name+g.subcategory;
-    if (g.category=="上衣" && w.conditions().cold && (type.contains("打底") || type.contains("贴身") || type.contains("内衣") || g.styleTags.contains("内层"))) return "内层";
+QString role(const Garment& g) {
+    if (g.category=="连体" || g.category=="连体裤" || g.category=="连体衣" || ((g.category=="上衣" || g.category=="下装") && ((g.name+g.subcategory).contains("连体裤") || g.subcategory=="连体衣"))) return "连衣裙";
     return g.category;
 }
+bool baseGarment(const Garment& g) {
+    static const QStringList roles{"上衣","下装","连衣裙","鞋履","外套"}; return roles.contains(role(g));
+}
+bool underlayer(const Garment& g) {
+    const QString type=g.name+g.subcategory;
+    return role(g)=="上衣" && (type.contains("打底") || type.contains("贴身") || type.contains("内衣") || g.styleTags.contains("内层"));
+}
+struct Choice { const Garment* g; int score; QStringList why; int tier=0; };
 bool known(const QString& s) { return !s.trimmed().isEmpty() && s!="未知" && s!="未标注"; }
 bool styleTag(const QString& tag) {
     static const QStringList styles{"简约","休闲","复古","运动","正式","商务","通勤","优雅","街头","极繁"};
@@ -142,30 +145,33 @@ bool styleTag(const QString& tag) {
 }
 std::optional<Choice> assess(const Garment& g,const Weather& w,const QString& scene,const QString& style) {
     const auto [hot,cold,freezing,swing,windy,rainLikely,rain]=w.conditions();
-    const auto slot=role(g,w);
+    const auto slot=role(g);
     const QString type=g.name+g.subcategory;
-    const bool insulated=g.warmth=="厚实" || g.material.contains("羽绒") || g.material.contains("抓绒") || type.contains("棉服");
+    const bool insulated=g.warmth=="厚实" || g.material.contains("羽绒") || g.material.contains("抓绒") || type.contains("羽绒") || type.contains("抓绒") || type.contains("棉服");
     const bool light=g.warmth=="轻薄", medium=g.warmth=="适中";
     const bool summer=g.season.contains("夏") || g.material.contains("麻") || type.contains("短袖");
     const bool winter=g.season.contains("冬"), mild=g.season.contains("春") || g.season.contains("秋"), all=g.season.contains("四季");
     const bool shell=g.styleTags.contains("防风") || g.material.contains("防风") || type.contains("防风");
     const bool waterproof=g.styleTags.contains("防水") || g.material.contains("防水") || type.contains("雨衣") || type.contains("雨靴");
     if (!baseGarment(g)) return {};
-    if (rain && (slot=="外套" || slot=="鞋履") && !waterproof) return {};
-    if (slot=="外套" && ((windy && !shell) || (cold && !insulated && !(freezing && shell)) || (swing && !cold && !light && !medium && !shell))) return {};
-    const bool core=slot=="上衣" || slot=="下装" || slot=="连衣裙";
-    const bool weak=w.valid && core && !cold && !insulated && !known(g.season) && !known(g.warmth) && !summer;
-    if (core || slot=="外套") {
-        if (hot && (insulated || (!weak && !summer && !light && !all && slot!="外套"))) return {};
-        if (cold && slot!="外套" && (light || (!insulated && !winter && !(slot=="下装" && all)))) return {};
-        if (freezing && (slot=="连衣裙" || (slot=="上衣" && !insulated))) return {};
-        if (w.valid && !hot && !cold && slot!="外套" && (insulated || (!mild && winter) || (!weak && !all && !mild && !medium && !light && !summer))) return {};
-    }
+    const bool clothing=slot!="鞋履";
+    const bool exposed=type.contains("短裤") || type.contains("短裙") || type.contains("吊带") || type.contains("无袖") || type.contains("凉鞋") || type.contains("拖鞋");
+    if ((hot && clothing && insulated) || (freezing && !underlayer(g) && (exposed || (summer && light && !winter && !all)))) return {};
     Choice c{&g,g.source==Garment::Source::Personal?28:0,{}};
-    const bool clothing=core || slot=="内层" || slot=="外套";
+    if (w.valid && clothing) {
+        const bool suited=hot?(summer || light || all):cold?(insulated || winter || (slot=="下装" && all) || underlayer(g)):
+            (!insulated && (all || mild || medium || light || summer));
+        if (!suited) {
+            const bool weak=!known(g.season) && !known(g.warmth);
+            c.tier=weak?1:2; c.why<<slot+(weak?"季节与厚薄未标注，仅弱匹配":cold && slot=="上衣"?"作内搭，需搭配保暖外层":"作造型回退，天气适配有限");
+        }
+    }
+    if (rain && (slot=="外套" || slot=="鞋履") && !waterproof) { c.tier=qMax(c.tier,1); c.why<<slot+"未确认防水"; }
+    if (slot=="外套" && windy && !shell) { c.tier=qMax(c.tier,1); c.why<<"外套未确认防风"; }
+    if (slot=="外套" && cold && !insulated) { c.tier=qMax(c.tier,1); c.why<<"外套保暖依据不足"; }
+    if (slot=="外套" && swing && !cold && !light && !medium && !shell) c.tier=qMax(c.tier,1);
     c.score+=known(g.material)+known(g.color)+std::any_of(g.styleTags.begin(),g.styleTags.end(),styleTag);
     if (clothing) c.score+=known(g.season)+known(g.warmth);
-    if (weak) { c.score-=12; c.why<<slot+"季节与厚薄未标注，仅弱匹配"; }
     if ((hot && summer) || (cold && winter) || (w.valid && !hot && !cold && mild)) c.score+=8;
     if ((cold && insulated) || (hot && light) || (w.valid && !hot && !cold && medium) || (swing && light && slot=="外套")) c.score+=10;
     if ((hot && g.material.contains("麻")) || (cold && insulated && !g.material.isEmpty())) { c.score+=5; c.why<<"材质："+g.material; }
@@ -209,34 +215,39 @@ Coordination coordinate(const Garment& g,const QList<const Garment*>& selected) 
     }
     return fit;
 }
-struct Rated { Outfit outfit; int score=0; QStringList core; };
-Rated evaluate(const QList<const Garment*>& selected,const Weather& w,const QString& scene,const QString& style) {
+struct Rated { Outfit outfit; int score=0, fallback=0, styling=0; bool complete=false; QStringList core; };
+Rated evaluate(const Catalog& catalog,const QList<const Garment*>& selected,const Weather& w,const QString& scene,const QString& style) {
     Rated result; auto& o=result.outfit; o.scene=scene.isEmpty()?QString("日常"):scene;
     const auto c=w.conditions(); QStringList covered, evidence, missing, requested{"上衣","下装","鞋履"};
-    if (c.freezing) requested.prepend("内层");
-    if (c.cold || c.rain || c.windy || c.swing) requested<<"外套";
+    int tops=0;
     int personal=0; QString anchor, colorWhy, styleWhy; QList<const Garment*> earlier;
     for (const auto* g:selected) {
         o.items<<g->id; personal+=g->source==Garment::Source::Personal;
-        const auto slot=role(*g,w);
+        const auto slot=role(*g); covered<<slot; if (slot=="连衣裙") covered<<"上衣"<<"下装";
+        tops+=slot=="上衣" || slot=="连衣裙";
         if (slot=="连衣裙" || slot=="上衣" || slot=="下装") { result.core<<g->id; if (anchor.isEmpty()) anchor=g->name; }
         const auto match=assess(*g,w,scene,style);
         if (match) {
-            covered<<slot; if (slot=="连衣裙") covered<<"上衣"<<"下装";
+            result.fallback+=match->tier>0; result.styling+=match->tier==2;
             const auto fit=coordinate(*g,earlier);
             result.score+=match->score+(slot=="下装"?4:1)*fit.color+fit.style; evidence.append(match->why);
             if (colorWhy.isEmpty()) colorWhy=fit.colorWhy;
             if (styleWhy.isEmpty() || fit.conflict) styleWhy=fit.styleWhy;
-        }
+        } else evidence<<g->name+"与天气明确冲突";
         earlier<<g;
         for (const auto& tag:g->styleTags) if (tag==scene || tag==style) o.tags<<tag;
     }
-    for (const auto& slot:requested) if (!covered.contains(slot)) missing<<slot;
+    for (const auto& slot:requested) if (!covered.contains(slot)) {
+        bool stock=false, feasible=false;
+        for(const auto& g:catalog.garments) if(role(g)==slot || (slot!="鞋履" && role(g)=="连衣裙")) { stock=true; feasible|=assess(g,w,scene,style).has_value(); }
+        missing<<slot+(feasible?"（未选入）":stock?"（现有候选与天气冲突）":"（库存无此类）");
+    }
+    result.complete=missing.isEmpty();
     result.score-=200*missing.size(); result.core.sort();
     o.tags.removeDuplicates();
     if (personal) o.tags<<QString("个人 %1 件").arg(personal);
     if (selected.size()>personal) o.tags<<QString("内置示例 %1 件").arg(selected.size()-personal);
-    if (selected.isEmpty()) o.tags<<"库存不足";
+    if (selected.isEmpty()) o.tags<<"暂无可用候选";
     o.name=(anchor.isEmpty()?o.scene:anchor)+ (missing.isEmpty()?"搭配":"搭配草稿");
     QStringList notes{w.valid?QString("体感 %1°C").arg(w.feels):QString("天气未知，未按天气排序")};
     if (c.freezing) notes<<"低温宜三层";
@@ -244,16 +255,23 @@ Rated evaluate(const QList<const Garment*>& selected,const Weather& w,const QStr
     if (c.windy) notes<<QString("风速 %1 km/h").arg(*w.windSpeed);
     if (c.rain) notes<<(w.wet()?QString("有降水"):QString("降水概率 %1%").arg(*w.rainProbability));
     evidence.removeDuplicates(); notes.append(evidence); if (!colorWhy.isEmpty()) notes<<colorWhy; if (!styleWhy.isEmpty()) notes<<styleWhy; o.reason=notes.join(" · ");
-    if (!missing.isEmpty()) o.reason+="\n缺少："+missing.join("、")+"（库存或适用依据不足）";
+    if (!missing.isEmpty()) o.reason+="\n缺少："+missing.join("、");
+    QStringList protection;
+    if ((c.cold || c.rain || c.windy || c.swing) && !covered.contains("外套")) protection<<"未搭配外套";
+    if (c.freezing && (tops<2 || !covered.contains("外套"))) protection<<"未形成三层叠穿";
+    if (!protection.isEmpty()) o.reason+="\n天气防护："+protection.join("、");
     return result;
 }
 
 QList<Outfit> recommend(const Catalog& catalog,const Weather& w,const QString& scene,const QString& style) {
     std::map<QString,QList<Choice>> options;
     for (const auto& g:catalog.garments) {
-        if (auto choice=assess(g,w,scene,style)) options[role(g,w)].append(*choice);
+        if (auto choice=assess(g,w,scene,style)) {
+            options[role(g)].append(*choice);
+            if (underlayer(g)) options["内层"].append(*choice);
+        }
     }
-    for (auto& entry:options) std::sort(entry.second.begin(),entry.second.end(),[](const Choice& a,const Choice& b){return a.score!=b.score?a.score>b.score:a.g->id<b.g->id;});
+    for (auto& entry:options) std::sort(entry.second.begin(),entry.second.end(),[](const Choice& a,const Choice& b){return a.tier!=b.tier?a.tier<b.tier:a.score!=b.score?a.score>b.score:a.g->id<b.g->id;});
     using Pieces=QList<const Garment*>;
     QList<Pieces> cores; const auto tops=options["上衣"].mid(0,12), bottoms=options["下装"].mid(0,12);
     for (const auto& top:tops) {
@@ -271,22 +289,31 @@ QList<Outfit> recommend(const Catalog& catalog,const Weather& w,const QString& s
         for (const auto& slot:extras) {
             const Choice* best=nullptr; int bestScore=0;
             for (const auto& choice:options[slot]) {
+                if (pieces.contains(choice.g) || (slot=="内层" && std::any_of(pieces.begin(),pieces.end(),[](const Garment* p){return underlayer(*p);}))) continue;
                 const auto fit=coordinate(*choice.g,pieces);
                 const int score=choice.score+fit.color+fit.style;
-                if (!best || score>bestScore) {best=&choice;bestScore=score;}
+                if (!best || choice.tier<best->tier || (choice.tier==best->tier && score>bestScore)) {best=&choice;bestScore=score;}
             }
             if (best) pieces<<best->g;
         }
-        ranked<<evaluate(pieces,w,scene,style);
+        ranked<<evaluate(catalog,pieces,w,scene,style);
     }
+    if (std::any_of(ranked.begin(),ranked.end(),[](const Rated& x){return x.complete;}))
+        ranked.removeIf([](const Rated& x){return !x.complete;});
     QList<Outfit> results; std::map<QString,int> uses;
     while (!ranked.isEmpty() && results.size()<8) {
         auto adjusted=[&](const Rated& x){int s=x.score; for (const auto& id:x.core) s-=uses[id]*10; return s;};
-        auto best=std::max_element(ranked.begin(),ranked.end(),[&](const Rated& a,const Rated& b){return adjusted(a)<adjusted(b);});
+        auto best=std::max_element(ranked.begin(),ranked.end(),[&](const Rated& a,const Rated& b){return a.styling!=b.styling?a.styling>b.styling:a.fallback!=b.fallback?a.fallback>b.fallback:adjusted(a)<adjusted(b);});
         results<<best->outfit; for (const auto& id:best->core) ++uses[id]; ranked.erase(best);
     }
     return results;
 }
+}
+
+TodayFit todayFit(const Garment& g,const Weather& w,QString* normalizedRole) {
+    if (normalizedRole) *normalizedRole=baseGarment(g)?role(g):QString();
+    const auto candidate=assess(g,w,{},{});
+    return !candidate?TodayFit::Excluded:candidate->tier==2?TodayFit::Styling:candidate->tier==1?TodayFit::Weak:TodayFit::Strict;
 }
 
 QList<AccessoryPick> todayAccessories(const Catalog& catalog,const Weather& w,const Outfit& base,const QString& scene,const QString& style) {
@@ -353,7 +380,7 @@ Outfit evaluateTodayOutfit(const Catalog& catalog,const Weather& w,const QString
         const auto it=std::find_if(catalog.garments.cbegin(),catalog.garments.cend(),[&](const Garment& g){return g.id==id;});
         if (it!=catalog.garments.cend() && baseGarment(*it)) { pieces<<&*it; seen.insert(id); }
     }
-    return evaluate(pieces,w,scene,style).outfit;
+    return evaluate(catalog,pieces,w,scene,style).outfit;
 }
 Outfit todayPersonalOutfit(const Catalog& catalog,const Weather& w,const QString& scene,const QString& style,int variant) {
     Outfit o; o.name="我的今日搭配"; o.scene=scene; if (!style.isEmpty()) o.tags<<style;

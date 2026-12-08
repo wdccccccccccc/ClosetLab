@@ -1,6 +1,9 @@
 #include "pages/WardrobePage.h"
 #include <QAction>
 #include <QComboBox>
+#include <QCheckBox>
+#include <QScrollArea>
+#include <QScrollBar>
 #include <QFile>
 #include <QFrame>
 #include <QDir>
@@ -51,6 +54,34 @@ QAction* option(WardrobePage& page,const char* box,const QString& value) {
 class WardrobeRound2 : public QObject {
     Q_OBJECT
 private slots:
+    void sustainedPopupClicks() {
+        QTemporaryDir tmp; Catalog catalog(tmp.path()); catalog.garments.clear();
+        for (int i=0;i<40;++i) {
+            Garment g; g.id=QString::number(i); g.name=g.id; g.color="Color"+g.id; g.brand=i%2?"Beta":"Alpha"; catalog.garments.append(g);
+        }
+        WardrobePage page(catalog); page.resize(1100,720); page.show();
+        for (const auto* name : {"wardrobeBrand","wardrobeColor"}) {
+            auto* box=page.findChild<QComboBox*>(name); QVERIFY(box);
+            QTest::mouseClick(box,Qt::LeftButton); QTest::qWait(350);
+            auto* popup=QApplication::activePopupWidget(); QVERIFY(popup);
+            auto rows=popup->findChildren<QCheckBox*>(); QVERIFY(rows.size()>=2);
+            auto click=[&](QCheckBox* row){QTest::mouseClick(row,Qt::LeftButton,Qt::NoModifier,QPoint(8,row->height()/2));};
+            click(rows.first()); QTest::qWait(300); QCOMPARE(QApplication::activePopupWidget(),popup); QVERIFY(rows.first()->isChecked());
+            auto* area=popup->findChild<QScrollArea*>(); QVERIFY(area);
+            if(rows.size()>2) {
+                auto* bar=area->verticalScrollBar(); QVERIFY(bar->isVisible()); QVERIFY(bar->maximum()>0);
+                QTest::wheelEvent(popup->windowHandle(),area->viewport()->mapTo(popup,area->viewport()->rect().center()),QPoint(0,-120));
+                QTRY_VERIFY(bar->value()>0); bar->setFocus(); QTest::keyClick(bar,Qt::Key_End); QTRY_COMPARE(bar->value(),bar->maximum());
+            }
+            QVERIFY(area->viewport()->rect().contains(rows.last()->mapTo(area->viewport(),QPoint(8,rows.last()->height()/2))));
+            click(rows.last()); QTest::qWait(300); QCOMPARE(QApplication::activePopupWidget(),popup); QVERIFY(rows.first()->isChecked() && rows.last()->isChecked());
+            QCOMPARE(box->currentText(),QString("已选 2 项")); QCOMPARE(cards(page).size(),rows.size()==2?40:2);
+            auto* done=popup->findChild<QPushButton*>(); QVERIFY(done); QTest::mouseClick(done,Qt::LeftButton); QTRY_VERIFY(!QApplication::activePopupWidget());
+            QTest::mouseClick(box,Qt::LeftButton); QTRY_VERIFY(QApplication::activePopupWidget());
+            auto reopened=QApplication::activePopupWidget()->findChildren<QCheckBox*>(); QVERIFY(reopened.first()->isChecked() && reopened.last()->isChecked());
+            QTest::mouseClick(page.windowHandle(),Qt::LeftButton,Qt::NoModifier,QPoint(4,4)); QTRY_VERIFY(!QApplication::activePopupWidget());
+        }
+    }
     void realBrands() {
         QTemporaryDir tmp; QVERIFY(tmp.isValid()); Catalog catalog(tmp.path());
         QFile manifest(QCoreApplication::applicationDirPath()+"/resources/catalog/catalog.json");

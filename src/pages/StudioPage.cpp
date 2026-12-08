@@ -72,11 +72,14 @@ StudioPage::StudioPage(const Catalog& catalog, QWidget* parent)
     journal->addWidget(label("拖动单品编排画布，保存后可从日历继续编辑。", "muted"), 1);
     auto* save = new QPushButton("保存到日历");
     auto* copy = new QPushButton("另存一套");
-    auto* calendar = new QPushButton("查看日历");
-    journal->addWidget(save); journal->addWidget(copy); journal->addWidget(calendar);
+    calendarButton_ = new QPushButton("查看日历");
+    journal->addWidget(save); journal->addWidget(copy); journal->addWidget(calendarButton_);
     connect(save, &QPushButton::clicked, this, [this] { emit saveJournalRequested(false); });
     connect(copy, &QPushButton::clicked, this, [this] { emit saveJournalRequested(true); });
-    connect(calendar, &QPushButton::clicked, this, &StudioPage::openCalendarRequested);
+    connect(calendarButton_, &QPushButton::clicked, this, [this] {
+        if (calendarEditMode_ && composition() != baseline_ && !replaceCanvas(baseline_, editingId_)) return;
+        emit openCalendarRequested();
+    });
     auto* row = new QHBoxLayout;
     row->setSpacing(10);
     root->addLayout(row, 1);
@@ -272,8 +275,13 @@ void StudioPage::refreshInspector() {
     rotationValue_->setText(QString("旋转 · %1°").arg(rotation_->value()));
 }
 
+void StudioPage::setCalendarEditMode(bool active) {
+    calendarEditMode_ = active;
+    calendarButton_->setText(active ? "返回日历" : "查看日历");
+}
+
 void StudioPage::loadOutfit(const QStringList& ids) {
-    replaceCanvas(journalLayout(ids), {});
+    if (replaceCanvas(journalLayout(ids), {})) setCalendarEditMode(false);
 }
 
 QList<JournalLayer> StudioPage::composition() const {
@@ -290,7 +298,9 @@ void StudioPage::markSaved(const QString& id) {
 }
 
 bool StudioPage::restoreRecord(const JournalRecord& record) {
-    return replaceCanvas(record.layers, record.id);
+    if (!replaceCanvas(record.layers, record.id)) return false;
+    setCalendarEditMode(true);
+    return true;
 }
 
 bool StudioPage::replaceCanvas(const QList<JournalLayer>& layers, const QString& id) {
