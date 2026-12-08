@@ -8,6 +8,7 @@
 #include <QPainter>
 #include <QPushButton>
 #include <QScrollArea>
+#include <QScreen>
 #include <QVBoxLayout>
 #include <algorithm>
 
@@ -36,12 +37,28 @@ inline QString dates(const QList<QDate>& list) {
 enum Action { Close, Edit, Unlink, Delete };
 inline Action open(QWidget* owner, const Catalog& catalog, JournalRecord r, QDate calendarDate = {}, bool editable = true) {
     QDialog dlg(owner); dlg.setWindowTitle("作品详情 · " + r.title); QVBoxLayout layout(&dlg);
-    auto* scroll = new QScrollArea; scroll->setWidgetResizable(true); layout.addWidget(scroll);
-    auto* body = new QWidget; scroll->setWidget(body); auto* box = new QVBoxLayout(body);
-    auto* image = new QLabel; image->setAlignment(Qt::AlignCenter); image->setPixmap(render(catalog,r.layers,{480,600})); box->addWidget(image);
-    auto* info = new QLabel; info->setTextFormat(Qt::PlainText); info->setWordWrap(true);
+    const QSize available = owner->window()->size().boundedTo(owner->screen()->availableGeometry().size());
+    const QSize target = QSize(920, 700).boundedTo(available - QSize(44, 72));
+    auto* spread = new QHBoxLayout; layout.addLayout(spread, 1);
+    auto* image = new QLabel;
+    image->setPixmap(render(catalog, r.layers, {480,600}));
+    image->setFixedSize(QSize(480,600).scaled(target.width() * 55 / 100, target.height() - 90, Qt::KeepAspectRatio));
+    image->setScaledContents(true);
+    spread->addWidget(image, 0, Qt::AlignCenter);
+    auto* scroll = new QScrollArea; scroll->setFrameShape(QFrame::NoFrame); scroll->setWidgetResizable(true); spread->addWidget(scroll, 1);
+    auto* body = new QWidget; auto* box = new QVBoxLayout(body);
+    auto field = [box](const QString& value, const char* role) {
+        auto* text = new QLabel(value); text->setTextFormat(Qt::PlainText); text->setWordWrap(true);
+        text->setObjectName(QString::fromLatin1(role)); box->addWidget(text);
+    };
     QStringList pieces; for (const auto& l : r.layers) { const auto* g = catalog.find(l.garmentId); pieces << (g ? g->name : "缺件 · " + l.garmentId); }
-    info->setText(QString("%1\n单品：%2\n风格标签：%3\n作品集：%4\n日历日期：%5\n今日搭配日期：%6\n创建：%7　更新：%8").arg(r.title,pieces.join("、"),r.styleTags.join("、"),r.portfolio ? "已收录" : "未收录",dates(r.calendarDates),dates(r.todayDates),r.createdAt.toString(Qt::ISODate),r.updatedAt.toString(Qt::ISODate))); box->addWidget(info);
+    field("作品详情", "kicker"); field(r.title, "sectionTitle");
+    field("搭配单品", "kicker"); field(pieces.isEmpty() ? QStringLiteral("暂无单品") : pieces.join("、"), "sectionTitle");
+    field("风格标签", "kicker"); field(r.styleTags.isEmpty() ? QStringLiteral("未标注") : r.styleTags.join(" · "), "muted");
+    field("收录与关联", "kicker");
+    field(QString("作品集：%1\n日历日期：%2\n今日搭配日期：%3").arg(r.portfolio ? "已收录" : "未收录", dates(r.calendarDates), dates(r.todayDates)), "muted");
+    field(QString("创建：%1\n更新：%2").arg(r.createdAt.toString(Qt::ISODate), r.updatedAt.toString(Qt::ISODate)), "muted");
+    box->addStretch(); scroll->setWidget(body);
     auto* actions = new QHBoxLayout; layout.addLayout(actions);
     auto* edit = new QPushButton("工作室编辑"); edit->setEnabled(editable); actions->addWidget(edit);
     auto* unlink = new QPushButton(calendarDate.isValid() ? "移出此日期" : "移出作品集"); actions->addWidget(unlink);
@@ -52,6 +69,6 @@ inline Action open(QWidget* owner, const Catalog& catalog, JournalRecord r, QDat
     QObject::connect(del,&QPushButton::clicked,&dlg,[&]{
         if (QMessageBox::question(&dlg,"永久删除作品",QString("永久删除「%1」及所有关联？\n作品集：%2\n日历日期：%3\n今日搭配日期：%4\n此操作无法撤销。").arg(r.title,r.portfolio ? "已收录" : "未收录",dates(r.calendarDates),dates(r.todayDates)),QMessageBox::Yes|QMessageBox::No,QMessageBox::No)==QMessageBox::Yes) {action=Delete; dlg.accept();}
     });
-    dlg.resize(560,700); dlg.exec(); return action;
+    dlg.resize(target); dlg.exec(); return action;
 }
 }

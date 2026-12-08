@@ -23,6 +23,8 @@
 #include <QResizeEvent>
 #include <QSignalBlocker>
 #include <QSlider>
+#include <QTabBar>
+#include <QScopedValueRollback>
 #include <QVBoxLayout>
 #include <algorithm>
 #include <cmath>
@@ -75,6 +77,14 @@ StudioPage::StudioPage(const Catalog& catalog, QWidget* parent)
     root->setSpacing(8);
     root->addWidget(label("STYLE STUDIO", "kicker"));
     root->addWidget(label("搭配工作室", "pageTitle"));
+    auto* strip = new QHBoxLayout;
+    tabs_ = new QTabBar;
+    tabs_->setObjectName("studioTabs");
+    tabs_->setTabsClosable(true); tabs_->setExpanding(false); tabs_->setUsesScrollButtons(true);
+    tabs_->setStyleSheet("QTabBar::tab { background:#eee3d6; color:#634936; padding:5px 12px; margin-right:3px; border-radius:4px; } QTabBar::tab:selected { background:#81492d; color:white; font-weight:bold; }");
+    auto* newTab = new QPushButton("+"); newTab->setObjectName("studioNewTab");
+    newTab->setToolTip("新建空白搭配"); newTab->setAccessibleName("新建搭配标签");
+    strip->addWidget(tabs_); strip->addWidget(newTab); strip->addStretch(); root->addLayout(strip);
     auto* journal = new QHBoxLayout;
     root->addLayout(journal);
     sourceLabel_ = label({}, "muted");
@@ -83,14 +93,16 @@ StudioPage::StudioPage(const Catalog& catalog, QWidget* parent)
     copyButton_ = new QPushButton("另存一套");
     calendarButton_ = new QPushButton;
     workButton_ = new QPushButton;
+    workButton_->setObjectName("studioSaveWork"); save->setObjectName("studioSaveCalendar");
+    copyButton_->setObjectName("studioSaveCopy"); calendarButton_->setObjectName("studioReturn"); sourceLabel_->setObjectName("studioSource");
     journal->addWidget(workButton_); journal->addWidget(save); journal->addWidget(copyButton_); journal->addWidget(calendarButton_);
     setSource(Source::Studio);
     connect(workButton_, &QPushButton::clicked, this, [this] { saveWork(source_ != Source::Today, false); });
     connect(save, &QPushButton::clicked, this, [this] {
         if (source_ == Source::Today || source_ == Source::Portfolio) saveWork(source_ == Source::Portfolio, true);
-        else if (canUpdate()) emit saveJournalRequested(false);
+        else saveCalendar(false);
     });
-    connect(copyButton_, &QPushButton::clicked, this, [this] { emit saveJournalRequested(true); });
+    connect(copyButton_, &QPushButton::clicked, this, [this] { saveCalendar(true); });
     connect(calendarButton_, &QPushButton::clicked, this, [this] {
         if (source_ != Source::Studio && composition() != baseline_ && !replaceCanvas(baseline_, editingId_)) return;
         returnToSource();
@@ -120,6 +132,7 @@ StudioPage::StudioPage(const Catalog& catalog, QWidget* parent)
     forward_ = new QPushButton("前移");
     backward_ = new QPushButton("后移");
     remove_ = new QPushButton("删除");
+    forward_->setObjectName("studioLayerForward"); backward_->setObjectName("studioLayerBackward"); remove_->setObjectName("studioRemoveLayer");
     forward_->setToolTip("将选中单品向前移动一层");
     backward_->setToolTip("将选中单品向后移动一层");
     tools->addWidget(forward_);
@@ -128,12 +141,13 @@ StudioPage::StudioPage(const Catalog& catalog, QWidget* parent)
     tools->addStretch();
     middle->addLayout(tools);
     scene_->setSceneRect(0, 0, 480, 600);
-    middle->addWidget(new CanvasView(scene_), 1);
+    view_ = new CanvasView(scene_); view_->setObjectName("studioCanvas"); middle->addWidget(view_, 1);
 
     auto* right = panel(row, 23);
     right->addWidget(label("图层", "sectionTitle"));
     right->addWidget(label("从前到后排列", "muted"));
     layers_ = new QListWidget;
+    layers_->setObjectName("studioLayers");
     layers_->setMinimumHeight(64);
     layers_->setTextElideMode(Qt::ElideRight);
     layers_->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
@@ -145,11 +159,13 @@ StudioPage::StudioPage(const Catalog& catalog, QWidget* parent)
     right->addWidget(details_);
     scaleValue_ = label({}, "muted");
     scale_ = new QSlider(Qt::Horizontal);
+    scale_->setObjectName("studioScale");
     scale_->setRange(25, 200);
     right->addWidget(scaleValue_);
     right->addWidget(scale_);
     rotationValue_ = label({}, "muted");
     rotation_ = new QSlider(Qt::Horizontal);
+    rotation_->setObjectName("studioRotation");
     rotation_->setRange(-180, 180);
     right->addWidget(rotationValue_);
     right->addWidget(rotation_);
@@ -169,7 +185,10 @@ StudioPage::StudioPage(const Catalog& catalog, QWidget* parent)
     connect(library_, &QListWidget::currentRowChanged, this, [this](int index) { add_->setEnabled(index >= 0); });
     connect(library_, &QListWidget::itemDoubleClicked, this, &StudioPage::addSelected);
     connect(add_, &QPushButton::clicked, this, &StudioPage::addSelected);
-    connect(scene_, &QGraphicsScene::selectionChanged, this, &StudioPage::refreshInspector);
+    connect(tabs_, &QTabBar::currentChanged, this, &StudioPage::activate);
+    connect(tabs_, &QTabBar::tabCloseRequested, this, &StudioPage::closeTab);
+    connect(newTab, &QPushButton::clicked, this, &StudioPage::addTab);
+    addTab();
     connect(scale_, &QSlider::valueChanged, this, [this](int value) {
         if (auto* item = selected()) item->setScale(value / 100.0);
         scaleValue_->setText(QString("缩放 · %1%").arg(value));
@@ -206,7 +225,105 @@ void StudioPage::refreshInventory() {
 }
 
 StudioPage::~StudioPage() {
-    disconnect(scene_, nullptr, this, nullptr);
+    for (const auto& tab : documents_) disconnect(tab.scene, nullptr, this, nullptr);
+}
+
+void StudioPage::addTab() {
+    Tab tab;
+    tab.scene = documents_.isEmpty() && scene_ ? scene_ : new QGraphicsScene(this);
+    tab.scene->setSceneRect(0, 0, 480, 600);
+    connect(tab.scene, &QGraphicsScene::selectionChanged, this, [this, s=tab.scene] {
+        if (s == scene_) refreshInspector();
+    });
+    connect(tab.scene, &QGraphicsScene::changed, this, [this, s=tab.scene] {
+        if (s == scene_) updateTab();
+    });
+    documents_.append(tab);
+    const int index = tabs_->addTab("未命名搭配");
+    for (auto side : {QTabBar::LeftSide, QTabBar::RightSide})
+        if (auto* button = tabs_->tabButton(index, side)) button->setObjectName("studioCloseTab");
+    tabs_->setCurrentIndex(index);
+}
+
+void StudioPage::stash() {
+    if (active_ < 0) return;
+    auto& tab = documents_[active_];
+    tab.id = editingId_; tab.baseline = baseline_; tab.draft = draft_;
+    tab.source = source_; tab.todayDate = todayEditDate_; tab.calendarDate = calendarDate_;
+    updateTab();
+}
+
+void StudioPage::activate(int index) {
+    if (index < 0 || index == active_) return;
+    stash(); active_ = index;
+    const auto& tab = documents_.at(index);
+    scene_ = tab.scene; view_->setScene(scene_);
+    baseline_ = tab.baseline; editingId_ = tab.id; draft_ = tab.draft;
+    todayEditDate_ = tab.todayDate; calendarDate_ = tab.calendarDate; setSource(tab.source);
+    refreshActiveWork(); refreshInspector(); updateTab();
+}
+
+void StudioPage::refreshActiveWork() {
+    if (!store_ || editingId_.isEmpty() || composition() != baseline_) return;
+    if (const auto* saved = store_->find(editingId_)) {
+        if (saved->layers != draft_.layers) replaceCanvas(saved->layers, saved->id);
+        draft_ = *saved; updateTab();
+    }
+}
+
+void StudioPage::updateTab() {
+    if (active_ < 0) return;
+    QString title = draft_.title.isEmpty() ? QStringLiteral("未命名搭配") : draft_.title;
+    if (composition() != baseline_) title.prepend("* ");
+    if (tabs_->tabText(active_) != title) tabs_->setTabText(active_, title);
+    tabs_->setTabData(active_, editingId_);
+}
+
+void StudioPage::saveCalendar(bool copy) {
+    if (!copy && !canUpdate()) return;
+    if (source_ == Source::Calendar && calendarDate_.isValid()) emit prepareCalendarSave(calendarDate_);
+    emit saveJournalRequested(copy);
+}
+
+bool StudioPage::resolveDirty() {
+    if (composition() == baseline_) return true;
+    QMessageBox prompt(QMessageBox::Question, "未保存的搭配", "是否保存「" + tabs_->tabText(active_) + "」的修改？",
+                       QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel, this);
+    prompt.setObjectName("studioClosePrompt"); prompt.setDefaultButton(QMessageBox::Cancel);
+    const int action = prompt.exec();
+    if (action == QMessageBox::Discard) return true;
+    if (action != QMessageBox::Save) return false;
+    QScopedValueRollback<bool> closing(resolvingClose_, true);
+    if (source_ == Source::Calendar) saveCalendar(false);
+    else saveWork(source_ != Source::Today, false);
+    return composition() == baseline_;
+}
+
+void StudioPage::closeTab(int index) {
+    if (index < 0 || index >= documents_.size()) return;
+    const int previous = active_;
+    tabs_->setCurrentIndex(index);
+    if (!resolveDirty()) { tabs_->setCurrentIndex(previous); return; }
+    auto* removed = scene_;
+    active_ = -1; scene_ = nullptr; view_->setScene(nullptr);
+    documents_.removeAt(index);
+    { QSignalBlocker blocker(tabs_); tabs_->removeTab(index); }
+    disconnect(removed, nullptr, this, nullptr); delete removed;
+    if (documents_.isEmpty()) addTab();
+    else {
+        if (previous != index) tabs_->setCurrentIndex(previous > index ? previous - 1 : previous);
+        activate(tabs_->currentIndex());
+    }
+}
+
+bool StudioPage::confirmExit() {
+    const int previous = active_;
+    for (int i = 0; i < documents_.size(); ++i) {
+        tabs_->setCurrentIndex(i);
+        if (!resolveDirty()) return false;
+    }
+    tabs_->setCurrentIndex(previous);
+    return true;
 }
 
 void StudioPage::refreshLibrary() {
@@ -312,10 +429,27 @@ void StudioPage::returnToSource() {
 
 bool StudioPage::startEdit(const JournalRecord& record, Source source) {
     const QDate started = QDate::currentDate();
-    if (record.diary || !replaceCanvas(record.layers, record.id)) return false;
-    draft_ = record;
+    if (record.diary) return false;
+    stash();
+    int match = -1;
+    for (int i = 0; i < documents_.size(); ++i) {
+        const auto& tab = documents_.at(i);
+        if ((!record.id.isEmpty() && record.id == tab.id) ||
+            (record.id.isEmpty() && source == Source::Today && tab.id.isEmpty() && tab.source == source &&
+             tab.todayDate == started && tab.draft.layers == record.layers && tab.draft.title == record.title)) { match = i; break; }
+    }
+    if (match >= 0) {
+        tabs_->setCurrentIndex(match);
+        if (composition() == baseline_) {
+            if (draft_.layers != record.layers) replaceCanvas(record.layers, record.id);
+            draft_ = record;
+        }
+    } else {
+        if (source_ != Source::Studio || !editingId_.isEmpty() || !baseline_.isEmpty() || !composition().isEmpty()) addTab();
+        replaceCanvas(record.layers, record.id); draft_ = record;
+    }
     todayEditDate_ = source == Source::Today ? started : QDate();
-    setSource(source);
+    setSource(source); updateTab();
     return true;
 }
 
@@ -323,8 +457,8 @@ bool StudioPage::canUpdate() {
     if (!store_) return true;
     const auto* saved = store_->find(editingId_);
     const auto* linked = source_ == Source::Today ? store_->todayWork(todayEditDate_) : nullptr;
-    if ((saved && saved->layers != baseline_) || (source_ == Source::Today && (linked ? linked->id : QString()) != editingId_)) {
-        QMessageBox::warning(this, "作品已更新", "请从原入口重新打开最新作品，再继续编辑。");
+    if ((!editingId_.isEmpty() && (!saved || saved->diary)) || (saved && (saved->layers != draft_.layers || saved->updatedAt != draft_.updatedAt)) || (source_ == Source::Today && (linked ? linked->id : QString()) != editingId_)) {
+        QMessageBox::warning(this, "作品已更新", "原作品或今日关联已更新，未覆盖您的草稿。请放弃本标签修改后从原入口重新打开。");
         return false;
     }
     return true;
@@ -340,10 +474,12 @@ void StudioPage::saveWork(bool portfolio, bool calendar) {
     work.layers = composition();
     if (work.layers.isEmpty()) { QMessageBox::warning(this, "无法保存", "请先添加至少一件单品。"); return; }
     const auto previousDates = work.calendarDates;
+    const auto openedVersion = work.updatedAt;
     QDialog dialog(this);
-    dialog.setWindowTitle("保存搭配作品");
+    dialog.setObjectName("studioWorkDialog"); dialog.setWindowTitle("保存搭配作品");
     QFormLayout form(&dialog);
     QLineEdit title(work.title.isEmpty() ? QStringLiteral("我的搭配") : work.title);
+    title.setObjectName("studioWorkTitle");
     QPlainTextEdit notes(work.notes);
     QLineEdit tags(work.styleTags.join("，"));
     QCheckBox includePortfolio("收录到风格手记"), includeCalendar("添加到穿搭日历");
@@ -371,6 +507,10 @@ void StudioPage::saveWork(bool portfolio, bool calendar) {
         work.portfolio = includePortfolio.isChecked();
         if (includeCalendar.isChecked() && !work.calendarDates.contains(date.date())) work.calendarDates.append(date.date());
         if (source_ == Source::Today && !work.todayDates.contains(todayEditDate_)) work.todayDates.append(todayEditDate_);
+        if (!canUpdate()) return;
+        if (const auto* latest = store_->find(editingId_); latest && latest->updatedAt != openedVersion) {
+            QMessageBox::warning(&dialog, "作品已更新", "保存窗口打开后作品发生变化，请取消并重新保存。"); return;
+        }
         if (!store_->save(work)) { QMessageBox::warning(&dialog, "保存失败", store_->error()); return; }
         dialog.accept();
     });
@@ -378,11 +518,12 @@ void StudioPage::saveWork(bool portfolio, bool calendar) {
     markSaved(work.id);
     draft_ = work;
     emit worksChanged();
-    if (source_ != Source::Studio) returnToSource();
+    if (!resolvingClose_ && source_ != Source::Studio) returnToSource();
 }
 
 void StudioPage::loadOutfit(const QStringList& ids) {
-    if (replaceCanvas(journalLayout(ids), {})) { draft_ = {}; setCalendarEditMode(false); }
+    if (!editingId_.isEmpty() || !baseline_.isEmpty() || !composition().isEmpty() || source_ != Source::Studio) addTab();
+    replaceCanvas(journalLayout(ids), {}); draft_ = {}; setCalendarEditMode(false); updateTab();
 }
 
 QList<JournalLayer> StudioPage::composition() const {
@@ -396,6 +537,11 @@ QList<JournalLayer> StudioPage::composition() const {
 void StudioPage::markSaved(const QString& id) {
     editingId_ = id;
     baseline_ = composition();
+    if (store_) if (const auto* saved = store_->find(id)) {
+        draft_ = *saved;
+        if (source_ == Source::Calendar) calendarDate_ = saved->date;
+    }
+    updateTab();
 }
 
 bool StudioPage::restoreRecord(const JournalRecord& record) {
@@ -421,5 +567,5 @@ bool StudioPage::replaceCanvas(const QList<JournalLayer>& layers, const QString&
             item->setScale(layer.scale); item->setRotation(layer.rotation); item->setZValue(layer.z);
         }
     }
-    markSaved(id); refreshInspector(); return true;
+    editingId_ = id; baseline_ = composition(); refreshInspector(); updateTab(); return true;
 }

@@ -5,6 +5,8 @@
 #include <QDateEdit>
 #include <QDialogButtonBox>
 #include <QGraphicsScene>
+#include <QGraphicsView>
+#include <QTabBar>
 #include <QLineEdit>
 #include <QMessageBox>
 #include <QPushButton>
@@ -58,7 +60,7 @@ int main(int argc, char** argv) {
         REQUIRE(action(studio,"查看日历") && !action(studio,"返回日历"));
         auto* edit=action(calendar,"工作室编辑"); REQUIRE(edit); edit->click();
         REQUIRE(opened==1 && studio.editingId()==id && studio.composition()==restart.records().first().layers);
-        auto items=studio.findChild<QGraphicsScene*>()->items(Qt::AscendingOrder);
+        auto items=studio.findChild<QGraphicsView*>("studioCanvas")->scene()->items(Qt::AscendingOrder);
         REQUIRE(items.size()==3 && items[2]->toolTip().contains("缺件"));
         auto* back=action(studio,"返回日历"); REQUIRE(back && !action(studio,"查看日历"));
         QFile journal(dir.filePath("calendar-journal.json")); REQUIRE(journal.open(QIODevice::ReadOnly));
@@ -71,10 +73,12 @@ int main(int argc, char** argv) {
         REQUIRE(journal.open(QIODevice::ReadOnly) && journal.readAll()==before); journal.close();
         edit->click(); REQUIRE(opened==2 && studio.editingId()==id && studio.composition()==restart.find(id)->layers);
         REQUIRE(action(studio,"返回日历") && !action(studio,"查看日历"));
-        items=studio.findChild<QGraphicsScene*>()->items(Qt::AscendingOrder);
+        items=studio.findChild<QGraphicsView*>("studioCanvas")->scene()->items(Qt::AscendingOrder);
         items[0]->setPos(72.5,109.25); items[0]->setScale(.83); items[0]->setRotation(-31.5); items[0]->setZValue(5);
         auto transformed=studio.composition();
-        answer(QMessageBox::No); REQUIRE(!studio.restoreRecord(restart.records()[1]) && studio.composition()==transformed);
+        auto* tabs=studio.findChild<QTabBar*>("studioTabs"); REQUIRE(tabs && tabs->count()==2);
+        REQUIRE(studio.restoreRecord(restart.records()[1]) && tabs->count()==3 && studio.composition()==restart.records()[1].layers);
+        REQUIRE(studio.restoreRecord(*restart.find(id)) && tabs->count()==3 && studio.composition()==transformed);
         form("改名",moved); studio.saveJournalRequested(false);
         JournalStore check(dir.path()); REQUIRE(saved==2 && check.records().size()==2 && check.find(id));
         REQUIRE(check.find(id)->title=="改名" && check.find(id)->date==moved && check.find(id)->layers==transformed);

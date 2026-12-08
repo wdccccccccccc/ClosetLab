@@ -59,7 +59,7 @@ private slots:
         for (int i=0;i<40;++i) {
             Garment g; g.id=QString::number(i); g.name=g.id; g.color="Color"+g.id; g.brand=i%2?"Beta":"Alpha"; catalog.garments.append(g);
         }
-        WardrobePage page(catalog); page.resize(1100,720); page.show();
+        WardrobePage page(catalog); page.resize(1100,720); page.show(); page.activateWindow(); QVERIFY(QTest::qWaitForWindowActive(&page));
         for (const auto* name : {"wardrobeBrand","wardrobeColor"}) {
             auto* box=page.findChild<QComboBox*>(name); QVERIFY(box);
             QTest::mouseClick(box,Qt::LeftButton); QTest::qWait(350);

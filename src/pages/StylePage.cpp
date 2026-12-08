@@ -1,7 +1,9 @@
 #include "StylePage.h"
 #include "WorkDetail.h"
 
+#include <QButtonGroup>
 #include <QColor>
+#include <QScrollBar>
 #include <QFrame>
 #include <QGridLayout>
 #include <QHBoxLayout>
@@ -70,7 +72,7 @@ void StylePage::bindWorks(JournalStore* store) {
 void StylePage::refreshInventory() {
     const auto& catalog = catalog_;
     auto* body = new QWidget;
-    scroll_->setWidget(body);
+    const int position = scroll_->verticalScrollBar()->value();
     auto* page = new QVBoxLayout(body);
     page->setContentsMargins(16, 16, 16, 16);
     page->setSpacing(16);
@@ -78,14 +80,42 @@ void StylePage::refreshInventory() {
     page->addWidget(label(QStringLiteral("个人风格"), "pageTitle"));
     page->addWidget(label(QStringLiteral("一份随衣橱生长的档案：从已收录的衣物与搭配，回看颜色、品牌与穿搭构思。"), "muted"));
     auto* portfolio = section(page, QStringLiteral("我的作品集"));
+    auto* gallery = new QGridLayout;
+    portfolio->addLayout(gallery);
+    auto* selection = new QButtonGroup(body);
+    bool foundSelection = false;
     int works = 0;
     if (works_) for (const auto& r : works_->records()) {
         if (r.diary || !r.portfolio) continue;
         ++works;
-        auto* card = new QPushButton(r.title); card->setIcon(QIcon(WorkDetail::render(catalog,r.layers,{96,120}))); card->setIconSize({96,120});
-        portfolio->addWidget(card);
+        auto* row = new QHBoxLayout;
+        row->setSpacing(16);
+        gallery->addLayout(row, (works - 1) / 2, (works - 1) % 2);
+        gallery->setColumnStretch((works - 1) % 2, 1);
+        auto* cover = new QPushButton;
+        cover->setIcon(QIcon(WorkDetail::render(catalog, r.layers, {160,200})));
+        cover->setIconSize({160,200});
+        cover->setAccessibleName("查看作品：" + r.title);
+        row->addWidget(cover);
+        auto* summary = new QVBoxLayout;
+        row->addLayout(summary, 1);
+        summary->addStretch();
+        summary->addWidget(label(QString("作品 %1  /  %2 件单品").arg(works).arg(r.layers.size()), "kicker"));
+        summary->addWidget(label(r.title, "sectionTitle"));
+        if (!r.styleTags.isEmpty()) summary->addWidget(label(r.styleTags.join(" · "), "muted"));
+        auto* card = new QPushButton("查看详情");
+        cover->setObjectName(r.title);
+        card->setAccessibleName("查看详情：" + r.title);
+        card->setCheckable(true);
+        selection->addButton(card);
+        card->setStyleSheet("QPushButton:checked { border: 2px solid #896754; }");
+        if (r.id == selectedWork_) { card->setChecked(true); foundSelection = true; }
+        summary->addWidget(card, 0, Qt::AlignLeft);
+        summary->addStretch();
+        connect(cover, &QPushButton::clicked, card, &QPushButton::click);
         connect(card,&QPushButton::clicked,this,[this,id=r.id]{
             const auto* entry = works_->find(id); if (!entry) return;
+            selectedWork_ = id;
             const auto action = WorkDetail::open(this,catalog_,*entry);
             if (action == WorkDetail::Edit) { emit editWorkRequested(id); return; }
             if (action == WorkDetail::Close) return;
@@ -95,7 +125,11 @@ void StylePage::refreshInventory() {
             refreshInventory(); emit worksChanged();
         });
     }
-    if (!works) portfolio->addWidget(label("作品集为空。目录示例不会自动加入作品集。", "muted"));
+    if (!foundSelection) selectedWork_.clear();
+    if (!works) {
+        portfolio->addWidget(label("还没有个人搭配作品", "sectionTitle"));
+        portfolio->addWidget(label("在工作室完成搭配后，选择「保存到风格手记」即可收录。下方目录示例不会自动加入作品集。", "muted"));
+    }
     QMap<QString, int> categories, colors, brands, uses;
     int withColor = 0, withBrand = 0, dated = 0;
     for (const auto& garment : catalog.garments) {
@@ -179,4 +213,7 @@ void StylePage::refreshInventory() {
     }
     if (catalog.outfits.isEmpty()) notes->addWidget(label(QStringLiteral("目录中尚未收录搭配。"), "muted"));
     page->addStretch();
+    page->activate();
+    scroll_->setWidget(body);
+    scroll_->verticalScrollBar()->setValue(position);
 }

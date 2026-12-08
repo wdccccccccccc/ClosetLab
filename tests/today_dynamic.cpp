@@ -7,6 +7,7 @@
 #include <QDialogButtonBox>
 #include <QMessageBox>
 #include <QSlider>
+#include <QTabBar>
 #include <QCheckBox>
 #include <QLineEdit>
 #include <QTimer>
@@ -120,13 +121,36 @@ private slots:
             QVERIFY(press(studio,"保存今日搭配")); QCOMPARE(pages->currentIndex(),0); auto linked=today->editWork(); id=linked.id; QVERIFY(!id.isEmpty() && linked.layers==saved && linked.portfolio && linked.calendarDates.contains(day));
             QVERIFY(w.grab().save(output.filePath("work-today.png")));
             modal([&](QWidget* d){QCOMPARE(d->windowTitle(),QString("添加日历日期")); d->findChild<QDateEdit*>()->setDate(day.addDays(1)); submit(d);}); QVERIFY(press(today,"todayCalendar"));
-            auto detail=[&](QString filename){modal([&,filename](QWidget* d){QCOMPARE(d->windowTitle(),QString("作品详情 · 集成作品")); bool large=false; for(auto* l:d->findChildren<QLabel*>()) large|=l->pixmap().size()==QSize(480,600); QVERIFY(large); QVERIFY(d->grab().save(output.filePath(filename))); QVERIFY(press(d,"工作室编辑"));});};
-            QTest::mouseClick(nav->button(4),Qt::LeftButton); QCOMPARE(pages->currentIndex(),4); QApplication::processEvents(); QCOMPARE(linked.title,QString("集成作品")); detail("work-portfolio-detail.png"); QVERIFY(press(pages->currentWidget(),"集成作品")); QCOMPARE(pages->currentIndex(),2); QCOMPARE(studio->editingId(),id); QVERIFY(studio->composition()==saved);
+            auto* tabs=studio->findChild<QTabBar*>("studioTabs"); QVERIFY(tabs); const int openCount=tabs->count();
+            auto detail=[&](QString filename){modal([&,filename](QWidget* d){QCOMPARE(d->windowTitle(),QString("作品详情 · 集成作品")); bool large=false; QStringList fields; for(auto* l:d->findChildren<QLabel*>()){ large|=l->isVisible() && l->pixmap().size()==QSize(480,600); fields<<l->text(); } QVERIFY(large); for(const auto* label:{"搭配单品","风格标签","收录与关联","集成作品"}) QVERIFY(fields.contains(QString::fromUtf8(label))); QVERIFY(fields.join('\n').contains(day.addDays(1).toString(Qt::ISODate))); QVERIFY(d->width()<w.width() && d->height()<w.height()); QVERIFY(d->grab().save(output.filePath(filename))); QVERIFY(press(d,"工作室编辑"));});};
+            w.resize(1100,720); QTest::mouseClick(nav->button(4),Qt::LeftButton); QCOMPARE(pages->currentIndex(),4); QApplication::processEvents(); QCOMPARE(linked.title,QString("集成作品")); detail("work-portfolio-detail.png"); QVERIFY(press(pages->currentWidget(),"集成作品")); QCOMPARE(pages->currentIndex(),2); QCOMPARE(studio->editingId(),id); QVERIFY(studio->composition()==saved);
             modal([&](QWidget* d){submit(d);}); QVERIFY(press(studio,"保存到风格手记")); QCOMPARE(pages->currentIndex(),4);
-            QTest::mouseClick(nav->button(3),Qt::LeftButton); QCOMPARE(pages->currentIndex(),3); QApplication::processEvents(); detail("work-calendar-detail.png"); QVERIFY(press(cal,"作品详情")); QCOMPARE(pages->currentIndex(),2); QCOMPARE(studio->editingId(),id); QVERIFY(studio->composition()==saved);
-            modal([&](QWidget* d){submit(d);}); QVERIFY(press(studio,"保存到日历")); QCOMPARE(pages->currentIndex(),3); QCOMPARE(cal->workStore()->records().size(),1);
+            QCOMPARE(tabs->count(),openCount); w.resize(1440,900); QTest::mouseClick(nav->button(3),Qt::LeftButton); QCOMPARE(pages->currentIndex(),3); QApplication::processEvents(); detail("work-calendar-detail.png"); QVERIFY(press(cal,"作品详情")); QCOMPARE(pages->currentIndex(),2); QCOMPARE(studio->editingId(),id); QVERIFY(studio->composition()==saved);
+            modal([&](QWidget* d){submit(d);}); QVERIFY(press(studio,"保存到日历")); QCOMPARE(pages->currentIndex(),3); QCOMPARE(cal->workStore()->records().size(),1); QCOMPARE(tabs->count(),openCount);
         }
         Catalog reopened(root); MainWindow w(reopened,temp.filePath("looks"),true); w.show(); QApplication::processEvents(); auto* today=w.findChild<TodayPage*>(); QVERIFY(today); QCOMPARE(today->editWork().id,id); auto* weather=today->findChild<WeatherService*>(); QVERIFY(weather && weather->manual(3,true)); QVERIFY(today->editWork().id==id && today->editWork().layers==saved); QSignalSpy changes(today,&TodayPage::worksChanged); QVERIFY(press(today,"todayRestoreAutomatic")); QCOMPARE(changes.count(),1); QVERIFY(today->editWork().id.isEmpty()); JournalStore disk(root); auto* retained=disk.find(id); QVERIFY(retained && retained->todayDates.isEmpty() && retained->calendarDates.contains(day.addDays(1)) && retained->portfolio && retained->layers==saved);
+    }
+    void independentStudioTabs() {
+        QTemporaryDir root; QVERIFY(root.isValid()); const auto prev=qgetenv("CLOSETLAB_DATA_DIR"); qputenv("CLOSETLAB_DATA_DIR",root.path().toUtf8()); auto reset=qScopeGuard([&]{qputenv("CLOSETLAB_DATA_DIR",prev);});
+        Catalog c(root.path()); MainWindow w(c,temp.filePath("looks"),true); w.show();
+        w.findChild<QWidget*>("rail")->findChild<QButtonGroup*>()->button(2)->click();
+        auto* s=w.findChild<StudioPage*>(); auto* tabs=s->findChild<QTabBar*>("studioTabs"); auto* canvas=s->findChild<QGraphicsView*>("studioCanvas"); QVERIFY(tabs && canvas); QCOMPARE(tabs->count(),1);
+        auto id=c.garments.first().id; QList<QList<JournalLayer>> before; QList<QGraphicsItem*> chosen;
+        for(int i=0;i<3;++i){
+            if(i) s->loadOutfit({id,id,c.garments.at(i).id});
+            auto* item=canvas->scene()->items(Qt::AscendingOrder).at(i); canvas->scene()->clearSelection(); item->setSelected(true);
+            item->setPos(100+i*30,148+i*71); item->setScale(.75+i*.2); item->setRotation(-32+i*29); item->setZValue(13+i); chosen<<item; before<<s->composition();
+        }
+        QCOMPARE(tabs->count(),3);
+        for(int i:{1,0,2}){tabs->setCurrentIndex(i); QCOMPARE(s->composition(),before[i]); QCOMPARE(canvas->scene()->selectedItems(),QList<QGraphicsItem*>{chosen[i]}); QCOMPARE(s->findChild<QSlider*>("studioRotation")->value(),-32+i*29);}
+        for(auto size:{QSize(1100,720),QSize(1440,900)}){w.resize(size); QTest::qWait(80); QCOMPARE(w.size(),size); QVERIFY(w.grab().save(output.filePath(QString("studio-tabs-%1x%2.png").arg(size.width()).arg(size.height()))));}
+        auto answer=[&](QMessageBox::StandardButton b, std::function<void()> next={}){QTimer::singleShot(0,&w,[=]{auto* msg=qobject_cast<QMessageBox*>(QApplication::activeModalWidget()); if(!msg || msg->objectName()!="studioClosePrompt") qFatal("Expected dirty close prompt"); if(next) next(); msg->button(b)->click();});};
+        answer(QMessageBox::Cancel); tabs->tabCloseRequested(0); QCOMPARE(tabs->count(),3); QCOMPARE(tabs->currentIndex(),2);
+        answer(QMessageBox::Cancel); QVERIFY(!w.close()); QVERIFY(w.isVisible()); QCOMPARE(tabs->count(),3);
+        answer(QMessageBox::Discard); tabs->tabCloseRequested(0); QCOMPARE(tabs->count(),2);
+        auto form=[&](bool fail){QTimer::singleShot(0,&w,[&,fail]{auto* d=qobject_cast<QDialog*>(QApplication::activeModalWidget()); if(!d || d->objectName()!="studioWorkDialog") qFatal("Expected work save form"); if(fail) QTimer::singleShot(0,d,[d]{auto* msg=qobject_cast<QMessageBox*>(QApplication::activeModalWidget()); if(!msg || msg->windowTitle()!="保存失败") qFatal("Expected persistence failure"); msg->accept(); QTimer::singleShot(0,d,&QDialog::reject);}); d->findChild<QDialogButtonBox*>()->button(QDialogButtonBox::Save)->click();});};
+        const auto journal=root.filePath("calendar-journal.json"); QVERIFY(QDir().mkdir(journal)); answer(QMessageBox::Save,[&]{form(true);}); tabs->tabCloseRequested(0); QCOMPARE(tabs->count(),2); tabs->setCurrentIndex(0); QCOMPARE(s->composition(),before[1]); QVERIFY(QDir().rmdir(journal));
+        answer(QMessageBox::Save,[&]{form(false);}); tabs->tabCloseRequested(0); QCOMPARE(tabs->count(),1); QCOMPARE(s->composition(),before[2]); JournalStore store(root.path()); QCOMPARE(store.records().size(),1); const auto saved=store.records().first(); QCOMPARE(saved.layers,before[1]); QVERIFY(s->startEdit(saved,StudioPage::Source::Portfolio)); QCOMPARE(tabs->count(),2); QCOMPARE(s->editingId(),saved.id); QCOMPARE(s->composition(),before[1]);
     }
     void workLayersAndRestore() {
         Catalog c(temp.filePath("workCatalog")); JournalStore store(temp.filePath("workStore")); TodayPage page(c); page.bindWorks(&store);
@@ -134,9 +158,14 @@ private slots:
         auto draft=page.editWork(); QVERIFY(!draft.layers.isEmpty()); const QString id=draft.layers.first().garmentId;
         QVERIFY(sheet->setGarmentPlacement(id,QRectF(.2,.15,.3,.25),23)); auto moved=page.editWork(); QVERIFY(moved.layers!=draft.layers); QVERIFY(qAbs(moved.layers.first().rotation-23)<.001);
         moved.layers={{id,{321,140},1.24,27,7},{id,{90,311},.6,-41,-2},{"missing-test-id",{120,90},.8,14,3}};
-        moved.title="手动构图"; moved.portfolio=true; moved.todayDates={QDate::currentDate()}; moved.calendarDates=moved.todayDates;
+        moved.title="手动构图"; moved.notes=QStringLiteral("这次保留原来的位置。\n").repeated(16); moved.portfolio=true; moved.todayDates={QDate::currentDate()}; moved.calendarDates=moved.todayDates;
         QVERIFY2(store.save(moved),qPrintable(store.error())); page.refreshInventory();
         QVERIFY(page.findChild<WeatherService*>()->manual(2,true)); QCOMPARE(page.editWork().id,moved.id); QVERIFY(page.editWork().layers==moved.layers);
+        QCOMPARE(page.findChild<QLabel*>("todaySilhouette")->text(),store.todayWork(QDate::currentDate())->notes);
+        QVERIFY(page.findChild<QLabel*>("todayMissing")->text().contains("missing-test-id"));
+        QVERIFY(!page.findChild<QLabel*>("todayColorAnalysis")->text().contains("遥相呼应"));
+        page.resize(870,620); page.show(); auto* note=page.findChild<QLabel*>("todaySilhouette");
+        QTRY_VERIFY(note->height()>=note->heightForWidth(note->width()));
         QCOMPARE(listed(list),QStringList({id,id,"missing-test-id"})); auto* view=sheet->findChild<QGraphicsView*>(); QCOMPARE(view->sceneRect(),QRectF(0,0,480,600));
         auto* tile=view->scene()->items(Qt::AscendingOrder).at(1); QCOMPARE(tile->data(0).toString(),QString("missing-test-id")); QCOMPARE(tile->zValue(),3.); QVERIFY(QLineF(tile->mapToScene(QPointF(78,93)),QPointF(120,90)).length()<.001);
         QSignalSpy calendar(&page,&TodayPage::calendarWorkRequested); page.findChild<QPushButton*>("todayCalendar")->click(); QCOMPARE(calendar.count(),1); QCOMPARE(calendar.first().first().toString(),moved.id);
@@ -204,8 +233,10 @@ private slots:
         Garment one=thick; one.id="jumpsuit"; one.category="下装"; one.subcategory="连体裤"; one.warmth="适中"; one.material="棉"; one.name="短袖连体裤"; Garment shoe; shoe.id="shoe"; shoe.category="鞋履"; c.garments={one,shoe}; auto complete=todayOutfits(c,svc.current,{},{}).first(); QCOMPARE(complete.items,(QStringList{one.id,shoe.id})); QVERIFY(!complete.name.endsWith("草稿"));
     }
     void releaseOverlay() {
-        const auto state=qEnvironmentVariable("CLOSETLAB_OVERLAY_FIXTURE"); if(state.isEmpty()) QSKIP("No isolated examples.json fixture supplied");
-        QDir root(temp.filePath("overlay")); QVERIFY(root.mkpath(".")); QVERIFY(QFile::copy(state,root.filePath("examples.json")));
+        const auto state=qEnvironmentVariable("CLOSETLAB_OVERLAY_FIXTURE");
+        QDir root(temp.filePath("overlay")); QVERIFY(root.mkpath("."));
+        if(state.isEmpty()){ Catalog fixture(root.path()); QVERIFY(fixture.garments.size()>=23); const auto pieces=fixture.garments.mid(0,23); for(auto g:pieces){ g.name+=" · 验收"; QVERIFY(fixture.updateGarment(g)); } }
+        else QVERIFY(QFile::copy(state,root.filePath("examples.json")));
         QFile f(root.filePath("examples.json")); QVERIFY(f.open(QIODevice::ReadOnly)); const auto edits=QJsonDocument::fromJson(f.readAll()).object()["edits"].toObject(); QCOMPARE(edits.size(),23);
         Catalog c(root.path()); QCOMPARE(c.garments.size(),75); for(auto it=edits.begin();it!=edits.end();++it){auto* g=c.find(it.key()); QVERIFY(g); const auto expected=it.value().toObject(); QCOMPARE(g->category,expected["category"].toString()); QCOMPARE(g->warmth,expected["warmth"].toString()); QCOMPARE(g->subcategory,expected["subcategory"].toString());}
         WeatherService svc; QJsonObject audit;
@@ -236,6 +267,31 @@ private slots:
         Garment cap=glove; cap.id="cap"; cap.season="夏"; cap.name="帽子"; cap.styleTags={"运动","简约"};
         c.garments={top,a,z,glove,cap}; WeatherService svc; QVERIFY(svc.manual(30,false)); auto o=snapshot("J.corePalette",c,svc.current).first();
         QCOMPARE(o.items,(QStringList{top.id,z.id})); QVERIFY(o.reason.contains("同色系"));
+    }
+    void editorialNotes_data() {
+        QTest::addColumn<QString>("color"); QTest::addColumn<QString>("cut"); QTest::addColumn<QString>("fabric"); QTest::addColumn<QString>("phrase"); QTest::addColumn<QString>("detail");
+        QTest::newRow("same-color")<<QString("深蓝")<<QString()<<QString()<<QString("遥相呼应")<<QString("深蓝");
+        QTest::newRow("related-colors")<<QString("浅蓝")<<QString()<<QString()<<QString("换了个调子")<<QString("浅蓝");
+        QTest::newRow("documented-cut")<<QString("未标注")<<QString("阔腿")<<QString("羊毛")<<QString("先看裤子")<<QString("阔腿");
+        QTest::newRow("different-fabrics")<<QString()<<QString()<<QString("亚麻")<<QString("变化留给了面料")<<QString("裤子用亚麻");
+        QTest::newRow("unknown")<<QString("未知")<<QString()<<QString("未填写")<<QString("暂不作判断")<<QString("衬衫");
+    }
+    void editorialNotes() {
+        QFETCH(QString,color); QFETCH(QString,cut); QFETCH(QString,fabric); QFETCH(QString,phrase); QFETCH(QString,detail);
+        Catalog c(temp.filePath("editorial")); Garment top; top.id="note-top"; top.category="上衣"; top.name="衬衫";
+        top.color=color.contains("蓝")?QString("深蓝"):QString(); top.material="棉";
+        Garment pants; pants.id="note-pants"; pants.category="下装"; pants.name="裤子"; pants.color=color; pants.subcategory=cut; pants.material=fabric;
+        Garment pin; pin.id="note-pin"; pin.category="配饰"; pin.name="胸针"; pin.styleTags={"日常"};
+        c.garments={top,pants,pin}; TodayPage page(c);
+        auto note=page.findChild<QLabel*>("todayColorAnalysis")->text(); QVERIFY2(note.contains(phrase) && note.contains(detail),qPrintable(note));
+        QVERIFY(!note.contains("未知") && !note.contains("未填写") && !note.contains("胸针"));
+        if(color=="未知") {
+            auto* toggle=page.findChild<QPushButton*>("todayAccessoryToggle"); QVERIFY(toggle); toggle->click();
+            QVERIFY(page.findChild<QLabel*>("todayColorAnalysis")->text().contains("胸针"));
+        }
+        QVERIFY(page.findChild<QLabel*>("todayMissing")->text().contains("鞋履"));
+        QVERIFY(page.findChild<WeatherService*>()->manual(2,true));
+        QVERIFY(page.findChild<QLabel*>("todayLookReason")->text().contains("未搭配外套"));
     }
     void F_ui() {
         Catalog c(temp.filePath("F")); MainWindow window(c,{},true); window.show(); QVERIFY(QTest::qWaitForWindowExposed(&window));

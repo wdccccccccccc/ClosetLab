@@ -19,4 +19,5 @@ private:
     JournalStore* works_ = nullptr;
     const Catalog& catalog_;
     QScrollArea* scroll_;
+    QString selectedWork_;
 };

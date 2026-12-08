@@ -344,14 +344,9 @@ bool accessoryScale(MainWindow& window, StudioPage* studio, const Catalog& catal
     auto* list=studio->findChild<QListWidget*>("studioLibrary");
     auto* add=action(studio,"添加到画布"); auto* view=studio->findChild<QGraphicsView*>();
     if (!check(list && add && view && view->scene() && !bag.isEmpty(),"missing Studio library or bag")) return false;
-    bool confirmed=false;
-    QTimer::singleShot(0,studio,[&] {
-        auto* prompt=qobject_cast<QMessageBox*>(QApplication::activeModalWidget());
-        if (prompt && prompt->windowTitle()=="替换画布") { confirmed=true; prompt->button(QMessageBox::Yes)->click(); }
-        else if (prompt) prompt->reject();
-    });
+    auto* previous=view->scene(); const auto contents=previous->items();
     studio->loadOutfit({});
-    if (!check(confirmed && view->scene()->items().isEmpty(),"discard confirmation did not clear the modified Studio canvas")) return false;
+    if (!check(view->scene()!=previous && previous->items()==contents && view->scene()->items().isEmpty(),"new Studio tab must preserve the original canvas")) return false;
     QList<qreal> areas;
     for (const auto& id : {bag,bracelet}) {
         int row=-1; for(int i=0;i<list->count();++i) if(list->item(i)->data(Qt::UserRole).toString()==id) row=i;

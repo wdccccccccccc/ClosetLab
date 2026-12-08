@@ -26,6 +26,7 @@
 #include <QPixmap>
 #include <QPushButton>
 #include <QScrollArea>
+#include <QScrollBar>
 #include <QVBoxLayout>
 
 namespace {
@@ -56,12 +57,12 @@ void clearWidgets(QLayout* layout) {
 CalendarPage::CalendarPage(const Catalog& catalog, QWidget* parent, const QString& journalDirectory)
     : QWidget(parent), store_(journalDirectory), catalog_(catalog), selected_(QDate::currentDate()) {
     auto* root = new QVBoxLayout(this);
-    auto* scroll = new QScrollArea;
-    scroll->setWidgetResizable(true);
-    scroll->setFrameShape(QFrame::NoFrame);
-    root->addWidget(scroll);
+    scroll_ = new QScrollArea;
+    scroll_->setWidgetResizable(true);
+    scroll_->setFrameShape(QFrame::NoFrame);
+    root->addWidget(scroll_);
     auto* body = new QWidget;
-    scroll->setWidget(body);
+    scroll_->setWidget(body);
     auto* page = new QVBoxLayout(body);
     page->setContentsMargins(16, 16, 16, 16);
     page->setSpacing(14);
@@ -120,6 +121,7 @@ QList<int> CalendarPage::recorded(QDate date) const {
 void CalendarPage::showDate(QDate date) {
     if (!date.isValid() || date < jump_->minimumDate() || date > jump_->maximumDate()) return;
     { QSignalBlocker block(jump_); jump_->setDate(date); }
+    const int position = date == selected_ ? scroll_->verticalScrollBar()->value() : -1;
     selected_ = date;
     QMap<QDate, QList<const JournalRecord*>> month;
     int count = 0;
@@ -169,6 +171,10 @@ void CalendarPage::showDate(QDate date) {
         connect(button, &QPushButton::clicked, this, [this, day] { showDate(day); });
     }
     refreshRecord();
+    if (position >= 0) {
+        scroll_->widget()->layout()->activate();
+        scroll_->verticalScrollBar()->setValue(position);
+    }
 }
 
 void CalendarPage::refreshRecord() {
@@ -269,9 +275,12 @@ void CalendarPage::editWork(const QString& id) {
 void CalendarPage::appendRecord(const JournalRecord& r) {
     auto* card = new QWidget;
     auto* box = new QVBoxLayout(card);
-    auto* top = new QHBoxLayout; box->addLayout(top);
+    auto* top = new QHBoxLayout;
     if (!r.diary) {
-        auto* view = new QPushButton("作品详情"); view->setIcon(QIcon(WorkDetail::render(catalog_,r.layers,{64,80}))); view->setIconSize({64,80}); top->addWidget(view);
+        auto* view = new QPushButton("作品详情");
+        view->setIcon(QIcon(WorkDetail::render(catalog_,r.layers,{104,130})));
+        view->setIconSize({104,130});
+        box->addWidget(view);
         connect(view,&QPushButton::clicked,this,[this,id=r.id,day=selected_]{
             const auto* entry = store_.find(id); if (!entry) return;
             const auto action = WorkDetail::open(this,catalog_,*entry,day,studio_ != nullptr);
@@ -281,6 +290,7 @@ void CalendarPage::appendRecord(const JournalRecord& r) {
             refreshWorks(); emit worksChanged();
         });
     } else if (!r.layers.isEmpty()) { auto* image = new QLabel; image->setPixmap(WorkDetail::render(catalog_,r.layers,{64,80})); top->addWidget(image); }
+    box->addLayout(top);
     auto* caption = new QVBoxLayout; top->addLayout(caption, 1);
     caption->addWidget(text(r.diary ? "穿着手记 · 本人记录" : "个人搭配存档 · 非穿着历史", "kicker"));
     caption->addWidget(text(r.title, "sectionTitle"));

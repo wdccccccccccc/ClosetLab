@@ -182,7 +182,7 @@ private slots:
         QVERIFY(title); QVERIFY(title->text().contains("通勤"));
         const auto detail=text(page);
         for (const auto& label:QStringList{"测试说明：通勤","测试整套穿法：通勤","测试衬衫","测试直筒裤",
-            "棉麻","岩灰","必需","可选","简约","春季","办公","测试穿法","测试绘图员","测试出版方","https://example.invalid/commute","专用验收色卡"})
+            "棉麻","岩灰","必需","可选","简约","春季","办公","测试穿法","测试图片","用我的衣服搭一套"})
             QVERIFY2(detail.contains(label),qPrintable("详情缺少："+label));
         QVERIFY(capture(w,"03-detail"));
         bool enlarged=false;

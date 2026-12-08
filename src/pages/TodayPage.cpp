@@ -28,9 +28,17 @@ namespace {
 class LookCard final : public QFrame {
 public:
     LookCard() { setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Fixed); }
-    int heightForWidth(int width) const override { return 20+qRound((width-34)*5./8*405./500); }
-    bool hasHeightForWidth() const override { return true; }
-    void resizeEvent(QResizeEvent* event) override { QFrame::resizeEvent(event); setFixedHeight(heightForWidth(width())); }
+    void fitContents() {
+        auto* notes=findChild<QStackedWidget*>("todayNotes");
+        if(!notes || !notes->currentWidget()) return;
+        const int imageWidth=qRound((width()-34)*5./8);
+        const int column=qMax(1,width()-34-imageWidth);
+        auto* sidebar=notes->parentWidget()->layout();
+        int needed=notes->currentWidget()->layout()->totalHeightForWidth(column);
+        for(int i=1;i<sidebar->count();++i) needed+=sidebar->spacing()+sidebar->itemAt(i)->sizeHint().height();
+        setFixedHeight(20+qMax(qRound(imageWidth*405./500),needed));
+    }
+    void resizeEvent(QResizeEvent* event) override { QFrame::resizeEvent(event); fitContents(); }
 };
 QLabel* text(const QString& value, const char* style = "") {
     auto* label = new QLabel(value);
@@ -76,6 +84,34 @@ QString fingerprint(const QStringList& ids) {
     return QString::fromLatin1(QCryptographicHash::hash(QJsonDocument(QJsonArray::fromStringList(ids)).toJson(QJsonDocument::Compact),QCryptographicHash::Sha256).toHex());
 }
 QStringList identity(QStringList ids) { ids.sort(); return ids; }
+QString recorded(QString value) {
+    value=value.trimmed();
+    return QStringList{"未知","未标注","未填写","不详","无","—"}.contains(value)?QString():value;
+}
+QString lookNote(const QList<const Garment*>& pieces) {
+    auto name=[](const Garment* g){return g->name.isEmpty()?g->category:g->name;};
+    for(int i=0;i<pieces.size();++i) for(int j=i+1;j<pieces.size();++j) {
+        const auto *a=pieces[i], *b=pieces[j]; const auto x=recorded(a->color), y=recorded(b->color);
+        if(x.isEmpty() || y.isEmpty()) continue;
+        if(x==y) return QString("%1与%2都用了%3，两件遥相呼应。").arg(name(a),name(b),x);
+        for(QChar hue:QStringLiteral("红橙黄绿青蓝紫棕粉")) if(x.contains(hue) && y.contains(hue))
+            return QString("从%1的%2到%3的%4，同一色系换了个调子。").arg(name(a),x,name(b),y);
+    }
+    for(const auto* g:pieces) {
+        if(!QStringList{"上衣","下装","连衣裙","外套"}.contains(g->category)) continue;
+        const auto traits=g->styleTags.join(' ')+' '+g->subcategory+' '+g->name;
+        for(const auto& cut:QStringList{"直筒","阔腿","收腰","短款","长款","宽松","修身","紧身"})
+            if(traits.contains(cut)) return QString("先看%1，%2的线条是这一身的重点。").arg(name(g),cut);
+    }
+    for(int i=0;i<pieces.size();++i) for(int j=i+1;j<pieces.size();++j) {
+        const auto *a=pieces[i], *b=pieces[j]; const auto x=recorded(a->material), y=recorded(b->material);
+        if(!x.isEmpty() && !y.isEmpty() && x!=y)
+            return QString("%1用%2，%3用%4；变化留给了面料。").arg(name(a),x,name(b),y);
+    }
+    for(const auto* g:pieces) if(!todayAccessoryGroup(*g).isEmpty()) return QString("把目光移到配饰：%1点了题。").arg(name(g));
+    for(const auto* g:pieces) if(!recorded(g->color).isEmpty()) return QString("先记下%1的%2，搭配从这一笔开始。").arg(name(g),recorded(g->color));
+    return pieces.isEmpty()?QString("还没有可点评的单品。"):QString("先看%1本身，颜色和剪裁暂不作判断。").arg(name(pieces.first()));
+}
 }
 
 TodayPage::TodayPage(const Catalog& catalog, QWidget* parent)
@@ -123,13 +159,14 @@ TodayPage::TodayPage(const Catalog& catalog, QWidget* parent)
     auto* right=new QWidget; right->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred); row->addWidget(right,3); auto* archive=new QVBoxLayout(right); archive->setContentsMargins(0,0,0,0); archive->setSpacing(12);
     notes_=new QStackedWidget; notes_->setObjectName("todayNotes"); archive->addWidget(notes_,1);
     auto* overview=new QWidget; auto* summary=new QVBoxLayout(overview); summary->setContentsMargins(10,6,10,6); summary->setSpacing(2); notes_->addWidget(overview);
-    summary->addWidget(text("LOOK NOTES   /   搭配档案","kicker")); name_=text({},"sectionTitle"); summary->addWidget(name_);
-    auto* grid=new QGridLayout; grid->setHorizontalSpacing(12); grid->setVerticalSpacing(3); grid->setColumnStretch(0,1); grid->setColumnStretch(1,1); summary->addLayout(grid);
-    auto entry=[&](int n,const QString& title,const char* id){grid->addWidget(text(title,"kicker"),2*(n/2),n%2); auto* label=text({},id); grid->addWidget(label,2*(n/2)+1,n%2,Qt::AlignTop); return label;};
-    colorAnalysis_=entry(0,"色彩","todayColorAnalysis"); shape_=entry(1,"廓形","todaySilhouette"); reason_=entry(2,"天气","todayLookReason"); scene_=entry(3,"场景","todaySceneAnalysis");
-    missing_=text({},"todayMissing"); origin_=text({},"todaySource"); summary->addWidget(missing_); summary->addWidget(origin_); summary->addStretch(); summary->addWidget(text("点选平铺单品，查看资料或替换。","muted"));
+    summary->addWidget(text("LOOK NOTES   /   编辑手记","kicker")); name_=text({},"sectionTitle"); summary->addWidget(name_);
+    colorAnalysis_=text({},"todayColorAnalysis"); summary->addWidget(colorAnalysis_);
+    shape_=text({},"todaySilhouette"); summary->addWidget(shape_);
+    reason_=text({},"todayLookReason"); summary->addWidget(reason_);
+    missing_=text({},"todayMissing"); summary->addWidget(missing_);
+    auto* credit=new QHBoxLayout; scene_=text({},"todaySceneAnalysis"); origin_=text({},"todaySource"); credit->addWidget(scene_); credit->addWidget(origin_); summary->addLayout(credit); summary->addStretch();
     auto* inspector=new QWidget; auto* inspect=new QVBoxLayout(inspector); inspect->setContentsMargins(10,6,10,6); inspect->setSpacing(2); notes_->addWidget(inspector);
-    auto* head=new QHBoxLayout; head->addWidget(text("ITEM NOTES   /   单品档案","kicker"),1); auto* close=button("返回搭配档案","todayClearSelection"); head->addWidget(close); inspect->addLayout(head);
+    auto* head=new QHBoxLayout; head->addWidget(text("ITEM NOTES   /   单品档案","kicker"),1); auto* close=button("返回编辑手记","todayClearSelection"); head->addWidget(close); inspect->addLayout(head);
     pieceImage_=text({},"todayPieceImage"); pieceImage_->setAlignment(Qt::AlignCenter); inspect->addWidget(pieceImage_);
     pieceName_=text({},"todayPieceName"); pieceInfo_=text({},"todayPieceInfo"); inspect->addWidget(pieceName_); inspect->addWidget(pieceInfo_);
     auto* swap=new QHBoxLayout; candidates_=new QComboBox; candidates_->setObjectName("todayReplacementCandidates"); candidates_->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon); swap->addWidget(candidates_,1);
@@ -301,7 +338,7 @@ void TodayPage::renderAccessories() {
 }
 
 void TodayPage::showPiece(const QString& id) {
-    const auto* g=ids_.contains(id)?catalog_.find(id):nullptr; if(!g && todayWork() && ids_.contains(id))g=catalog_.findArchived(id); selected_=g?id:QString(); notes_->setCurrentIndex(g?1:0); candidates_->clear(); if(!g){pieces_->clearSelection();return;}
+    const auto* g=ids_.contains(id)?catalog_.find(id):nullptr; if(!g && todayWork() && ids_.contains(id))g=catalog_.findArchived(id); selected_=g?id:QString(); notes_->setCurrentIndex(g?1:0); QTimer::singleShot(0,this,[this]{static_cast<LookCard*>(flatLay_->parentWidget())->fitContents();}); candidates_->clear(); if(!g){pieces_->clearSelection();return;}
     pieceName_->setText(g->name); pieceInfo_->setText(todayWork()?id+" · "+info(*g):info(*g)); pieceImage_->setPixmap(catalog_.pixmap(*g,QSize(120,84)));
     for(const auto& item:catalog_.garments) if(item.category==g->category && todayAccessoryGroup(item)==todayAccessoryGroup(*g) && !ids_.contains(item.id)) candidates_->addItem(item.name,item.id);
     const bool can=!todayWork() && candidates_->count()>0; if(!can)candidates_->addItem("暂无其他同类单品"); candidates_->setEnabled(can); replace_->setEnabled(can);
@@ -313,42 +350,49 @@ void TodayPage::refresh() {
     if(work) for(const auto& layer:work->layers) ids_<<layer.garmentId;
     else {ids_=baseIds_; ids_+=included_;}
     const QString scene=work?work->scene:occasion_->currentText();
-    displayed_=evaluateTodayOutfit(catalog_,weather_.current,scene,work?QString():styleFilter(),work?ids_:baseIds_);
+    if(work) {
+        Catalog available=catalog_;
+        for(const auto& id:ids_) if(!available.find(id)) if(const auto* g=catalog_.findArchived(id)) available.garments.append(*g);
+        displayed_=evaluateTodayOutfit(available,weather_.current,scene,{},ids_);
+    } else displayed_=evaluateTodayOutfit(catalog_,weather_.current,scene,styleFilter(),baseIds_);
     renderAccessories(); pieces_->clear(); showPiece({});
     if(work)flatLay_->setLayers(work->layers); else flatLay_->setOutfit(ids_,displayed_.tags,displayed_.scene);
     flatLay_->selectGarment({});
     accessoryTitle_->setText(work?"Accessories   /   作品配饰":"Accessories   /   配饰推荐");
     restoreAuto_->setVisible(work!=nullptr); regen_->setVisible(!work); regen_->setEnabled(!work);
     restoreFavoriteButton_->setEnabled(!work); choices_->setEnabled(!work); style_->setEnabled(!work); occasion_->setEnabled(!work);
-    QStringList colors, fits, matches, absent; int unknown=0, personal=0;
+    QList<const Garment*> subjects; QStringList absent; int personal=0;
     for(const QString& id:ids_) if(const auto* g=work?catalog_.findArchived(id):catalog_.find(id)) {
         if(catalog_.isPersonal(id))++personal;
-        if(g->color.trimmed().isEmpty())++unknown; else colors<<g->color.trimmed();
-        QStringList traits=g->styleTags; traits<<g->subcategory<<g->name;
-        for(const auto& word:QStringList{"宽松","修身","直筒","阔腿","收腰","短款","长款","紧身","廓形"}) if(traits.join(' ').contains(word)) fits<<word;
-        if(g->styleTags.contains(occasion_->currentText()))matches<<g->name;
+        if(!subjects.contains(g)) subjects<<g;
         auto* entry=new QListWidgetItem(QIcon(catalog_.pixmap(*g,QSize(64,64))),g->name,pieces_); entry->setData(Qt::UserRole,id); entry->setToolTip(work?id+" · "+info(*g):info(*g));
     } else {
         absent<<id; auto* entry=new QListWidgetItem("缺件 · "+id,pieces_); entry->setData(Qt::UserRole,id); entry->setToolTip("衣橱中未找到："+id);
     }
-    const auto fullColors=colors; colors.removeDuplicates(); fits.removeDuplicates();
-    colorAnalysis_->setText(colors.isEmpty()?QString("未记录颜色，无法判断。"):colors.mid(0,3).join("、")+(colors.size()>3?QString("等 %1 色").arg(colors.size()):QString())+(fullColors.size()>colors.size()?" · 同色呼应":"")+(unknown?"（部分未填）":""));
-    shape_->setText(fits.isEmpty()?QString("未记录版型，无法判断。"):"版型线索："+fits.mid(0,3).join("、"));
-    scene_->setText(occasion_->currentText()+(matches.isEmpty()?" · 无匹配标签":" · 标签匹配")); scene_->setToolTip(matches.join("、"));
-    QString weatherLine, missingLine;
-    for(auto line:displayed_.reason.split('\n',Qt::SkipEmptyParts)){line=line.trimmed(); if(line.startsWith("缺少：") || line.startsWith("天气防护：")){if(!missingLine.isEmpty())missingLine+='\n'; missingLine+=line;} else if(weatherLine.isEmpty())weatherLine=line.startsWith("天气：")?line.mid(3):line;}
-    reason_->setText(!weather_.current.valid?QString("天气未知 · 不筛选"):weatherLine.isEmpty()?QString("体感 %1°C · 适配未知").arg(weather_.current.feels):weatherLine); reason_->setToolTip(displayed_.reason);
-    missing_->setText(missingLine.isEmpty()?(ids_.isEmpty()?QString("缺少：暂无可用单品"):QString("缺少：无（必需类别已覆盖）")):missingLine); missing_->setToolTip(displayed_.reason);
+    colorAnalysis_->setText(lookNote(subjects));
+    shape_->setText(work && !work->notes.trimmed().isEmpty()?work->notes:QString("点选平铺单品，可细看这一件。"));
+    scene_->setText(scene.isEmpty()?QString("未指定场景"):"穿着场景 · "+scene);
+    const auto lines=displayed_.reason.split('\n',Qt::SkipEmptyParts);
+    QStringList cautions, gaps;
+    for(const auto& detail:lines.value(0).split(" · ")) {
+        if(detail.contains("未确认") || detail.contains("依据不足") || detail.contains("天气明确冲突")) cautions<<detail;
+        else if(detail.contains("需搭配保暖外层")) cautions<<"这件上衣还需要保暖外层";
+        else if(detail.contains("适配有限")) cautions<<detail.section("作造型",0,0)+"的厚薄未必适合今天";
+        else if(detail.contains("弱匹配")) cautions<<detail.section("季节",0,0)+"的季节与厚薄未记录";
+    }
+    for(const auto& line:lines.mid(1)) {
+        if(line.startsWith("缺少：")) gaps<<line;
+        if(line.startsWith("天气防护：")) cautions<<line.mid(5);
+    }
+    if(!absent.isEmpty()) gaps<<"衣橱缺件："+absent.join("、");
+    reason_->setText(weather_.current.valid?(cautions.isEmpty()?QString("出门时留意体感 %1°C。").arg(weather_.current.feels):cautions.join("；")+"。"):QString("天气未记录，出门前再看一眼预报。")); reason_->setToolTip(displayed_.reason);
+    missing_->setText(gaps.isEmpty()?QString("从衣装到鞋履，都已选好。"):gaps.join('\n')); missing_->setToolTip(displayed_.reason);
     origin_->setText(QString("来源：%1").arg(ids_.isEmpty()?QString("暂无组合"):personal==ids_.size()?QString("个人衣橱"):personal?QString("个人衣橱 %1 件 · 内置示例 %2 件").arg(personal).arg(ids_.size()-personal):QString("内置示例衣物")));
     name_->setText(ids_.isEmpty()?QString("暂无可用搭配"):displayed_.name); edition_->setText(QString("THE DAILY EDIT   /   %1 套").arg(looks_.size()));
     if(work) {
         name_->setText(work->title); edition_->setText("THE DAILY EDIT   /   手动作品");
-        origin_->setText("来源：我的今日作品 · "+work->styleTags.join("、")); scene_->setText(scene.isEmpty()?QString("未指定场景"):scene);
-        missing_->setText(absent.isEmpty()?QString("所有作品单品均可展示"):"衣橱缺件："+absent.join("、")); missing_->setToolTip(missing_->text());
-        QStringList cautions;
-        if(weather_.current.valid)for(const auto& id:ids_)if(const auto* g=catalog_.findArchived(id);g && todayFit(*g,weather_.current)==TodayFit::Excluded)cautions<<g->name;
-        reason_->setText(weather_.current.advice()+(cautions.isEmpty()?QString():" · 留意单品："+cautions.join("、")));
-        reason_->setToolTip(reason_->text()+"\n存档天气："+work->weather);
+        origin_->setText("来源：我的今日作品"+(work->styleTags.isEmpty()?QString():" · "+work->styleTags.join("、")));
+        reason_->setToolTip(displayed_.reason+"\n存档天气："+work->weather);
     }
     QStringList keys{"today/outfits/ids/"+fingerprint(identity(ids_))}; const auto hash=fingerprint(ids_); keys<<"today/outfits/personal/"+hash<<"today/outfits/example/"+hash;
     auto prefs=settings(); for(const auto& key:prefs.allKeys()) if(key.startsWith("today/outfits/") && !keys.contains(key) && identity(prefs.value(key).toStringList())==identity(ids_)) keys<<key;

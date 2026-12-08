@@ -6,6 +6,8 @@
 #include "pages/StudioPage.h"
 #include "pages/CalendarPage.h"
 #include "pages/StylePage.h"
+#include <QCloseEvent>
+#include <QDateEdit>
 #include <QHBoxLayout>
 #include <QStackedWidget>
 
@@ -25,7 +27,7 @@ MainWindow::MainWindow(Catalog& catalog, const QString& lookRoot, bool lookTestM
     layout->addWidget(nav);
     layout->addWidget(pages,1);
     auto* today = new TodayPage(catalog);
-    auto* studio = new StudioPage(catalog);
+    auto* studio = studio_ = new StudioPage(catalog);
     pages->addWidget(today);
     auto* wardrobe = new WardrobePage(catalog);
     pages->addWidget(wardrobe);
@@ -43,11 +45,12 @@ MainWindow::MainWindow(Catalog& catalog, const QString& lookRoot, bool lookTestM
     auto* calendar = new CalendarPage(catalog);
     pages->addWidget(calendar);
     calendar->bindStudio(studio);
-    connect(calendar, &CalendarPage::openStudioRequested, this, [=]{ pages->setCurrentWidget(studio); });
-    connect(pages, &QStackedWidget::currentChanged, studio, [=]{
-        if (pages->currentWidget() != studio) studio->setCalendarEditMode(false);
+    auto* calendarDate = calendar->findChild<QDateEdit*>("journalMonth");
+    connect(calendar, &CalendarPage::openStudioRequested, this, [=]{
+        studio->setCalendarDate(calendarDate->date()); pages->setCurrentWidget(studio);
     });
-    connect(studio, &StudioPage::openCalendarRequested, this, [=]{ pages->setCurrentWidget(calendar); });
+    connect(studio, &StudioPage::prepareCalendarSave, calendarDate, &QDateEdit::setDate);
+    connect(studio, &StudioPage::openCalendarRequested, this, [=]{ if (!studio->closingTab()) pages->setCurrentWidget(calendar); });
     connect(today, &TodayPage::calendarSaveRequested, calendar, &CalendarPage::saveFromToday);
     auto* style = new StylePage(catalog);
     pages->addWidget(style);
@@ -56,11 +59,11 @@ MainWindow::MainWindow(Catalog& catalog, const QString& lookRoot, bool lookTestM
     style->bindWorks(works);
     studio->bindWorks(works);
     auto refreshWorks = [=] {
-        calendar->refreshWorks();
+        studio->refreshActiveWork(); calendar->refreshWorks();
         style->refreshInventory();
         today->refreshInventory();
     };
-    connect(today, &TodayPage::worksChanged, this, [=]{ calendar->refreshWorks(); style->refreshInventory(); });
+    connect(today, &TodayPage::worksChanged, this, [=]{ studio->refreshActiveWork(); calendar->refreshWorks(); style->refreshInventory(); });
     connect(calendar, &CalendarPage::worksChanged, this, refreshWorks);
     connect(style, &StylePage::worksChanged, this, refreshWorks);
     connect(studio, &StudioPage::worksChanged, this, refreshWorks);
@@ -84,9 +87,15 @@ MainWindow::MainWindow(Catalog& catalog, const QString& lookRoot, bool lookTestM
         if (pages->currentWidget() == today) today->refreshInventory();
         else if (pages->currentWidget() == style) style->refreshInventory();
         else if (pages->currentWidget() == calendar) calendar->refreshWorks();
+        else if (pages->currentWidget() == studio) studio->refreshActiveWork();
     });
     connect(today, &TodayPage::editRequested, this, [=](const QStringList&) {
         const auto work = today->editWork();
         if (studio->startEdit(work, StudioPage::Source::Today)) pages->setCurrentWidget(studio);
     });
+}
+
+void MainWindow::closeEvent(QCloseEvent* event) {
+    if (!studio_->confirmExit()) { event->ignore(); return; }
+    QMainWindow::closeEvent(event);
 }

@@ -6,6 +6,7 @@
 #include <QWidget>
 
 class QLabel;
+class QScrollArea;
 class QDateEdit;
 class QGridLayout;
 class QVBoxLayout;
@@ -38,6 +39,7 @@ private:
     QPointer<StudioPage> studio_;
     const Catalog& catalog_;
     QDate selected_;
+    QScrollArea* scroll_;
     QLabel* monthLabel_;
     QDateEdit* jump_;
     QGridLayout* days_;

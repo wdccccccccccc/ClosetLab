@@ -7,6 +7,8 @@
 
 class QComboBox;
 class QGraphicsScene;
+class QGraphicsView;
+class QTabBar;
 class QLabel;
 class QListWidget;
 class QPushButton;
@@ -27,8 +29,13 @@ public:
     bool restoreRecord(const JournalRecord& record);
     void markSaved(const QString& id);
     QString editingId() const { return editingId_; }
+    bool confirmExit();
+    bool closingTab() const { return resolvingClose_; }
+    void setCalendarDate(QDate date) { calendarDate_ = date; }
+    void refreshActiveWork();
 signals:
     void saveJournalRequested(bool asCopy);
+    void prepareCalendarSave(QDate date);
     void openCalendarRequested();
     void openTodayRequested();
     void openPortfolioRequested();
@@ -37,6 +44,27 @@ public slots:
     void refreshInventory();
 
 private:
+    struct Tab {
+        QGraphicsScene* scene = nullptr;
+        QList<JournalLayer> baseline;
+        QString id;
+        JournalRecord draft;
+        Source source = Source::Studio;
+        QDate todayDate, calendarDate;
+    };
+    QList<Tab> documents_;
+    int active_ = -1;
+    QTabBar* tabs_;
+    QGraphicsView* view_;
+    QDate calendarDate_;
+    bool resolvingClose_ = false;
+    void addTab();
+    void activate(int index);
+    void stash();
+    void updateTab();
+    void closeTab(int index);
+    bool resolveDirty();
+    void saveCalendar(bool copy);
     bool replaceCanvas(const QList<JournalLayer>& layers, const QString& id);
     QPushButton* calendarButton_;
     void setSource(Source source);
