@@ -15,6 +15,7 @@
 #include <QPushButton>
 #include <QSaveFile>
 #include <QScrollArea>
+#include <QScrollBar>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QTemporaryDir>
@@ -145,13 +146,26 @@ private slots:
             const auto suffix=QString("%1x%2").arg(size.width()).arg(size.height()); QVERIFY(shot.save(output.filePath("after-"+suffix+".png")));
             QJsonObject boxes; auto rect=[&](QWidget* w){return QRect(w->mapTo(&window,QPoint()),w->size());};
             for(const auto& id:QStringList{"todayWeatherCard","todayFlatLay","todayAccessorySection","todayNotes","todayLookReason","todayColorAnalysis","todaySilhouette","todaySceneAnalysis","todaySource","todayMissing","todayRegenerate","todayNextOutfit","todayFavoriteOutfit"}){
-                auto* w=page->findChild<QWidget*>(id); QVERIFY2(w,qPrintable(id)); const QRect r=rect(w); auto* painted=window.childAt(r.center()); QVERIFY2(w->isVisible() && window.rect().contains(r) && (painted==w || (painted && w->isAncestorOf(painted))),qPrintable(id));
+                auto* w=page->findChild<QWidget*>(id); QVERIFY2(w,qPrintable(id)); const QRect r=rect(w); auto* scroll=page->findChild<QScrollArea*>("todayPageScroll"); QVERIFY(scroll); const bool accessory=id=="todayAccessorySection"; if(accessory){auto* card=page->findChild<QWidget*>("todayFlatLay")->parentWidget(); QVERIFY(r.top()>rect(card).bottom()); QCOMPARE(r.width(),card->width()); scroll->ensureVisible(0,w->mapTo(scroll->widget(),QPoint()).y()+20,0,0);}
+                const QPoint probe=accessory?rect(w).topLeft()+QPoint(18,18):r.center(); auto* painted=window.childAt(probe); QVERIFY2(w->isVisible() && (accessory || window.rect().contains(r)) && (painted==w || (painted && w->isAncestorOf(painted))),qPrintable(id)); if(accessory)scroll->verticalScrollBar()->setValue(0);
                 if(auto* label=qobject_cast<QLabel*>(w)){ QVERIFY2(!label->text().isEmpty(),qPrintable(id)); QVERIFY2(!label->hasHeightForWidth() || label->height()>=label->heightForWidth(label->width()),qPrintable(id)); }
                 boxes.insert(id,QJsonArray{r.x(),r.y(),r.width(),r.height()});
                 evidence.insert("F.geometry."+suffix,boxes);
             }
             const QRect flat=rect(page->findChild<QWidget*>("todayFlatLay")), reason=rect(page->findChild<QWidget*>("todayLookReason"));
-            auto* notes=page->findChild<QWidget*>("todayNotes"); QVERIFY(!notes->findChild<QScrollArea*>()); QVERIFY(qAbs(3*flat.width()-5*notes->width())<=4);
+            auto* notes=page->findChild<QWidget*>("todayNotes"); QVERIFY(!notes->findChild<QScrollArea*>()); QVERIFY(qAbs(flat.height()-qRound(flat.width()*405./500))<=4); QVERIFY(qAbs(3*flat.width()-5*notes->width())<=4);
+            const auto* rail=window.findChild<QWidget*>("rail"); QVERIFY(rail); QVERIFY(qAbs(rail->width()-qRound(size.width()*.15))<=1);
+            auto* card=page->findChild<QWidget*>("todayFlatLay")->parentWidget();
+            auto* accessories=page->findChild<QWidget*>("todayAccessorySection");
+            auto gap=[](int end,int start){const int distance=start-end-1; return distance>=12 && distance<=16;};
+            QVERIFY(gap(rect(page->findChild<QWidget*>("todayWeatherCard")).bottom(),rect(card).top()));
+            QVERIFY(gap(flat.right(),rect(notes).left())); QVERIFY(gap(rect(card).bottom(),rect(accessories).top()));
+            auto* edit=page->findChild<QPushButton*>("todayEditOutfit"); auto* calendar=page->findChild<QPushButton*>("todayCalendar");
+            QVERIFY(gap(rect(notes).bottom(),rect(list).top())); QVERIFY(gap(rect(list).bottom(),rect(edit).top()));
+            QVERIFY(gap(rect(edit).bottom(),rect(next).top())); QVERIFY(gap(rect(next).bottom(),rect(calendar).top()));
+            QCOMPARE(edit->width(),notes->width()); QCOMPARE(calendar->width(),notes->width());
+            auto* scroller=page->findChild<QScrollArea*>("todayPageScroll"); scroller->verticalScrollBar()->setValue(scroller->verticalScrollBar()->maximum());
+            QVERIFY(window.grab().save(output.filePath("accessories-"+suffix+".png"))); scroller->verticalScrollBar()->setValue(0);
             QCOMPARE(listed(list),pool.first().items);
             const auto painted=view->viewport()->grab().toImage(); QJsonObject pieces;
             for(auto* item:view->scene()->items()) {
@@ -173,7 +187,7 @@ private slots:
         QSettings prefs(QSettings::IniFormat,QSettings::UserScope,"ClosetLab","ClosetLab"); QCOMPARE(prefs.value(fav->property("favoriteKey").toString()).toStringList(),first);
         auto* regen=page->findChild<QPushButton*>("todayRegenerate"); QVERIFY(regen); QTest::mouseClick(regen,Qt::LeftButton); QVERIFY(core(c,listed(list))!=core(c,first)); evidence.insert("F.regenerated",QJsonArray::fromStringList(listed(list)));
         for(int i=0;i<pool.size() && listed(list)!=first;++i) QTest::mouseClick(next,Qt::LeftButton); QCOMPARE(listed(list),first);
-        auto* toggle=page->findChild<QPushButton*>("todayPieceListToggle"); QVERIFY(toggle&&!list->isVisible()); QTest::mouseClick(toggle,Qt::LeftButton); QVERIFY(list->isVisible()); QTest::mouseClick(toggle,Qt::LeftButton);
+        auto* toggle=page->findChild<QPushButton*>("todayPieceListToggle"); QVERIFY(toggle&&list->isVisible()); QTest::mouseClick(toggle,Qt::LeftButton); auto* full=page->findChild<QListWidget*>("todayFullPieceList"); QVERIFY(full&&full->isVisible()); QCOMPARE(listed(full),listed(list)); full->window()->close();
         QComboBox *occasion=nullptr,*style=nullptr; for(auto* combo:page->findChildren<QComboBox*>()){if(combo->findText("通勤")>=0) occasion=combo; if(combo->findText("简约")>=0) style=combo;} QVERIFY(occasion&&style);
         occasion->setCurrentText("通勤");style->setCurrentText("简约"); const auto filtered=snapshot("F.filtered",c,Weather{},"通勤","简约"); QVERIFY(!filtered.isEmpty()); QCOMPARE(listed(list),filtered.first().items);
         occasion->setCurrentIndex(0);style->setCurrentIndex(0); QCOMPARE(listed(list),first);

@@ -54,6 +54,21 @@ MainWindow::MainWindow(Catalog& catalog, const QString& lookRoot, bool lookTestM
     pages->addWidget(inspiration);
     if (!catalog.outfits.isEmpty()) studio->loadOutfit(catalog.outfits.first().items);
     connect(nav,&Sidebar::navigate,pages,&QStackedWidget::setCurrentIndex);
+    const auto navMargins=nav->layout()->contentsMargins();
+    auto fitTodayRail=[=](int index){
+        if(index==0){
+            nav->setStyleSheet("QLabel#brand {font-size:29px;} QLabel#kicker {font-size:12px;}");
+            nav->setMinimumWidth(0); nav->setMaximumWidth(QWIDGETSIZE_MAX);
+            nav->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred);
+            nav->layout()->setContentsMargins(12,navMargins.top(),12,navMargins.bottom());
+            layout->setStretch(0,3); layout->setStretch(1,17);
+        } else {
+            nav->setStyleSheet({}); nav->setFixedWidth(220); nav->layout()->setContentsMargins(navMargins);
+            layout->setStretch(0,0); layout->setStretch(1,1);
+        }
+    };
+    fitTodayRail(pages->currentIndex());
+    connect(pages,&QStackedWidget::currentChanged,nav,fitTodayRail);
     connect(pages,&QStackedWidget::currentChanged,nav,&Sidebar::select);
     connect(pages,&QStackedWidget::currentChanged,today,[pages,today]{if (pages->currentWidget()==today) today->refreshInventory();});
     connect(today,&TodayPage::editRequested,this,[studio,pages](const QStringList& ids){

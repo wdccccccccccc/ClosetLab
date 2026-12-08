@@ -23,6 +23,13 @@
 #include <algorithm>
 
 namespace {
+class LookCard final : public QFrame {
+public:
+    LookCard() { setSizePolicy(QSizePolicy::Expanding,QSizePolicy::Fixed); }
+    int heightForWidth(int width) const override { return 20+qRound((width-34)*5./8*405./500); }
+    bool hasHeightForWidth() const override { return true; }
+    void resizeEvent(QResizeEvent* event) override { QFrame::resizeEvent(event); setFixedHeight(heightForWidth(width())); }
+};
 QLabel* text(const QString& value, const char* style = "") {
     auto* label = new QLabel(value);
     label->setTextFormat(Qt::PlainText);
@@ -43,8 +50,8 @@ QString info(const Garment& g) {
     return fields.join(QStringLiteral(" · "));
 }
 QPixmap weatherSymbol(const Weather& w, qreal scale) {
-    QPixmap image(QSize(80,80)*scale); image.setDevicePixelRatio(scale); image.fill(Qt::transparent);
-    QPainter p(&image); p.setRenderHint(QPainter::Antialiasing); p.scale(80./48,80./48); p.setPen(QPen(QColor("#98643e"),2,Qt::SolidLine,Qt::RoundCap));
+    QPixmap image(QSize(38,38)*scale); image.setDevicePixelRatio(scale); image.fill(Qt::transparent);
+    QPainter p(&image); p.setRenderHint(QPainter::Antialiasing); p.scale(38./48,38./48); p.setPen(QPen(QColor("#98643e"),2,Qt::SolidLine,Qt::RoundCap));
     if (!w.valid) {p.drawEllipse(QRectF(10,10,28,28)); p.drawText(QRect(10,10,28,28),Qt::AlignCenter,"?"); return image;}
     if (!w.wet() && w.code<0) {p.drawLine(24,10,24,29); p.drawEllipse(QRectF(19,29,10,10)); p.drawRoundedRect(QRectF(21,7,6,25),3,3); return image;}
     if (!w.wet() && w.conditions().windy) {
@@ -73,11 +80,12 @@ TodayPage::TodayPage(const Catalog& catalog, QWidget* parent)
     : QWidget(parent), catalog_(catalog), weather_(this) {
     setObjectName("todayPage");
     auto* outer = new QVBoxLayout(this); outer->setContentsMargins(0,0,0,8);
-    auto* body = new QWidget; outer->addWidget(body,1); auto* page = new QVBoxLayout(body);
+    auto* scroll=new QScrollArea; scroll->setObjectName("todayPageScroll"); scroll->setFrameShape(QFrame::NoFrame); scroll->setWidgetResizable(true); scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff); outer->addWidget(scroll);
+    auto* body = new QWidget; scroll->setWidget(body); auto* page = new QVBoxLayout(body); page->setSizeConstraint(QLayout::SetMinAndMaxSize);
     page->setContentsMargins(18,12,18,12); page->setSpacing(7);
     auto* masthead = new QHBoxLayout;
     masthead->addWidget(text("今日穿搭手记","pageTitle")); masthead->addStretch();
-    edition_=text({},"kicker"); masthead->addWidget(edition_); page->addLayout(masthead);
+    edition_=text({},"kicker"); edition_->setWordWrap(false); masthead->addWidget(edition_); page->addLayout(masthead);
     auto* conditions = new QHBoxLayout;
     auto prefs=settings(); city_=prefs.value("today/city").toString(); latitude_=prefs.value("today/latitude").toDouble(); longitude_=prefs.value("today/longitude").toDouble();
     auto* location=button(city_.isEmpty()?QString("选择城市…"):city_,"todayLocation");
@@ -86,14 +94,15 @@ TodayPage::TodayPage(const Catalog& catalog, QWidget* parent)
     conditions->addWidget(location); conditions->addWidget(fetch); conditions->addWidget(manual); conditions->addStretch(); conditions->addWidget(text("场景")); conditions->addWidget(occasion_); conditions->addWidget(text("风格")); conditions->addWidget(style_); page->addLayout(conditions);
     auto* weatherCard=new QFrame; weatherCard->setObjectName("todayWeatherCard"); page->addWidget(weatherCard);
     auto* weatherLayout=new QVBoxLayout(weatherCard); weatherLayout->setContentsMargins(16,8,16,8); weatherLayout->setSpacing(3);
-    auto* weatherRow=new QHBoxLayout; weatherLayout->addLayout(weatherRow);
-    auto* left=new QVBoxLayout; left->setSpacing(0); weatherRow->addLayout(left,1);
-    auto* date=text({},"kicker"); left->addWidget(date);
-    auto* headline=new QHBoxLayout; left->addLayout(headline); auto* temp=text({},"todayTemperature"); temp->setWordWrap(false); headline->addWidget(temp);
-    auto* status=text({},"todayWeather"); headline->addWidget(status); headline->addStretch();
-    auto* metrics=text({},"todayWeatherMetrics"); left->addWidget(metrics);
-    auto* icon=text({},"todayWeatherIcon"); weatherRow->addWidget(icon);
-    auto* advice=text({},"todayWeatherAdvice"); auto* source=text({},"todayWeatherSource"); weatherLayout->addWidget(advice); weatherLayout->addWidget(source);
+    auto* headline=new QHBoxLayout; headline->setSpacing(12); weatherLayout->addLayout(headline);
+    auto* icon=text({},"todayWeatherIcon"); headline->addWidget(icon);
+    auto* temp=text({},"todayTemperature"); temp->setWordWrap(false); headline->addWidget(temp);
+    auto* locationWeather=new QVBoxLayout; locationWeather->setSpacing(0); headline->addLayout(locationWeather,1);
+    auto* date=text({},"kicker"); locationWeather->addWidget(date);
+    auto* status=text({},"todayWeather"); locationWeather->addWidget(status);
+    auto* source=text({},"todayWeatherSource"); headline->addWidget(source);
+    auto* metrics=text({},"todayWeatherMetrics"); weatherLayout->addWidget(metrics);
+    auto* advice=text({},"todayWeatherAdvice"); weatherLayout->addWidget(advice);
     auto updateWeather=[=]{const auto& w=weather_.current; auto val=[&](std::optional<double> n,QString unit){return w.valid && n ? QString::number(*n)+unit : QString("—");};
         date->setText(QDate::currentDate().toString("yyyy年M月d日")+"   /   "+(w.place.isEmpty()?QString("未选城市"):w.place.section(" (",0,0)));
         icon->setPixmap(weatherSymbol(w,devicePixelRatioF())); temp->setText(val(w.temperature,"°C")); status->setText(w.conditionName()+"   ·   体感 "+val(w.feels,"°C"));
@@ -105,17 +114,19 @@ TodayPage::TodayPage(const Catalog& catalog, QWidget* parent)
     connect(location,&QPushButton::clicked,this,choose); connect(fetch,&QPushButton::clicked,this,[this,choose]{if(city_.isEmpty()) choose(); else weather_.request(latitude_,longitude_,city_);});
     connect(manual,&QPushButton::clicked,this,[this]{bool ok=false; double t=QInputDialog::getDouble(this,"手动天气","体感温度 (°C)",20,-70,60,1,&ok); if(!ok)return; auto rain=QInputDialog::getItem(this,"手动天气","降水",{"无降水","有降水"},0,false,&ok); if(ok)weather_.manual(t,rain=="有降水");});
 
-    auto* card = new QFrame; card->setObjectName("card"); card->setMinimumHeight(280); page->addWidget(card,1);
+    page->addSpacing(7);
+    auto* card = new LookCard; card->setObjectName("card"); page->addWidget(card);
     auto* row = new QHBoxLayout(card); row->setContentsMargins(10,10,12,10); row->setSpacing(12);
     flatLay_=new EditorialFlatLay(catalog_); flatLay_->setObjectName("todayFlatLay"); row->addWidget(flatLay_,5);
-    notes_=new QStackedWidget; notes_->setObjectName("todayNotes"); row->addWidget(notes_,3);
-    auto* overview=new QWidget; auto* summary=new QVBoxLayout(overview); summary->setContentsMargins(0,0,0,0); summary->setSpacing(4); notes_->addWidget(overview);
+    auto* right=new QWidget; right->setSizePolicy(QSizePolicy::Ignored,QSizePolicy::Preferred); row->addWidget(right,3); auto* archive=new QVBoxLayout(right); archive->setContentsMargins(0,0,0,0); archive->setSpacing(12);
+    notes_=new QStackedWidget; notes_->setObjectName("todayNotes"); archive->addWidget(notes_,1);
+    auto* overview=new QWidget; auto* summary=new QVBoxLayout(overview); summary->setContentsMargins(10,6,10,6); summary->setSpacing(2); notes_->addWidget(overview);
     summary->addWidget(text("LOOK NOTES   /   搭配档案","kicker")); name_=text({},"sectionTitle"); summary->addWidget(name_);
     auto* grid=new QGridLayout; grid->setHorizontalSpacing(12); grid->setVerticalSpacing(3); grid->setColumnStretch(0,1); grid->setColumnStretch(1,1); summary->addLayout(grid);
     auto entry=[&](int n,const QString& title,const char* id){grid->addWidget(text(title,"kicker"),2*(n/2),n%2); auto* label=text({},id); grid->addWidget(label,2*(n/2)+1,n%2,Qt::AlignTop); return label;};
     colorAnalysis_=entry(0,"色彩","todayColorAnalysis"); shape_=entry(1,"廓形","todaySilhouette"); reason_=entry(2,"天气","todayLookReason"); scene_=entry(3,"场景","todaySceneAnalysis");
     missing_=text({},"todayMissing"); origin_=text({},"todaySource"); summary->addWidget(missing_); summary->addWidget(origin_); summary->addStretch(); summary->addWidget(text("点选平铺单品，查看资料或替换。","muted"));
-    auto* inspector=new QWidget; auto* inspect=new QVBoxLayout(inspector); inspect->setContentsMargins(0,0,0,0); notes_->addWidget(inspector);
+    auto* inspector=new QWidget; auto* inspect=new QVBoxLayout(inspector); inspect->setContentsMargins(10,6,10,6); inspect->setSpacing(2); notes_->addWidget(inspector);
     auto* head=new QHBoxLayout; head->addWidget(text("ITEM NOTES   /   单品档案","kicker"),1); auto* close=button("返回搭配档案","todayClearSelection"); head->addWidget(close); inspect->addLayout(head);
     pieceImage_=text({},"todayPieceImage"); pieceImage_->setAlignment(Qt::AlignCenter); inspect->addWidget(pieceImage_);
     pieceName_=text({},"todayPieceName"); pieceInfo_=text({},"todayPieceInfo"); inspect->addWidget(pieceName_); inspect->addWidget(pieceInfo_);
@@ -124,17 +135,19 @@ TodayPage::TodayPage(const Catalog& catalog, QWidget* parent)
     auto* open=button("在衣橱中查看","todayOpenPiece"); inspect->addWidget(open);
     auto* accFavorite=button("收藏配饰","todayFavoriteAccessory"); accFavorite->setCheckable(true); inspect->addWidget(accFavorite); inspect->addStretch();
     connect(accFavorite,&QPushButton::clicked,this,[this,accFavorite](bool on){auto s=settings(); auto saved=s.value("today/favoriteAccessoryIds").toStringList(); saved.removeAll(selected_); if(on)saved<<selected_; s.setValue("today/favoriteAccessoryIds",saved); accFavorite->setText(on?"已收藏配饰":"收藏配饰");});
+    page->addSpacing(7);
     auto* accessories=new QFrame; accessories->setObjectName("todayAccessorySection"); page->addWidget(accessories);
-    auto* strip=new QVBoxLayout(accessories); strip->setContentsMargins(8,3,8,4); strip->setSpacing(2);
-    auto* stripHead=new QHBoxLayout; strip->addLayout(stripHead); stripHead->addWidget(text("ACCESSORIES   /   配饰推荐","kicker")); stripHead->addStretch();
+    auto* strip=new QVBoxLayout(accessories); strip->setContentsMargins(14,12,14,12); strip->setSpacing(12);
+    auto* stripHead=new QHBoxLayout; strip->addLayout(stripHead); auto* accessoryTitle=text("Accessories   /   配饰推荐","sectionTitle"); accessoryTitle->setWordWrap(false); stripHead->addWidget(accessoryTitle,1);
     auto* restore=button("查看收藏搭配","todayRestoreFavorite"); stripHead->addWidget(restore); connect(restore,&QPushButton::clicked,this,&TodayPage::openFavorites);
     accessoryStrip_=new QScrollArea; accessoryStrip_->setObjectName("todayAccessoryStrip"); accessoryStrip_->setFrameShape(QFrame::NoFrame); accessoryStrip_->setWidgetResizable(true); accessoryStrip_->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff); strip->addWidget(accessoryStrip_);
     accessories->setStyleSheet("QFrame#todayAccessorySection {background:#f6efe6;border:1px solid #ddcdbd;border-radius:8px;} QFrame#todayAccessoryCard {background:#fffaf3;border:1px solid #e3d3c2;border-radius:6px;} QPushButton {padding:2px 6px;min-height:18px;}");
-    pieces_=new QListWidget; pieces_->setObjectName("todayPieceList"); pieces_->setViewMode(QListView::IconMode); pieces_->setMovement(QListView::Static); pieces_->setIconSize(QSize(32,32)); pieces_->setFixedHeight(74); pieces_->hide(); page->addWidget(pieces_);
-    auto* nav=new QHBoxLayout; nav->setContentsMargins(18,0,18,0); outer->addLayout(nav); choices_=new QComboBox; choices_->setObjectName("todayOutfitIndex"); nav->addWidget(choices_,1); next_=button("换一套","todayNextOutfit"); nav->addWidget(next_); auto* regen=button("重新生成","todayRegenerate"); nav->addWidget(regen);
-    contents_=button("单品清单","todayPieceListToggle"); contents_->setCheckable(true); nav->addWidget(contents_); favorite_=button("收藏","todayFavoriteOutfit"); favorite_->setCheckable(true); nav->addWidget(favorite_);
-    edit_=button("编辑搭配","todayEditOutfit"); nav->addWidget(edit_); calendar_=button("保存到日历…","todayCalendar"); nav->addWidget(calendar_);
-    connect(contents_,&QPushButton::toggled,pieces_,&QWidget::setVisible);
+    pieces_=new QListWidget; pieces_->setObjectName("todayPieceList"); pieces_->setViewMode(QListView::IconMode); pieces_->setMovement(QListView::Static); pieces_->setIconSize(QSize(32,32)); pieces_->setWrapping(false); pieces_->setGridSize({76,58}); pieces_->setFixedHeight(70); archive->addWidget(pieces_);
+    choices_=new QComboBox; choices_->setObjectName("todayOutfitIndex"); choices_->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon); choices_->setMinimumContentsLength(12); conditions->insertWidget(3,choices_); auto* regen=button("重新生成","todayRegenerate"); conditions->insertWidget(4,regen);
+    edit_=button("编辑这套搭配","todayEditOutfit"); archive->addWidget(edit_); auto* nav=new QHBoxLayout; archive->addLayout(nav);
+    next_=button("换一套","todayNextOutfit"); favorite_=button("收藏","todayFavoriteOutfit"); favorite_->setCheckable(true); contents_=button("单品清单","todayPieceListToggle"); for(auto* b:{next_,favorite_,contents_})nav->addWidget(b,1);
+    calendar_=button("保存到日历…","todayCalendar"); archive->addWidget(calendar_); page->addStretch();
+    connect(contents_,&QPushButton::clicked,this,[this]{auto* dialog=new QDialog(this); dialog->setAttribute(Qt::WA_DeleteOnClose); dialog->setWindowTitle("单品清单"); auto* box=new QVBoxLayout(dialog); auto* list=new QListWidget; list->setObjectName("todayFullPieceList"); box->addWidget(list); for(int i=0;i<pieces_->count();++i) list->addItem(pieces_->item(i)->clone()); connect(list,&QListWidget::itemClicked,dialog,[this,dialog](QListWidgetItem* item){flatLay_->selectGarment(item->data(Qt::UserRole).toString()); dialog->accept();}); dialog->open();});
     connect(pieces_,&QListWidget::itemClicked,this,[this](QListWidgetItem* item){flatLay_->selectGarment(item->data(Qt::UserRole).toString());});
     connect(flatLay_,&EditorialFlatLay::selectionChanged,this,&TodayPage::showPiece);
     connect(close,&QPushButton::clicked,this,[this]{flatLay_->selectGarment({}); showPiece({});});
@@ -226,7 +239,7 @@ void TodayPage::restoreFavorite(const QStringList& saved) {
 void TodayPage::renderAccessories() {
     const int scrollPosition=accessoryStrip_->horizontalScrollBar()->value();
     auto* old=accessoryStrip_->takeWidget(); if(old){old->hide(); old->setParent(nullptr); old->deleteLater();}
-    auto* panel=new QWidget; auto* row=new QHBoxLayout(panel); row->setContentsMargins(0,0,0,0); row->setSpacing(7);
+    auto* panel=new QWidget; auto* row=new QVBoxLayout(panel); row->setContentsMargins(0,0,0,0); row->setSpacing(7);
     QStringList groups; for(const auto& r:ranked_) if(!groups.contains(r.group)) groups<<r.group;
     for(const auto& group:cardIds_.keys()) if(!groups.contains(group)) groups<<group;
     if(groups.isEmpty()) {
@@ -239,13 +252,13 @@ void TodayPage::renderAccessories() {
         const QString id=cardIds_.value(group); const auto* g=catalog_.find(id); if(!g)continue;
         QString why="衣橱中手动选用的同类单品"; QStringList options;
         for(const auto& r:ranked_) if(r.group==group){options<<r.id; if(r.id==id)why=r.reason;}
-        auto* tile=new QFrame; tile->setObjectName("todayAccessoryCard"); tile->setProperty("garmentId",id); tile->setProperty("group",group); tile->setFixedWidth(294); row->addWidget(tile);
+        auto* tile=new QFrame; tile->setObjectName("todayAccessoryCard"); tile->setProperty("garmentId",id); tile->setProperty("group",group); row->addWidget(tile);
         auto* layout=new QGridLayout(tile); layout->setContentsMargins(7,4,7,4); layout->setSpacing(2);
         auto* image=text({},"todayAccessoryImage"); image->setPixmap(catalog_.pixmap(*g,{58,58})); layout->addWidget(image,0,0,3,1);
         auto* name=text(g->name,"todayAccessoryName"); name->setWordWrap(false); layout->addWidget(name,0,1);
         auto* source=text(group+"   /   "+(catalog_.isPersonal(id)?"个人衣橱":"已启用示例"),"todayAccessorySource"); layout->addWidget(source,1,1);
         auto* reason=text(why.section(" · ",0,0),"todayAccessoryReason"); reason->setToolTip(why); layout->addWidget(reason,2,1);
-        auto* actions=new QHBoxLayout; actions->setSpacing(3); layout->addLayout(actions,3,0,1,2);
+        auto* actions=new QHBoxLayout; actions->setSpacing(3); layout->setColumnStretch(1,1); layout->addLayout(actions,0,2,3,1);
         auto* detail=button("详情","todayAccessoryDetail"); auto* swap=button("替换","todayAccessoryReplace"); auto* inventory=button("同类衣橱","todayAccessoryWardrobe");
         auto* use=button(included_.contains(id)?"取消加入":"加入搭配","todayAccessoryToggle"); use->setCheckable(true); use->setChecked(included_.contains(id));
         for(auto* b:{detail,swap,inventory,use}) {actions->addWidget(b); b->setProperty("garmentId",id); b->setProperty("group",group);}

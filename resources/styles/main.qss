@@ -19,10 +19,11 @@ QFrame#rail QPushButton:checked, QFrame#rail QPushButton:focus { background: #DE
 QListWidget { background: #F7F5F0; border: none; }
 QListWidget::item { padding: 4px; }
 QListWidget::item:selected { background: #DADCCF; color: #35352F; }
-QFrame#todayWeatherCard { background: #ECE8E1; border: 1px solid #DBD4C9; border-radius: 6px; }
+QFrame#todayWeatherCard { background: #ECF2EF; border: 1px solid #D0DDD8; border-radius: 6px; }
 QLabel#todayTemperature { font-size: 32px; font-weight: bold; color: #493D34; }
 QLabel#todayWeather { font-size: 16px; font-weight: bold; }
 QLabel#todayWeatherSource, QLabel#todaySource { font-size: 12px; color: #70695F; }
 QLabel#todayWeatherAdvice, QLabel#todayMissing { font-weight: bold; color: #715039; }
-QStackedWidget#todayNotes { background: transparent; }
+QStackedWidget#todayNotes { background: #FAF8F3; border-radius: 3px; }
+QLabel#todayColorAnalysis, QLabel#todaySilhouette, QLabel#todayLookReason, QLabel#todaySceneAnalysis, QLabel#todayMissing { font-size: 13px; }
 QWidget#todayPage QPushButton, QWidget#todayPage QComboBox { padding: 5px 8px; }
