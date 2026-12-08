@@ -2,6 +2,8 @@
 
 #include "data/Weather.h"
 #include <QWidget>
+#include <QMap>
+class QScrollArea;
 
 class QLabel;
 class QPushButton;
@@ -19,6 +21,7 @@ signals:
     void calendarSaveRequested(QString title, QStringList ids);
     void editRequested(const QStringList& ids);
     void viewGarmentRequested(const QString& id);
+    void browseAccessoryGroupRequested(const QString& group);
 private:
     QString styleFilter() const;
     void rebuild(bool preserve);
@@ -29,7 +32,15 @@ private:
     int current_ = -1;
     QList<Outfit> looks_;
     Outfit displayed_;
-    QStringList ids_;
+    void recommend();
+    void renderAccessories();
+    void chooseAccessory(const QString& group, const QString& id);
+    void openFavorites();
+    void restoreFavorite(const QStringList& ids);
+    QStringList baseIds_, included_, ids_;
+    QList<AccessoryPick> ranked_;
+    QMap<QString,QString> cardIds_;
+    QScrollArea* accessoryStrip_;
     QString selected_;
     WeatherService weather_;
     QString city_;

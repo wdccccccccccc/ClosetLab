@@ -1,4 +1,5 @@
 #include "WardrobePage.h"
+#include "data/Weather.h"
 
 #include <QComboBox>
 #include <QMessageBox>
@@ -209,11 +210,18 @@ void WardrobePage::showGarment(const QString& id) {
     search_->setText(id);
 }
 
+void WardrobePage::showAccessoryGroup(const QString& group) {
+    resetFilters();
+    accessoryGroup_=group;
+    firstPage();
+}
+
 void WardrobePage::firstPage() {
     pageIndex_ = 0; refresh(); scroll_->verticalScrollBar()->setValue(0);
 }
 
 void WardrobePage::resetFilters() {
+    accessoryGroup_.clear();
     const QSignalBlocker searchBlock(search_);
     const QSignalBlocker incompleteBlock(incomplete_);
     incomplete_->setChecked(false);
@@ -358,6 +366,7 @@ void WardrobePage::refresh() {
     QList<const Garment*> matches;
     int incompleteCount=0;
     for (const auto& garment : catalog_.garments) {
+        if (!accessoryGroup_.isEmpty() && todayAccessoryGroup(garment)!=accessoryGroup_) continue;
         if (!intersects(categories,{garment.filterCategory()}) || !intersects(brands,{brandKey(garment.brand)}) ||
             !intersects(colors,Catalog::values(QString(garment.color).replace("/","、"))) || !intersects(subcategories,{garment.subcategory})) continue;
         if (!intersects(warmth,{warmthApplies(garment.category,garment.subcategory) ? garment.warmth : QString("不适用")}) || !intersects(sources,{garment.source==Garment::Source::Personal ? QString("个人") : QString("示例")})) continue;
@@ -417,7 +426,7 @@ void WardrobePage::refresh() {
         grid_->addWidget(card, shown / columns_, shown % columns_);
         ++shown;
     }
-    count_->setText(QStringLiteral("单品目录   %1 / %2 件   ·   第 %3 / %4 页").arg(total).arg(catalog_.garments.size()).arg(pageIndex_+1).arg(pages));
+    count_->setText(QStringLiteral("%1   %2 / %3 件   ·   第 %4 / %5 页").arg(accessoryGroup_.isEmpty()?QString("单品目录"):"同类衣橱 · "+accessoryGroup_).arg(total).arg(catalog_.garments.size()).arg(pageIndex_+1).arg(pages));
     if (!shown) {
         grid_->addWidget(label(catalog_.garments.isEmpty() ? QStringLiteral("衣橱还是空的。点击“添加衣物”录入第一件单品。")
             : QStringLiteral("没有符合条件的衣物。请更换关键词或点击“清除筛选”。"), "muted"), 0, 0, 1, columns_);

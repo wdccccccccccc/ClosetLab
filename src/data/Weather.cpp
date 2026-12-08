@@ -109,7 +109,26 @@ void WeatherService::request(double lat,double lon,const QString& label) {
     QTimer::singleShot(8000,reply,[reply]{if (!reply->isFinished()) reply->abort();}); emit changed();
 }
 
+QString todayAccessoryGroup(const Garment& g) {
+    const QString category=g.category.trimmed();
+    if (category=="包袋" || category=="包" || category=="包包") return "包袋";
+    if (category!="配饰" && category!="饰品" && category!="首饰") return {};
+    static const QList<QPair<QString,QStringList>> groups{
+        {"包袋",{"包袋","背包","手袋","挎包","肩包","提包","托特包","手拿包"}},
+        {"帽子",{"帽"}}, {"项链",{"项链","颈链","锁骨链","吊坠"}}, {"耳饰",{"耳环","耳钉","耳坠","耳夹","耳饰"}},
+        {"手链",{"手链","手镯","手环","腕链"}}, {"戒指",{"戒指","指环"}}, {"手表",{"手表","腕表"}},
+        {"围巾",{"围巾","丝巾","披肩"}}, {"手套",{"手套"}}, {"腰带",{"腰带","皮带","腰链"}},
+        {"眼镜",{"眼镜","墨镜"}}, {"发饰",{"发饰","发夹","发箍","发带","头绳"}}, {"胸针",{"胸针","胸花"}}};
+    for (const auto& text:QStringList{g.subcategory,g.name}) for (const auto& group:groups)
+        for (const auto& term:group.second) if (text.contains(term)) return group.first;
+    if (category=="首饰" || g.subcategory.contains("首饰") || g.name.contains("首饰")) return "首饰";
+    return "其他配饰";
+}
+
 namespace {
+bool baseGarment(const Garment& g) {
+    return g.category=="上衣" || g.category=="下装" || g.category=="连衣裙" || g.category=="鞋履" || g.category=="外套";
+}
 struct Choice { const Garment* g; int score; QStringList why; };
 QString role(const Garment& g, const Weather& w) {
     const QString type=g.name+g.subcategory;
@@ -131,7 +150,7 @@ std::optional<Choice> assess(const Garment& g,const Weather& w,const QString& sc
     const bool winter=g.season.contains("冬"), mild=g.season.contains("春") || g.season.contains("秋"), all=g.season.contains("四季");
     const bool shell=g.styleTags.contains("防风") || g.material.contains("防风") || type.contains("防风");
     const bool waterproof=g.styleTags.contains("防水") || g.material.contains("防水") || type.contains("雨衣") || type.contains("雨靴");
-    if (hot && slot=="配饰" && (insulated || (winter && !summer && !all) || type.contains("保暖手套") || type.contains("冬手套"))) return {};
+    if (!baseGarment(g)) return {};
     if (rain && (slot=="外套" || slot=="鞋履") && !waterproof) return {};
     if (slot=="外套" && ((windy && !shell) || (cold && !insulated && !(freezing && shell)) || (swing && !cold && !light && !medium && !shell))) return {};
     const bool core=slot=="上衣" || slot=="下装" || slot=="连衣裙";
@@ -155,7 +174,7 @@ std::optional<Choice> assess(const Garment& g,const Weather& w,const QString& sc
     // Category cues are weaker than explicit tags and never become asserted outfit tags.
     const auto cue=[&](const QString& preference) {
         static const std::map<QString,QStringList> terms{
-            {"通勤",{"衬衫","西裤","西装","乐福鞋","托特包"}}, {"旅行",{"双肩包","休闲鞋","斜挎包"}},
+            {"通勤",{"衬衫","西裤","西装","乐福鞋"}}, {"旅行",{"休闲鞋"}},
             {"运动",{"网球","跑步","运动","训练"}}, {"约会",{"连衣裙","半身裙","缎面"}},
             {"休闲",{"休闲","牛仔","T 恤","卫衣"}}, {"复古",{"灯芯绒","格纹","复古"}}, {"简约",{"纯色","素色"}}
         };
@@ -247,14 +266,12 @@ QList<Outfit> recommend(const Catalog& catalog,const Weather& w,const QString& s
     const auto c=w.conditions(); QStringList extras{"鞋履"};
     if (c.cold) extras<<"内层";
     if (c.cold || c.swing || c.windy || c.rain) extras<<"外套";
-    extras<<"包袋"<<"配饰";
     QList<Rated> ranked;
     for (auto pieces:cores) {
         for (const auto& slot:extras) {
             const Choice* best=nullptr; int bestScore=0;
             for (const auto& choice:options[slot]) {
                 const auto fit=coordinate(*choice.g,pieces);
-                if ((slot=="配饰" || slot=="包袋") && fit.conflict) continue;
                 const int score=choice.score+fit.color+fit.style;
                 if (!best || score>bestScore) {best=&choice;bestScore=score;}
             }
@@ -272,6 +289,60 @@ QList<Outfit> recommend(const Catalog& catalog,const Weather& w,const QString& s
 }
 }
 
+QList<AccessoryPick> todayAccessories(const Catalog& catalog,const Weather& w,const Outfit& base,const QString& scene,const QString& style) {
+    QList<const Garment*> pieces;
+    QSet<QString> baseCategories; QStringList contexts;
+    for (const auto& id:base.items) {
+        const auto it=std::find_if(catalog.garments.cbegin(),catalog.garments.cend(),[&](const Garment& g){return g.id==id;});
+        if (it==catalog.garments.cend()) return {};
+        if (!baseGarment(*it) || pieces.contains(&*it)) continue;
+        pieces<<&*it; baseCategories.insert(it->category); contexts.append(it->styleTags);
+    }
+    if (!baseCategories.contains("连衣裙") && !(baseCategories.contains("上衣") && baseCategories.contains("下装"))) return {};
+    contexts.append(scene); contexts.append(style);
+    const auto c=w.conditions(); QList<AccessoryPick> result;
+    for (const auto& g:catalog.garments) {
+        const QString group=todayAccessoryGroup(g), type=g.name+" "+g.subcategory;
+        if (group.isEmpty() || group=="其他配饰" || g.id.trimmed().isEmpty() || base.items.contains(g.id)) continue;
+        const bool wearable=group=="帽子" || group=="手套" || group=="围巾";
+        const bool warm=wearable && (g.warmth=="厚实" || g.material.contains("羊毛") || g.material.contains("羊绒") || g.material.contains("抓绒") || type.contains("保暖") || type.contains("毛线") || type.contains("冬手套") || type.contains("毛帽"));
+        const bool summer=g.season.contains("夏"), winter=g.season.contains("冬"), all=g.season.contains("四季");
+        const bool sunHat=group=="帽子" && (type.contains("草帽") || type.contains("遮阳") || type.contains("防晒"));
+        if ((c.hot && (warm || (winter && !summer && !all))) || (c.cold && (sunHat || (summer && !winter && !all)))) continue;
+        const auto fit=coordinate(g,pieces);
+        const auto formal=[](const QString& s){return s=="通勤" || s=="商务" || s=="正式";};
+        if (fit.conflict || ((formal(scene) || formal(style)) && g.styleTags.contains("运动")) ||
+            ((scene=="运动" || style=="运动") && std::any_of(g.styleTags.begin(),g.styleTags.end(),formal)) ||
+            (style=="简约" && g.styleTags.contains("极繁")) || (style=="极繁" && g.styleTags.contains("简约"))) continue;
+        int score=0; QStringList why;
+        auto add=[&](int n,const QString& reason){score+=n; why<<reason;};
+        if (fit.style>0) add(5,fit.styleWhy);
+        for (const auto& pref:QStringList{scene,style}) if (!pref.isEmpty() && g.styleTags.contains(pref)) add(4,"已标注："+pref);
+        for (const auto& label:QStringList{"日常","旅行","约会","聚会","户外"})
+            if (contexts.contains(label) && label!=scene && g.styleTags.contains(label)) { add(4,label+"场景呼应"); break; }
+        for (const auto& material:Catalog::values(g.material)) {
+            if (known(material) && std::any_of(pieces.begin(),pieces.end(),[&](const Garment* p){return Catalog::values(p->material).contains(material);})) {
+                add(4,"相同材质："+material); break;
+            }
+        }
+        if (w.valid && ((c.hot && summer) || (c.cold && winter) || (!c.hot && !c.cold && (g.season.contains("春") || g.season.contains("秋"))))) add(3,"季节标注："+g.season);
+        if (c.hot && (sunHat || (wearable && g.warmth=="轻薄"))) add(3,sunHat?QString("款式：")+g.name:QString("厚薄：轻薄"));
+        if (c.cold && warm) add(4,"保暖依据："+QStringList{g.name,g.material,g.warmth}.join(" "));
+        if (c.rain && (g.styleTags.contains("防水") || g.material.contains("防水") || type.contains("防水"))) add(4,"防水标注");
+        static const QList<QPair<QString,QStringList>> cues{{"通勤",{"托特","公文包"}}, {"旅行",{"双肩包","斜挎包"}}, {"运动",{"棒球帽","运动"}}, {"复古",{"贝雷帽","格纹"}}, {"优雅",{"珍珠","丝巾"}}, {"简约",{"纯色","素色"}}};
+        for (const auto& cue:cues) if (contexts.contains(cue.first)) {
+            for (const auto& term:cue.second) if (type.contains(term) || g.material.contains(term)) { add(3,term+"款式与"+cue.first+"相配"); break; }
+        }
+        if (score==0) continue; // 颜色和个人来源不能单独证明适配。
+        if (fit.color) add(fit.color*2,fit.colorWhy);
+        if (score<4) continue;
+        if (g.source==Garment::Source::Personal) score+=100;
+        why.removeDuplicates(); result.append(AccessoryPick{g.id,group,why.mid(0,2).join(" · "),score});
+    }
+    std::sort(result.begin(),result.end(),[](const AccessoryPick& a,const AccessoryPick& b){return a.score!=b.score?a.score>b.score:a.id<b.id;});
+    return result;
+}
+
 QList<Outfit> todayOutfits(const Catalog& catalog,const Weather& w,const QString& scene,const QString& style) {
     return recommend(catalog,w,scene,style);
 }
@@ -280,7 +351,7 @@ Outfit evaluateTodayOutfit(const Catalog& catalog,const Weather& w,const QString
     for (const auto& id:ids) {
         if (seen.contains(id)) continue;
         const auto it=std::find_if(catalog.garments.cbegin(),catalog.garments.cend(),[&](const Garment& g){return g.id==id;});
-        if (it!=catalog.garments.cend()) { pieces<<&*it; seen.insert(id); }
+        if (it!=catalog.garments.cend() && baseGarment(*it)) { pieces<<&*it; seen.insert(id); }
     }
     return evaluate(pieces,w,scene,style).outfit;
 }
@@ -295,7 +366,6 @@ Outfit todayPersonalOutfit(const Catalog& catalog,const Weather& w,const QString
     if (cold || rain || swing || windy) categories<<"外套";
     if (w.valid) notes<<QString("体感 %1°C · %2").arg(w.feels).arg(cold?QString("寒冷，优先保暖"):hot?QString("炎热，优先轻薄透气"):QString("温和，优先适中厚度或春秋单品"));
     if (freezing) notes<<"低温三层：贴身内层、保暖中层、防护外层分别选取，不重复使用单品。";
-    categories<<"包袋"<<"配饰";
     for (const auto& slot:categories) {
         struct Choice {const Garment* g; int score; QStringList why;}; QList<Choice> list;
         for (const auto& g:catalog.garments) {
@@ -331,7 +401,7 @@ Outfit todayPersonalOutfit(const Catalog& catalog,const Weather& w,const QString
             if (!g.color.isEmpty() && colors.contains(g.color)) add(2,"同色："+g.color);
             list<<c;
         }
-        if (list.isEmpty()) {if (slot!="配饰" && slot!="包袋") missing<<slot; continue;}
+        if (list.isEmpty()) {missing<<slot; continue;}
         std::sort(list.begin(),list.end(),[](const Choice& a,const Choice& b){return a.score!=b.score?a.score>b.score:a.g->id<b.g->id;});
         int tied=1; while(tied<list.size() && list.at(tied).score==list.first().score) ++tied;
         const auto& pick=list.at(qMax(0,variant)%tied); o.items<<pick.g->id; colors<<pick.g->color;

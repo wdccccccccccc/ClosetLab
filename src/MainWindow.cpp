@@ -33,6 +33,10 @@ MainWindow::MainWindow(Catalog& catalog, const QString& lookRoot, bool lookTestM
         pages->setCurrentWidget(wardrobe);
         wardrobe->showGarment(id);
     });
+    connect(today, &TodayPage::browseAccessoryGroupRequested, this, [pages, wardrobe](const QString& group) {
+        wardrobe->showAccessoryGroup(group);
+        pages->setCurrentWidget(wardrobe);
+    });
     connect(wardrobe, &WardrobePage::inventoryChanged, today, &TodayPage::refreshInventory);
     connect(wardrobe, &WardrobePage::inventoryChanged, studio, &StudioPage::refreshInventory);
     pages->addWidget(studio);

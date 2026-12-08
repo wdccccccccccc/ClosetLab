@@ -17,6 +17,7 @@ public:
     explicit WardrobePage(Catalog& catalog, QWidget* parent = nullptr);
 public slots:
     void showGarment(const QString& id);
+    void showAccessoryGroup(const QString& group);
 signals:
     void inventoryChanged();
 
@@ -35,6 +36,7 @@ private:
     QToolButton *season_, *material_, *style_, *warmth_, *source_;
     QPushButton *previous_, *next_, *incomplete_;
     int pageIndex_ = 0;
+    QString accessoryGroup_;
     QLineEdit* search_;
     QComboBox* category_;
     QComboBox* brand_;

@@ -5,6 +5,8 @@
 #include <QComboBox>
 #include <QDir>
 #include <QFileInfo>
+#include <QGraphicsItem>
+#include <QGraphicsView>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -33,8 +35,8 @@ QJsonObject record(const Catalog& c,const Outfit& o) {
 QStringList listed(QListWidget* list) {
     QStringList ids; for(int i=0;i<list->count();++i) ids<<list->item(i)->data(Qt::UserRole).toString(); return ids;
 }
-QString add(Catalog& c,QString name,QString category,QString season,QString warmth,QString material,QStringList tags={}) {
-    Garment g; g.name=name;g.category=category;g.season=season;g.warmth=warmth;g.material=material;g.styleTags=tags;g.color="蓝";
+QString add(Catalog& c,QString name,QString category,QString season,QString warmth,QString material,QStringList tags={},QString subcategory={}) {
+    Garment g; g.subcategory=subcategory; g.name=name;g.category=category;g.season=season;g.warmth=warmth;g.material=material;g.styleTags=tags;g.color="蓝";
     QString id; if(!c.addGarment(g,{},&id)) return {}; return id;
 }
 }
@@ -112,7 +114,7 @@ private slots:
     void completenessByRole() {
         Catalog c(temp.filePath("H")); c.garments.clear(); Garment a; a.id="a"; a.name="单品"; a.category="上衣"; Garment z=a; z.id="z"; z.warmth="适中"; c.garments={a,z};
         QCOMPARE(snapshot("H.knownThickness",c).first().items,QStringList{"z"});
-        c.garments[0].category=c.garments[1].category="配饰"; QCOMPARE(snapshot("H.irrelevantThickness",c).first().items,QStringList{"a"});
+        c.garments[0].category=c.garments[1].category="鞋履"; QCOMPARE(snapshot("H.irrelevantThickness",c).first().items,QStringList{"a"});
         c.garments[1].material="银"; QCOMPARE(snapshot("H.knownMaterial",c).first().items,QStringList{"z"});
     }
     void groupCoordination() {
@@ -136,18 +138,32 @@ private slots:
         Catalog c(temp.filePath("F")); MainWindow window(c,{},true); window.show(); QVERIFY(QTest::qWaitForWindowExposed(&window));
         auto* page=window.findChild<TodayPage*>(); QVERIFY(page); auto* list=page->findChild<QListWidget*>("todayPieceList"); auto* next=page->findChild<QPushButton*>("todayNextOutfit"); auto* fav=page->findChild<QPushButton*>("todayFavoriteOutfit"); QVERIFY(list&&next&&fav);
         auto pool=snapshot("F.initialPool",c); QVERIFY(pool.size()>1); QCOMPARE(listed(list),pool.first().items);
-        for(const auto size:{QSize(1440,900),QSize(1100,720)}) {
-            window.resize(size); QTest::qWait(80); QCOMPARE(window.size(),size); auto shot=window.grab(); QCOMPARE(shot.deviceIndependentSize().toSize(),size); QCOMPARE(shot.size(),size);
+        auto* view=page->findChild<EditorialFlatLay*>()->findChild<QGraphicsView*>(); QVERIFY(view);
+        QHash<QString,QSize> smallPieces;
+        for(const auto size:{QSize(1100,720),QSize(1440,900)}) {
+            window.resize(size); QTest::qWait(80); QCOMPARE(window.size(),size); auto shot=window.grab(); QCOMPARE(shot.deviceIndependentSize().toSize(),size); QCOMPARE(shot.size(),size*shot.devicePixelRatio());
             const auto suffix=QString("%1x%2").arg(size.width()).arg(size.height()); QVERIFY(shot.save(output.filePath("after-"+suffix+".png")));
             QJsonObject boxes; auto rect=[&](QWidget* w){return QRect(w->mapTo(&window,QPoint()),w->size());};
-            for(const auto& id:QStringList{"todayWeatherCard","todayFlatLay","todayNotes","todayLookReason","todayColorAnalysis","todaySilhouette","todaySceneAnalysis","todaySource","todayMissing","todayRegenerate","todayNextOutfit","todayFavoriteOutfit"}){
+            for(const auto& id:QStringList{"todayWeatherCard","todayFlatLay","todayAccessorySection","todayNotes","todayLookReason","todayColorAnalysis","todaySilhouette","todaySceneAnalysis","todaySource","todayMissing","todayRegenerate","todayNextOutfit","todayFavoriteOutfit"}){
                 auto* w=page->findChild<QWidget*>(id); QVERIFY2(w,qPrintable(id)); const QRect r=rect(w); auto* painted=window.childAt(r.center()); QVERIFY2(w->isVisible() && window.rect().contains(r) && (painted==w || (painted && w->isAncestorOf(painted))),qPrintable(id));
                 if(auto* label=qobject_cast<QLabel*>(w)){ QVERIFY2(!label->text().isEmpty(),qPrintable(id)); QVERIFY2(!label->hasHeightForWidth() || label->height()>=label->heightForWidth(label->width()),qPrintable(id)); }
                 boxes.insert(id,QJsonArray{r.x(),r.y(),r.width(),r.height()});
                 evidence.insert("F.geometry."+suffix,boxes);
             }
             const QRect flat=rect(page->findChild<QWidget*>("todayFlatLay")), reason=rect(page->findChild<QWidget*>("todayLookReason"));
-            auto* notes=page->findChild<QWidget*>("todayNotes"); QVERIFY(!notes->findChild<QScrollArea*>()); QVERIFY(rect(notes).width()>=flat.width()*0.80);
+            auto* notes=page->findChild<QWidget*>("todayNotes"); QVERIFY(!notes->findChild<QScrollArea*>()); QVERIFY(qAbs(3*flat.width()-5*notes->width())<=4);
+            QCOMPARE(listed(list),pool.first().items);
+            const auto painted=view->viewport()->grab().toImage(); QJsonObject pieces;
+            for(auto* item:view->scene()->items()) {
+                const QString id=item->data(0).toString(); item->hide();
+                const auto without=view->viewport()->grab().toImage(); item->show(); QRect bounds;
+                for(int y=0;y<painted.height();++y) for(int x=0;x<painted.width();++x)
+                    if(painted.pixel(x,y)!=without.pixel(x,y)) bounds|=QRect(x,y,1,1);
+                QVERIFY(!bounds.isEmpty()); pieces.insert(id,QJsonArray{bounds.width(),bounds.height()});
+                if(size.width()==1100) smallPieces.insert(id,bounds.size());
+                else { QVERIFY(smallPieces.contains(id)); QVERIFY(bounds.width()>smallPieces[id].width() && bounds.height()>smallPieces[id].height()); }
+            }
+            QCOMPARE(pieces.size(),listed(list).size()); evidence.insert("F.paintedPieces."+suffix,pieces);
             QList<QRect> sections; for(const auto& id:{"todayColorAnalysis","todaySilhouette","todayLookReason","todaySceneAnalysis","todayMissing","todaySource"}){const QRect r=rect(page->findChild<QWidget*>(id)); QVERIFY(rect(notes).contains(r)); for(const auto& prior:sections) QVERIFY(!prior.intersects(r)); sections<<r;}
             QVERIFY(reason.left()>flat.right()); QVERIFY(window.rect().contains(reason.topLeft())); QVERIFY(window.rect().contains(rect(next))); QVERIFY(window.rect().contains(rect(fav)));
         }
@@ -173,6 +189,34 @@ private slots:
         QCOMPARE(page->findChild<QLabel*>("todayLookReason")->toolTip(),updated.reason);
         if(ids.contains(fresh)) QCOMPARE(list->item(ids.indexOf(fresh))->text(),piece.name);
         QVERIFY(c.setExamplesHidden(Catalog::Examples::All,true)); page->refreshInventory(); QVERIFY(listed(list).isEmpty()); QVERIFY(!fav->isEnabled()&&!next->isEnabled());
+    }
+    void accessoryScenarios_data() {
+        QTest::addColumn<int>("scenario"); int i=0;
+        for(auto label:{"bag-hat-jewelry","only-bag","live-personal-necklace","hide-examples","empty","swap-keeps-base","reopen-favorite"}) QTest::newRow(label)<<++i;
+    }
+    void accessoryScenarios() {
+        QFETCH(int,scenario); const auto root=temp.filePath(QString("accessories-%1").arg(scenario)); Catalog c(root);
+        QVERIFY(c.setExamplesHidden(Catalog::Examples::All,true));
+        auto make=[&](QString name,QString category){QString sub; if(category=="包袋")sub="托特包"; else if(category=="配饰")sub=name.contains("帽")?"帽子":"首饰"; return add(c,name,category,"四季","适中","棉",{"日常","简约"},sub);};
+        const auto top=make("蓝衬衫","上衣"), pants=make("蓝长裤","下装"); QVERIFY(!top.isEmpty()&&!pants.isEmpty());
+        QString bag,cap,neck;
+        if(scenario!=5) bag=make("棉托特包","包袋");
+        if(scenario==1 || scenario==7) {cap=make("棉帽","配饰"); neck=make("银项链","配饰");}
+        if(scenario==6) QVERIFY(!make("蓝肩包","包袋").isEmpty());
+        if(scenario==4 || scenario==7) QVERIFY(c.setExamplesHidden(Catalog::Examples::Accessories,false));
+        auto page=std::make_unique<TodayPage>(c);
+        auto cards=[&]{return page->findChildren<QFrame*>("todayAccessoryCard");};
+        auto card=[&](QString id)->QFrame*{for(auto* f:cards())if(f->property("garmentId").toString()==id)return f;return nullptr;};
+        auto ids=[&]{return listed(page->findChild<QListWidget*>("todayPieceList"));}; const auto base=ids(); QCOMPARE(base,(QStringList{top,pants}));
+        if(scenario==1){QCOMPARE(cards().size(),3); QVERIFY(card(bag)&&card(cap)&&card(neck));}
+        if(scenario==2){QCOMPARE(cards().size(),1); QVERIFY(card(bag));}
+        if(scenario==3){neck=make("个人项链","配饰"); page->refreshInventory(); QVERIFY(card(neck)); QCOMPARE(ids(),base);}
+        if(scenario==4){QStringList examples; for(auto* f:cards()){auto id=f->property("garmentId").toString();if(!c.isPersonal(id))examples<<id;} QVERIFY(!examples.isEmpty()); QVERIFY(c.setExamplesHidden(Catalog::Examples::Accessories,true)); page->refreshInventory(); for(const auto& id:examples) QVERIFY(!card(id)&&!c.find(id)); QVERIFY(card(bag));}
+        if(scenario==5){QVERIFY(cards().isEmpty()); QVERIFY(page->findChild<QLabel*>("todayAccessoryEmpty")->text().contains("暂无可用配饰"));}
+        if(scenario==6){auto* tile=cards().value(0); QVERIFY(tile); const auto old=tile->property("garmentId").toString(); tile->findChild<QPushButton*>("todayAccessoryToggle")->click(); tile=card(old); QVERIFY(tile); tile->findChild<QPushButton*>("todayAccessoryReplace")->click(); const auto fresh=cards().first()->property("garmentId").toString(); QVERIFY(old!=fresh&&c.find(fresh)); QCOMPARE(ids(),base+QStringList{fresh});}
+        if(scenario==7){QString example; for(auto* f:cards()){const auto id=f->property("garmentId").toString();if(!c.isPersonal(id)){example=id;break;}} QVERIFY(!example.isEmpty()); QStringList saved=base; for(const auto& id:{neck,bag,example}){QVERIFY(card(id)); card(id)->findChild<QPushButton*>("todayAccessoryToggle")->click();saved<<id;} QCOMPARE(ids(),saved); page->findChild<QPushButton*>("todayFavoriteOutfit")->click(); page.reset(); Catalog reopened(root); page=std::make_unique<TodayPage>(reopened);
+            auto restore=[&]{page->findChild<QPushButton*>("todayRestoreFavorite")->click(); auto* list=page->findChild<QListWidget*>("todayFavoriteList"); QVERIFY(list); int row=-1;for(int j=0;j<list->count();++j) if(list->item(j)->data(Qt::UserRole).toStringList()==saved)row=j; QVERIFY(row>=0);list->setCurrentRow(row);page->findChild<QPushButton*>("todayApplyFavorite")->click(); QCoreApplication::sendPostedEvents(nullptr,QEvent::DeferredDelete);};
+            restore(); QCOMPARE(ids(),saved); QVERIFY(reopened.setExamplesHidden(Catalog::Examples::Accessories,true)); page->refreshInventory(); restore(); QCOMPARE(ids(),base+(QStringList{neck,bag})); QVERIFY(!card(example)); page.reset();}
     }
     void cleanupTestCase(){ if(!reportReady)return; QSaveFile file(output.filePath("evidence.json")); QVERIFY(file.open(QIODevice::WriteOnly)); const auto bytes=QJsonDocument(evidence).toJson(); QCOMPARE(file.write(bytes),qint64(bytes.size())); QVERIFY(file.commit()); }
 };

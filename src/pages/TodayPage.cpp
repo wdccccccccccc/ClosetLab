@@ -3,6 +3,9 @@
 #include "widgets/CityPicker.h"
 #include <QComboBox>
 #include <QFrame>
+#include <QDialog>
+#include <QScrollArea>
+#include <QScrollBar>
 #include <QInputDialog>
 #include <QPainter>
 #include <QPainterPath>
@@ -69,7 +72,8 @@ QStringList identity(QStringList ids) { ids.sort(); return ids; }
 TodayPage::TodayPage(const Catalog& catalog, QWidget* parent)
     : QWidget(parent), catalog_(catalog), weather_(this) {
     setObjectName("todayPage");
-    auto* page = new QVBoxLayout(this);
+    auto* outer = new QVBoxLayout(this); outer->setContentsMargins(0,0,0,8);
+    auto* body = new QWidget; outer->addWidget(body,1); auto* page = new QVBoxLayout(body);
     page->setContentsMargins(18,12,18,12); page->setSpacing(7);
     auto* masthead = new QHBoxLayout;
     masthead->addWidget(text("今日穿搭手记","pageTitle")); masthead->addStretch();
@@ -101,10 +105,10 @@ TodayPage::TodayPage(const Catalog& catalog, QWidget* parent)
     connect(location,&QPushButton::clicked,this,choose); connect(fetch,&QPushButton::clicked,this,[this,choose]{if(city_.isEmpty()) choose(); else weather_.request(latitude_,longitude_,city_);});
     connect(manual,&QPushButton::clicked,this,[this]{bool ok=false; double t=QInputDialog::getDouble(this,"手动天气","体感温度 (°C)",20,-70,60,1,&ok); if(!ok)return; auto rain=QInputDialog::getItem(this,"手动天气","降水",{"无降水","有降水"},0,false,&ok); if(ok)weather_.manual(t,rain=="有降水");});
 
-    auto* card = new QFrame; card->setObjectName("card"); page->addWidget(card,1);
+    auto* card = new QFrame; card->setObjectName("card"); card->setMinimumHeight(280); page->addWidget(card,1);
     auto* row = new QHBoxLayout(card); row->setContentsMargins(10,10,12,10); row->setSpacing(12);
     flatLay_=new EditorialFlatLay(catalog_); flatLay_->setObjectName("todayFlatLay"); row->addWidget(flatLay_,5);
-    notes_=new QStackedWidget; notes_->setObjectName("todayNotes"); row->addWidget(notes_,5);
+    notes_=new QStackedWidget; notes_->setObjectName("todayNotes"); row->addWidget(notes_,3);
     auto* overview=new QWidget; auto* summary=new QVBoxLayout(overview); summary->setContentsMargins(0,0,0,0); summary->setSpacing(4); notes_->addWidget(overview);
     summary->addWidget(text("LOOK NOTES   /   搭配档案","kicker")); name_=text({},"sectionTitle"); summary->addWidget(name_);
     auto* grid=new QGridLayout; grid->setHorizontalSpacing(12); grid->setVerticalSpacing(3); grid->setColumnStretch(0,1); grid->setColumnStretch(1,1); summary->addLayout(grid);
@@ -120,8 +124,14 @@ TodayPage::TodayPage(const Catalog& catalog, QWidget* parent)
     auto* open=button("在衣橱中查看","todayOpenPiece"); inspect->addWidget(open);
     auto* accFavorite=button("收藏配饰","todayFavoriteAccessory"); accFavorite->setCheckable(true); inspect->addWidget(accFavorite); inspect->addStretch();
     connect(accFavorite,&QPushButton::clicked,this,[this,accFavorite](bool on){auto s=settings(); auto saved=s.value("today/favoriteAccessoryIds").toStringList(); saved.removeAll(selected_); if(on)saved<<selected_; s.setValue("today/favoriteAccessoryIds",saved); accFavorite->setText(on?"已收藏配饰":"收藏配饰");});
+    auto* accessories=new QFrame; accessories->setObjectName("todayAccessorySection"); page->addWidget(accessories);
+    auto* strip=new QVBoxLayout(accessories); strip->setContentsMargins(8,3,8,4); strip->setSpacing(2);
+    auto* stripHead=new QHBoxLayout; strip->addLayout(stripHead); stripHead->addWidget(text("ACCESSORIES   /   配饰推荐","kicker")); stripHead->addStretch();
+    auto* restore=button("查看收藏搭配","todayRestoreFavorite"); stripHead->addWidget(restore); connect(restore,&QPushButton::clicked,this,&TodayPage::openFavorites);
+    accessoryStrip_=new QScrollArea; accessoryStrip_->setObjectName("todayAccessoryStrip"); accessoryStrip_->setFrameShape(QFrame::NoFrame); accessoryStrip_->setWidgetResizable(true); accessoryStrip_->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff); strip->addWidget(accessoryStrip_);
+    accessories->setStyleSheet("QFrame#todayAccessorySection {background:#f6efe6;border:1px solid #ddcdbd;border-radius:8px;} QFrame#todayAccessoryCard {background:#fffaf3;border:1px solid #e3d3c2;border-radius:6px;} QPushButton {padding:2px 6px;min-height:18px;}");
     pieces_=new QListWidget; pieces_->setObjectName("todayPieceList"); pieces_->setViewMode(QListView::IconMode); pieces_->setMovement(QListView::Static); pieces_->setIconSize(QSize(32,32)); pieces_->setFixedHeight(74); pieces_->hide(); page->addWidget(pieces_);
-    auto* nav=new QHBoxLayout; page->addLayout(nav); choices_=new QComboBox; choices_->setObjectName("todayOutfitIndex"); nav->addWidget(choices_,1); next_=button("换一套","todayNextOutfit"); nav->addWidget(next_); auto* regen=button("重新生成","todayRegenerate"); nav->addWidget(regen);
+    auto* nav=new QHBoxLayout; nav->setContentsMargins(18,0,18,0); outer->addLayout(nav); choices_=new QComboBox; choices_->setObjectName("todayOutfitIndex"); nav->addWidget(choices_,1); next_=button("换一套","todayNextOutfit"); nav->addWidget(next_); auto* regen=button("重新生成","todayRegenerate"); nav->addWidget(regen);
     contents_=button("单品清单","todayPieceListToggle"); contents_->setCheckable(true); nav->addWidget(contents_); favorite_=button("收藏","todayFavoriteOutfit"); favorite_->setCheckable(true); nav->addWidget(favorite_);
     edit_=button("编辑搭配","todayEditOutfit"); nav->addWidget(edit_); calendar_=button("保存到日历…","todayCalendar"); nav->addWidget(calendar_);
     connect(contents_,&QPushButton::toggled,pieces_,&QWidget::setVisible);
@@ -131,9 +141,11 @@ TodayPage::TodayPage(const Catalog& catalog, QWidget* parent)
     connect(open,&QPushButton::clicked,this,[this]{if(catalog_.find(selected_))emit viewGarmentRequested(selected_);});
     connect(replace_,&QPushButton::clicked,this,[this]{const QString candidate=candidates_->currentData().toString(); const int pos=ids_.indexOf(selected_); const auto* old=catalog_.find(selected_); const auto* fresh=catalog_.find(candidate);
         if(pos<0 || !old || !fresh || old->category!=fresh->category || ids_.contains(candidate)) return;
-        ids_[pos]=candidate; displayed_=evaluateTodayOutfit(catalog_,weather_.current,occasion_->currentText(),styleFilter(),ids_); refresh(); flatLay_->selectGarment(candidate); showPiece(candidate);});
-    connect(next_,&QPushButton::clicked,this,[this]{for(int step=1;step<=looks_.size();++step){int n=(current_+step)%looks_.size(); if(identity(looks_[n].items)!=identity(ids_)){loadLook(n);break;}}});
-    connect(regen,&QPushButton::clicked,this,[this]{auto previous=identity(ids_); int last=current_; rebuild(false); if(identity(ids_)==previous || last>=0){for(int step=1;step<=looks_.size();++step){int n=(last+step)%looks_.size(); if(identity(looks_[n].items)!=previous){loadLook(n);break;}}}});
+        const QString group=todayAccessoryGroup(*old);
+        if(!group.isEmpty()) chooseAccessory(group,candidate);
+        else {baseIds_[baseIds_.indexOf(selected_)]=candidate; recommend(); refresh();} flatLay_->selectGarment(candidate); showPiece(candidate);});
+    connect(next_,&QPushButton::clicked,this,[this]{for(int step=1;step<=looks_.size();++step){int n=(current_+step)%looks_.size(); if(identity(looks_[n].items)!=identity(baseIds_)){loadLook(n);break;}}});
+    connect(regen,&QPushButton::clicked,this,[this]{auto previous=identity(baseIds_); int last=current_; rebuild(false); if(identity(ids_)==previous || last>=0){for(int step=1;step<=looks_.size();++step){int n=(last+step)%looks_.size(); if(identity(looks_[n].items)!=previous){loadLook(n);break;}}}});
     connect(choices_,&QComboBox::activated,this,&TodayPage::loadLook);
     connect(favorite_,&QPushButton::clicked,this,[this](bool on){auto s=settings(); const auto keys=favorite_->property("favoriteKeys").toStringList(); if(on)s.setValue(keys.first(),ids_); else for(const QString& key:keys)s.remove(key); favorite_->setText(on?"已收藏":"收藏");});
     connect(edit_,&QPushButton::clicked,this,[this]{if(!ids_.isEmpty())emit editRequested(ids_);});
@@ -147,30 +159,120 @@ QString TodayPage::styleFilter() const { return style_->currentIndex()?style_->c
 void TodayPage::refreshInventory() { rebuild(true); }
 void TodayPage::rebuild(bool preserve) {
     const bool hadLook=current_>=0 && current_<looks_.size();
-    const auto base=hadLook?identity(looks_[current_].items):QStringList(); const auto edited=ids_;
+    const auto base=hadLook?identity(looks_[current_].items):QStringList(); const auto edited=baseIds_, included=included_;
     looks_=todayOutfits(catalog_,weather_.current,occasion_->currentText(),styleFilter());
     QSet<QStringList> seen; looks_.erase(std::remove_if(looks_.begin(),looks_.end(),[&](const Outfit& o){auto key=identity(o.items); if(seen.contains(key))return true; seen.insert(key); return false;}),looks_.end());
     choices_->clear(); int pick=looks_.isEmpty()?-1:0; bool found=false;
     for(int n=0;n<looks_.size();++n){choices_->addItem(QString("方案 %1 · %2").arg(n+1).arg(looks_[n].name)); if(preserve && hadLook && identity(looks_[n].items)==base){pick=n;found=true;}}
     loadLook(pick);
-    if(found && identity(edited)!=base && std::all_of(edited.cbegin(),edited.cend(),[this](const QString& id){return catalog_.find(id)!=nullptr;})) {
-        ids_=edited; displayed_=evaluateTodayOutfit(catalog_,weather_.current,occasion_->currentText(),styleFilter(),ids_); refresh();
+    if(preserve && !edited.isEmpty() && (found || !hadLook || identity(edited)!=base) && std::all_of(edited.cbegin(),edited.cend(),[this](const QString& id){const auto* g=catalog_.find(id); return g && todayAccessoryGroup(*g).isEmpty();})) {
+        if(!found){current_=-1; choices_->setCurrentIndex(-1); choices_->setPlaceholderText("当前自选搭配");} baseIds_=edited; included_=included; recommend(); refresh();
     }
 }
 void TodayPage::loadLook(int index) {
     current_=index>=0 && index<looks_.size()?index:-1; choices_->setCurrentIndex(current_);
-    displayed_=current_>=0?looks_[current_]:evaluateTodayOutfit(catalog_,weather_.current,occasion_->currentText(),styleFilter(),{}); ids_=displayed_.items; refresh();
+    displayed_=current_>=0?looks_[current_]:evaluateTodayOutfit(catalog_,weather_.current,occasion_->currentText(),styleFilter(),{}); baseIds_=displayed_.items; included_.clear(); recommend(); refresh();
 }
+void TodayPage::recommend() {
+    auto base=evaluateTodayOutfit(catalog_,weather_.current,occasion_->currentText(),styleFilter(),baseIds_);
+    ranked_=todayAccessories(catalog_,weather_.current,base,occasion_->currentText(),styleFilter());
+    cardIds_.clear();
+    for(const auto& r:ranked_) if(!cardIds_.contains(r.group)) cardIds_.insert(r.group,r.id);
+    QStringList valid;
+    for(const auto& id:included_) if(const auto* g=catalog_.find(id)) {
+        const auto group=todayAccessoryGroup(*g);
+        if(!group.isEmpty() && !baseIds_.isEmpty() && !valid.contains(id)) {valid<<id; cardIds_[group]=id;}
+    }
+    included_=valid;
+}
+
+void TodayPage::chooseAccessory(const QString& group,const QString& id) {
+    const auto* g=catalog_.find(id); if(!g || todayAccessoryGroup(*g)!=group) return;
+    const auto old=cardIds_.value(group); int at=included_.indexOf(old);
+    if(at>=0 && !included_.contains(id)) included_[at]=id;
+    cardIds_[group]=id; refresh();
+}
+
+void TodayPage::openFavorites() {
+    auto* dialog=new QDialog(this); dialog->setAttribute(Qt::WA_DeleteOnClose); dialog->setWindowTitle("收藏搭配");
+    auto* layout=new QVBoxLayout(dialog); layout->addWidget(text("FAVORITES   /   收藏搭配","kicker"));
+    auto* list=new QListWidget; list->setObjectName("todayFavoriteList"); layout->addWidget(list);
+    auto prefs=settings(); QSet<QStringList> seen;
+    for(const auto& key:prefs.allKeys()) {
+        if(!key.startsWith("today/outfits/"))continue;
+        const auto saved=prefs.value(key).toStringList(), canonical=identity(saved); if(saved.isEmpty() || seen.contains(canonical))continue;
+        seen.insert(canonical); QStringList names; bool available=true, hasBase=false;
+        for(const auto& id:saved){const auto* g=catalog_.find(id); if(!g){available=false; continue;} names<<g->name; if(todayAccessoryGroup(*g).isEmpty())hasBase=true;}
+        if(!hasBase)names<<"不可恢复：没有可用的基础衣物";
+        else if(!available)names<<"仅恢复仍在衣橱的单品";
+        available=hasBase;
+        auto* item=new QListWidgetItem(names.join(" · "),list); item->setData(Qt::UserRole,saved);
+        if(!available)item->setFlags(item->flags() & ~Qt::ItemIsEnabled); else if(!list->currentItem())list->setCurrentItem(item);
+    }
+    if(list->count()==0)layout->addWidget(text("尚未收藏搭配。先加入喜欢的配饰，再点击「收藏」。","todayFavoritesEmpty"));
+    auto* apply=button("恢复此搭配","todayApplyFavorite"); layout->addWidget(apply); apply->setEnabled(list->currentItem()!=nullptr);
+    connect(apply,&QPushButton::clicked,dialog,[this,list,dialog]{if(auto* item=list->currentItem())restoreFavorite(item->data(Qt::UserRole).toStringList()); dialog->accept();});
+    dialog->resize(480,300); dialog->open();
+}
+
+void TodayPage::restoreFavorite(const QStringList& saved) {
+    QStringList base, accessories;
+    for(const auto& id:saved) {const auto* g=catalog_.find(id); if(!g || base.contains(id) || accessories.contains(id))continue; (todayAccessoryGroup(*g).isEmpty()?base:accessories)<<id;}
+    if(base.isEmpty())return;
+    current_=-1; for(int i=0;i<looks_.size();++i) if(identity(looks_[i].items)==identity(base)){current_=i;break;}
+    choices_->setCurrentIndex(current_); choices_->setPlaceholderText("已恢复收藏搭配"); baseIds_=base; included_=accessories; recommend(); refresh();
+}
+
+void TodayPage::renderAccessories() {
+    const int scrollPosition=accessoryStrip_->horizontalScrollBar()->value();
+    auto* old=accessoryStrip_->takeWidget(); if(old){old->hide(); old->setParent(nullptr); old->deleteLater();}
+    auto* panel=new QWidget; auto* row=new QHBoxLayout(panel); row->setContentsMargins(0,0,0,0); row->setSpacing(7);
+    QStringList groups; for(const auto& r:ranked_) if(!groups.contains(r.group)) groups<<r.group;
+    for(const auto& group:cardIds_.keys()) if(!groups.contains(group)) groups<<group;
+    if(groups.isEmpty()) {
+        QSet<QString> categories; for(const auto& id:baseIds_) if(const auto* g=catalog_.find(id)) categories.insert(g->category);
+        const bool complete=categories.contains("连衣裙") || (categories.contains("上衣") && categories.contains("下装"));
+        const bool anyAccessory=std::any_of(catalog_.garments.cbegin(),catalog_.garments.cend(),[](const Garment& g){return !todayAccessoryGroup(g).isEmpty();});
+        row->addWidget(text(!complete ? "先在衣橱补齐上衣和下装，或添加连衣裙，再查看配饰推荐。" : !anyAccessory ? "衣橱暂无可用配饰。添加个人配饰或启用配饰示例后，即可查看推荐。" : "暂无与当前搭配匹配的配饰，可在衣橱添加配饰或调整搭配。","todayAccessoryEmpty"));
+    }
+    for(const auto& group:groups) {
+        const QString id=cardIds_.value(group); const auto* g=catalog_.find(id); if(!g)continue;
+        QString why="衣橱中手动选用的同类单品"; QStringList options;
+        for(const auto& r:ranked_) if(r.group==group){options<<r.id; if(r.id==id)why=r.reason;}
+        auto* tile=new QFrame; tile->setObjectName("todayAccessoryCard"); tile->setProperty("garmentId",id); tile->setProperty("group",group); tile->setFixedWidth(294); row->addWidget(tile);
+        auto* layout=new QGridLayout(tile); layout->setContentsMargins(7,4,7,4); layout->setSpacing(2);
+        auto* image=text({},"todayAccessoryImage"); image->setPixmap(catalog_.pixmap(*g,{58,58})); layout->addWidget(image,0,0,3,1);
+        auto* name=text(g->name,"todayAccessoryName"); name->setWordWrap(false); layout->addWidget(name,0,1);
+        auto* source=text(group+"   /   "+(catalog_.isPersonal(id)?"个人衣橱":"已启用示例"),"todayAccessorySource"); layout->addWidget(source,1,1);
+        auto* reason=text(why.section(" · ",0,0),"todayAccessoryReason"); reason->setToolTip(why); layout->addWidget(reason,2,1);
+        auto* actions=new QHBoxLayout; actions->setSpacing(3); layout->addLayout(actions,3,0,1,2);
+        auto* detail=button("详情","todayAccessoryDetail"); auto* swap=button("替换","todayAccessoryReplace"); auto* inventory=button("同类衣橱","todayAccessoryWardrobe");
+        auto* use=button(included_.contains(id)?"取消加入":"加入搭配","todayAccessoryToggle"); use->setCheckable(true); use->setChecked(included_.contains(id));
+        for(auto* b:{detail,swap,inventory,use}) {actions->addWidget(b); b->setProperty("garmentId",id); b->setProperty("group",group);}
+        connect(detail,&QPushButton::clicked,this,[this,id,why]{const auto* item=catalog_.find(id); if(!item)return;
+            auto* d=new QDialog(this); d->setObjectName("todayAccessoryDetails"); d->setAttribute(Qt::WA_DeleteOnClose); d->setWindowTitle(item->name); auto* box=new QVBoxLayout(d);
+            auto* photo=text({}); photo->setAlignment(Qt::AlignCenter); photo->setPixmap(catalog_.pixmap(*item,{220,180})); box->addWidget(photo);
+            box->addWidget(text(item->name,"sectionTitle")); box->addWidget(text(info(*item))); box->addWidget(text(catalog_.isPersonal(id)?"来源：个人衣橱":"来源：已启用示例")); box->addWidget(text("搭配依据："+why)); d->resize(360,320); d->open();});
+        for(const auto& item:catalog_.garments) if(todayAccessoryGroup(item)==group && !options.contains(item.id))options<<item.id;
+        swap->setEnabled(options.size()>1); connect(swap,&QPushButton::clicked,this,[this,group,id,options]{chooseAccessory(group,options[(options.indexOf(id)+1)%options.size()]);});
+        connect(inventory,&QPushButton::clicked,this,[this,group]{emit browseAccessoryGroupRequested(group);});
+        connect(use,&QPushButton::clicked,this,[this,id,group](bool on){if(!catalog_.find(id))return; if(on) {for(const auto& other:QStringList(included_)) if(const auto* p=catalog_.find(other); p && todayAccessoryGroup(*p)==group)included_.removeAll(other); included_<<id;}else included_.removeAll(id); refresh();});
+    }
+    row->addStretch(); accessoryStrip_->setWidget(panel); accessoryStrip_->horizontalScrollBar()->setValue(scrollPosition); accessoryStrip_->setFixedHeight(groups.isEmpty()?34:panel->sizeHint().height()+accessoryStrip_->horizontalScrollBar()->sizeHint().height()+2);
+}
+
 void TodayPage::showPiece(const QString& id) {
     const auto* g=ids_.contains(id)?catalog_.find(id):nullptr; selected_=g?id:QString(); notes_->setCurrentIndex(g?1:0); candidates_->clear(); if(!g){pieces_->clearSelection();return;}
     pieceName_->setText(g->name); pieceInfo_->setText(info(*g)); pieceImage_->setPixmap(catalog_.pixmap(*g,QSize(120,84)));
-    for(const auto& item:catalog_.garments) if(item.category==g->category && !ids_.contains(item.id)) candidates_->addItem(item.name,item.id);
+    for(const auto& item:catalog_.garments) if(item.category==g->category && todayAccessoryGroup(item)==todayAccessoryGroup(*g) && !ids_.contains(item.id)) candidates_->addItem(item.name,item.id);
     const bool can=candidates_->count()>0; if(!can)candidates_->addItem("暂无其他同类单品"); candidates_->setEnabled(can); replace_->setEnabled(can);
     auto* fav=findChild<QPushButton*>("todayFavoriteAccessory"); fav->setVisible(g->category=="配饰"); bool saved=settings().value("today/favoriteAccessoryIds").toStringList().contains(id); fav->setChecked(saved); fav->setText(saved?"已收藏配饰":"收藏配饰");
     for(int i=0;i<pieces_->count();++i)if(pieces_->item(i)->data(Qt::UserRole)==id)pieces_->setCurrentRow(i);
 }
 void TodayPage::refresh() {
-    pieces_->clear(); showPiece({}); flatLay_->setOutfit(ids_,displayed_.tags,displayed_.scene); flatLay_->selectGarment({});
+    ids_=baseIds_; ids_+=included_;
+    displayed_=evaluateTodayOutfit(catalog_,weather_.current,occasion_->currentText(),styleFilter(),baseIds_);
+    renderAccessories(); pieces_->clear(); showPiece({}); flatLay_->setOutfit(ids_,displayed_.tags,displayed_.scene); flatLay_->selectGarment({});
     QStringList colors, fits, matches; int unknown=0, personal=0;
     for(const QString& id:ids_) if(const auto* g=catalog_.find(id)) {
         if(catalog_.isPersonal(id))++personal;
@@ -194,5 +296,5 @@ void TodayPage::refresh() {
     auto prefs=settings(); for(const auto& key:prefs.allKeys()) if(key.startsWith("today/outfits/") && !keys.contains(key) && identity(prefs.value(key).toStringList())==identity(ids_)) keys<<key;
     favorite_->setProperty("favoriteKeys",keys); favorite_->setProperty("favoriteKey",keys.first()); favorite_->setChecked(!ids_.isEmpty() && std::any_of(keys.cbegin(),keys.cend(),[&](const QString& key){return prefs.contains(key);})); favorite_->setText(favorite_->isChecked()?"已收藏":"收藏");
     favorite_->setEnabled(!ids_.isEmpty()); edit_->setEnabled(!ids_.isEmpty()); contents_->setEnabled(!ids_.isEmpty()); calendar_->setEnabled(!ids_.isEmpty()); calendar_->setToolTip("将当前组合作为搭配存档，不记为实际穿着。");
-    next_->setEnabled(std::any_of(looks_.cbegin(),looks_.cend(),[this](const Outfit& o){return identity(o.items)!=identity(ids_);}));
+    next_->setEnabled(std::any_of(looks_.cbegin(),looks_.cend(),[this](const Outfit& o){return identity(o.items)!=identity(baseIds_);}));
 }
