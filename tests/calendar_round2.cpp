@@ -79,13 +79,20 @@ int main(int argc, char** argv) {
         JournalStore check(dir.path()); REQUIRE(saved==2 && check.records().size()==2 && check.find(id));
         REQUIRE(check.find(id)->title=="改名" && check.find(id)->date==moved && check.find(id)->layers==transformed);
         REQUIRE(studio.restoreRecord(*check.find(id)) && studio.composition()==transformed);
-        auto* del=action(calendar,"删除存档"); REQUIRE(del); answer(QMessageBox::No); del->click();
-        REQUIRE(JournalStore(dir.path()).records().size()==2); answer(QMessageBox::Yes); del->click();
-        REQUIRE(!JournalStore(dir.path()).find(id));
-        answer(QMessageBox::Ok); studio.saveJournalRequested(false); REQUIRE(JournalStore(dir.path()).records().size()==1);
+        auto linked = *calendar.workStore()->find(id);
+        const QDate other = moved.addDays(3);
+        linked.portfolio = true; linked.calendarDates.append(other); linked.todayDates.append(day);
+        REQUIRE(calendar.workStore()->save(linked)); calendar.refreshWorks();
+        REQUIRE(calendar.findChild<QDateEdit*>("journalMonth")->date()==moved);
+        auto* del=action(calendar,"移出此日期"); REQUIRE(del); answer(QMessageBox::No); del->click();
+        REQUIRE(JournalStore(dir.path()).find(id)->calendarDates.contains(moved)); answer(QMessageBox::Yes); del->click();
+        JournalStore unlinked(dir.path()); const auto* retained = unlinked.find(id);
+        REQUIRE(retained && !retained->calendarDates.contains(moved) && retained->calendarDates.contains(other));
+        REQUIRE(retained->portfolio && retained->todayDates.contains(day) && retained->layers==transformed);
+        REQUIRE(!action(calendar,"工作室编辑"));
         REQUIRE(!restart.remove(id));
     }
-    JournalStore restarted(dir.path()); REQUIRE(restarted.records().size()==1 && restarted.records()[0].title=="同日第二套");
+    JournalStore restarted(dir.path()); REQUIRE(restarted.records().size()==2 && restarted.find(id) && restarted.records()[1].title=="同日第二套");
     QFile file(dir.filePath("calendar-journal.json")); REQUIRE(file.open(QIODevice::WriteOnly|QIODevice::Truncate)); file.write("broken"); file.close();
     JournalStore bad(dir.path()); auto record=restarted.records()[0]; REQUIRE(!bad.error().isEmpty() && !bad.save(record));
     REQUIRE(file.open(QIODevice::ReadOnly) && file.readAll()=="broken");

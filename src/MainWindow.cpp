@@ -51,6 +51,28 @@ MainWindow::MainWindow(Catalog& catalog, const QString& lookRoot, bool lookTestM
     connect(today, &TodayPage::calendarSaveRequested, calendar, &CalendarPage::saveFromToday);
     auto* style = new StylePage(catalog);
     pages->addWidget(style);
+    auto* works = calendar->workStore();
+    today->bindWorks(works);
+    style->bindWorks(works);
+    studio->bindWorks(works);
+    auto refreshWorks = [=] {
+        calendar->refreshWorks();
+        style->refreshInventory();
+        today->refreshInventory();
+    };
+    connect(today, &TodayPage::worksChanged, this, [=]{ calendar->refreshWorks(); style->refreshInventory(); });
+    connect(calendar, &CalendarPage::worksChanged, this, refreshWorks);
+    connect(style, &StylePage::worksChanged, this, refreshWorks);
+    connect(studio, &StudioPage::worksChanged, this, refreshWorks);
+    connect(today, &TodayPage::calendarWorkRequested, calendar, &CalendarPage::scheduleWork);
+    connect(studio, &StudioPage::openTodayRequested, this, [=]{ pages->setCurrentWidget(today); });
+    connect(studio, &StudioPage::openPortfolioRequested, this, [=]{ pages->setCurrentWidget(style); });
+    connect(style, &StylePage::editWorkRequested, this, [=](const QString& id) {
+        if (const auto* work = works->find(id)) {
+            const auto record = *work;
+            if (studio->startEdit(record, StudioPage::Source::Portfolio)) pages->setCurrentWidget(studio);
+        }
+    });
     connect(wardrobe, &WardrobePage::inventoryChanged, style, &StylePage::refreshInventory);
     connect(wardrobe, &WardrobePage::inventoryChanged, calendar, &CalendarPage::refreshCatalog);
     auto* inspiration = new InspirationPage(lookRoot, lookTestMode);
@@ -58,9 +80,13 @@ MainWindow::MainWindow(Catalog& catalog, const QString& lookRoot, bool lookTestM
     if (!catalog.outfits.isEmpty()) studio->loadOutfit(catalog.outfits.first().items);
     connect(nav,&Sidebar::navigate,pages,&QStackedWidget::setCurrentIndex);
     connect(pages,&QStackedWidget::currentChanged,nav,&Sidebar::select);
-    connect(pages,&QStackedWidget::currentChanged,today,[pages,today]{if (pages->currentWidget()==today) today->refreshInventory();});
-    connect(today,&TodayPage::editRequested,this,[studio,pages](const QStringList& ids){
-        studio->loadOutfit(ids);
-        pages->setCurrentWidget(studio);
+    connect(pages, &QStackedWidget::currentChanged, this, [=] {
+        if (pages->currentWidget() == today) today->refreshInventory();
+        else if (pages->currentWidget() == style) style->refreshInventory();
+        else if (pages->currentWidget() == calendar) calendar->refreshWorks();
+    });
+    connect(today, &TodayPage::editRequested, this, [=](const QStringList&) {
+        const auto work = today->editWork();
+        if (studio->startEdit(work, StudioPage::Source::Today)) pages->setCurrentWidget(studio);
     });
 }

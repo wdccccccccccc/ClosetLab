@@ -1,6 +1,7 @@
 #include "CalendarPage.h"
 
 #include "StudioPage.h"
+#include "WorkDetail.h"
 #include <QComboBox>
 #include <QDateEdit>
 #include <QDialog>
@@ -122,7 +123,10 @@ void CalendarPage::showDate(QDate date) {
     selected_ = date;
     QMap<QDate, QList<const JournalRecord*>> month;
     int count = 0;
-    for (const auto& r : store_.records()) if (r.date.year() == date.year() && r.date.month() == date.month()) { month[r.date].append(&r); ++count; }
+    for (const auto& r : store_.records()) {
+        for (const auto& linked : r.diary ? QList<QDate>{r.date} : r.calendarDates)
+            if (linked.year() == date.year() && linked.month() == date.month()) { month[linked].append(&r); ++count; }
+    }
     int diaries = 0; for (const auto& day : month) for (const auto* r : day) if (r->diary) ++diaries;
     monthLabel_->setText(date.toString("yyyy.MM") + QString("  /  搭配 %1 套 · 手记 %2 篇").arg(count - diaries).arg(diaries));
     clearWidgets(days_);
@@ -150,7 +154,7 @@ void CalendarPage::showDate(QDate date) {
             const auto& list = month[day];
             QPixmap cover;
             for (const auto* r : list) { for (const auto& key : r->photos) { cover = photo(store_.photoPath(key), {64,80}); if (!cover.isNull()) break; } if (!cover.isNull()) break; }
-            if (cover.isNull()) for (const auto* r : list) if (!r->layers.isEmpty()) { cover = thumbnail(r->layers, {32,40}); break; }
+            if (cover.isNull()) for (const auto* r : list) if (!r->layers.isEmpty()) { cover = WorkDetail::render(catalog_, r->layers, {32,40}); break; }
             button->setIcon(QIcon(cover));
             button->setIconSize({24,30});
             button->setStyleSheet("padding: 2px;");
@@ -173,7 +177,7 @@ void CalendarPage::refreshRecord() {
     auto* add = new QPushButton("写穿着手记"); record_->addWidget(add);
     connect(add, &QPushButton::clicked, this, [this]{ JournalRecord r{{}, "穿着手记", selected_, {}}; r.diary = true; editAndSave(r); });
     int personal = 0;
-    for (const auto& r : store_.records()) if (r.date == selected_) { appendRecord(r); ++personal; }
+    for (const auto& r : store_.records()) if (r.diary ? r.date == selected_ : r.calendarDates.contains(selected_)) { appendRecord(r); ++personal; }
     if (!personal) record_->addWidget(text("尚无个人存档 · 在工作室或今日搭配中保存。", "muted"));
     const auto records = recorded(selected_);
     for (int idx : records) appendOutfit(idx, QStringLiteral("目录示例 · 非实际穿着"));
@@ -240,29 +244,43 @@ void CalendarPage::appendOutfit(int idx, const QString& source) {
     record_->addWidget(strip);
 }
 
-QPixmap CalendarPage::thumbnail(const QList<JournalLayer>& layers, QSize size) const {
-    QPixmap result(size); result.fill(QColor("#fffaf0"));
-    QPainter p(&result); p.setRenderHint(QPainter::SmoothPixmapTransform);
-    const double zoom = std::min(size.width() / 480., size.height() / 600.);
-    p.translate((size.width() - 480 * zoom) / 2, (size.height() - 600 * zoom) / 2); p.scale(zoom, zoom);
-    auto sorted = layers;
-    std::stable_sort(sorted.begin(), sorted.end(), [](const auto& a, const auto& b){ return a.z < b.z; });
-    for (const auto& l : sorted) {
-        p.save(); p.translate(l.pos); p.rotate(l.rotation); p.scale(l.scale, l.scale);
-        if (const auto* garment = catalog_.find(l.garmentId)) {
-            const auto image = catalog_.pixmap(*garment, {156,186});
-            const auto s = image.deviceIndependentSize(); p.drawPixmap(QPointF(-s.width()/2, -s.height()/2), image);
-        } else { p.fillRect(QRect(-78,-93,156,186), QColor("#dacbbd")); p.drawText(QRect(-78,-93,156,186), Qt::AlignCenter, "缺件"); }
-        p.restore();
+void CalendarPage::refreshWorks() { showDate(selected_); }
+
+void CalendarPage::scheduleWork(QString id) {
+    const auto* entry = store_.find(id); if (!entry || entry->diary) return;
+    QDialog dlg(this); dlg.setWindowTitle("添加日历日期"); QFormLayout form(&dlg);
+    QDateEdit date(selected_); date.setCalendarPopup(true); date.setDateRange(jump_->minimumDate(),jump_->maximumDate()); form.addRow(entry->title,&date);
+    QDialogButtonBox buttons(QDialogButtonBox::Save|QDialogButtonBox::Cancel); form.addRow(&buttons);
+    connect(&buttons,&QDialogButtonBox::accepted,&dlg,&QDialog::accept); connect(&buttons,&QDialogButtonBox::rejected,&dlg,&QDialog::reject);
+    if (dlg.exec()!=QDialog::Accepted) return;
+    entry = store_.find(id); if (!entry || entry->calendarDates.contains(date.date())) return;
+    auto copy = *entry; copy.calendarDates.append(date.date());
+    if (!store_.save(copy)) { QMessageBox::warning(this,"添加失败",store_.error()); return; }
+    showDate(date.date()); emit worksChanged();
+}
+
+void CalendarPage::editWork(const QString& id) {
+    const auto* entry = store_.find(id);
+    if (entry && studio_ && studio_->restoreRecord(*entry)) {
+        editingWork_ = id; editingDate_ = selected_; emit openStudioRequested();
     }
-    return result;
 }
 
 void CalendarPage::appendRecord(const JournalRecord& r) {
     auto* card = new QWidget;
     auto* box = new QVBoxLayout(card);
     auto* top = new QHBoxLayout; box->addLayout(top);
-    if (!r.layers.isEmpty()) { auto* image = new QLabel; image->setPixmap(thumbnail(r.layers,{64,80})); top->addWidget(image); }
+    if (!r.diary) {
+        auto* view = new QPushButton("作品详情"); view->setIcon(QIcon(WorkDetail::render(catalog_,r.layers,{64,80}))); view->setIconSize({64,80}); top->addWidget(view);
+        connect(view,&QPushButton::clicked,this,[this,id=r.id,day=selected_]{
+            const auto* entry = store_.find(id); if (!entry) return;
+            const auto action = WorkDetail::open(this,catalog_,*entry,day,studio_ != nullptr);
+            if (action == WorkDetail::Edit) { editWork(id); return; }
+            if (action == WorkDetail::Close) return;
+            if (!(action == WorkDetail::Delete ? store_.remove(id) : store_.unlinkCalendar(id,day))) { QMessageBox::warning(this,"未能修改作品",store_.error()); return; }
+            refreshWorks(); emit worksChanged();
+        });
+    } else if (!r.layers.isEmpty()) { auto* image = new QLabel; image->setPixmap(WorkDetail::render(catalog_,r.layers,{64,80})); top->addWidget(image); }
     auto* caption = new QVBoxLayout; top->addLayout(caption, 1);
     caption->addWidget(text(r.diary ? "穿着手记 · 本人记录" : "个人搭配存档 · 非穿着历史", "kicker"));
     caption->addWidget(text(r.title, "sectionTitle"));
@@ -290,17 +308,21 @@ void CalendarPage::appendRecord(const JournalRecord& r) {
     actions->addWidget(edit); actions->addWidget(rename); actions->addWidget(del);
     edit->setVisible(!r.diary); edit->setEnabled(studio_ != nullptr && !r.diary);
     if (r.diary) rename->setText("编辑手记");
+    else {
+        del->setText("移出此日期"); auto* schedule = new QPushButton("添加日期"); box->addWidget(schedule);
+        connect(schedule,&QPushButton::clicked,this,[this,id=r.id]{scheduleWork(id);});
+    }
     connect(edit, &QPushButton::clicked, this, [this, id=r.id] {
-        const auto* entry = store_.find(id);
-        if (entry && studio_ && studio_->restoreRecord(*entry)) emit openStudioRequested();
+        editWork(id);
     });
     connect(rename, &QPushButton::clicked, this, [this, id=r.id] {
-        if (const auto* entry = store_.find(id)) { auto copy = *entry; editAndSave(copy); }
+        if (const auto* entry = store_.find(id)) { auto copy = *entry; copy.date = selected_; editAndSave(copy); }
     });
-    connect(del, &QPushButton::clicked, this, [this, id=r.id, title=r.title] {
-        if (QMessageBox::question(this,"删除个人存档", "确定删除「" + title + "」？", QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes) return;
-        if (!store_.remove(id)) QMessageBox::warning(this,"删除失败",store_.error());
-        else showDate(selected_);
+    connect(del, &QPushButton::clicked, this, [this, id=r.id, title=r.title, diary=r.diary, day=selected_] {
+        const QString prompt = diary ? "确定删除「" + title + "」？" : "仅从 " + day.toString(Qt::ISODate) + " 移出「" + title + "」？作品和其他关联将保留。";
+        if (QMessageBox::question(this,diary ? "删除个人存档" : "移出此日期",prompt, QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes) return;
+        if (!(diary ? store_.remove(id) : store_.unlinkCalendar(id,day))) QMessageBox::warning(this,"操作失败",store_.error());
+        else { refreshWorks(); emit worksChanged(); }
     });
     record_->addWidget(card);
 }
@@ -310,7 +332,7 @@ bool CalendarPage::editAndSave(JournalRecord& r) {
     if (!r.diary && r.layers.isEmpty()) { QMessageBox::information(owner,"无法存档","请先添加至少一件单品。"); return false; }
     QDialog dialog(owner); dialog.setWindowTitle(r.id.isEmpty() ? "保存个人搭配" : "更新个人存档");
     QFormLayout form(&dialog); QLineEdit name(r.title); QDateEdit date(r.date); date.setCalendarPopup(true); date.setDisplayFormat("yyyy-MM-dd");
-    date.setDateRange(jump_->minimumDate(), jump_->maximumDate()); date.setDate(r.date);
+    date.setDateRange(jump_->minimumDate(), jump_->maximumDate()); date.setDate(r.date.isValid() ? r.date : selected_);
     form.addRow(r.diary ? "手记标题" : "搭配名称", &name); form.addRow("记录日期", &date);
     QLineEdit scene(r.scene), weather(r.weather); QPlainTextEdit notes(r.notes); QSpinBox rating;
     QListWidget closet, photos; QPushButton add("添加本地原图…"), remove("移除选中照片");
@@ -335,6 +357,10 @@ bool CalendarPage::editAndSave(JournalRecord& r) {
     connect(&buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
     connect(&buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
     if (dialog.exec() != QDialog::Accepted) return false;
+    if (!r.diary) {
+        if (r.date != date.date()) r.calendarDates.removeAll(r.date);
+        if (!r.calendarDates.contains(date.date())) r.calendarDates.append(date.date());
+    }
     r.title = name.text().trimmed(); r.date = date.date();
     QStringList imports;
     if (r.diary) {
@@ -343,7 +369,7 @@ bool CalendarPage::editAndSave(JournalRecord& r) {
         for (int i=0; i<photos.count(); ++i) { auto* item = photos.item(i); if (item->data(Qt::UserRole).isValid()) r.photos << item->data(Qt::UserRole).toString(); else imports << item->data(Qt::UserRole+1).toString(); }
     }
     if (!store_.save(r, imports)) { QMessageBox::warning(owner,"保存失败",store_.error()); return false; }
-    showDate(r.date); return true;
+    showDate(r.date); emit worksChanged(); return true;
 }
 
 void CalendarPage::saveFromToday(const QString& title, const QStringList& ids) {
@@ -366,8 +392,10 @@ void CalendarPage::bindStudio(StudioPage* studio) {
             const auto* old = store_.find(studio->editingId());
             if (!old) { QMessageBox::warning(studio,"无法更新","原记录已删除，请选择另存一套。"); return; }
             r = *old;
+            if (editingWork_ == r.id && r.calendarDates.contains(editingDate_)) r.date = editingDate_;
+            else if (r.calendarDates.contains(selected_)) r.date = selected_;
         }
         r.layers = studio->composition();
-        if (editAndSave(r)) { studio->markSaved(r.id); emit studio->openCalendarRequested(); }
+        if (editAndSave(r)) { editingWork_ = r.id; editingDate_ = r.date; studio->markSaved(r.id); emit studio->openCalendarRequested(); }
     });
 }

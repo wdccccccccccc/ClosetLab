@@ -15,7 +15,11 @@
 #include <cmath>
 
 namespace {
-const QRectF page(0,0,570,410), area(15,35,540,345);
+const QRectF page(0,0,570,410), area(15,35,540,345), studio(0,0,480,600);
+QPixmap missingTile(const QString& id) {
+    QPixmap tile(156,186); tile.fill(QColor("#ece5da")); QPainter p(&tile);
+    p.drawText(tile.rect().adjusted(5,5,-5,-5),Qt::AlignCenter|Qt::TextWrapAnywhere,"缺件\n"+id); return tile;
+}
 enum Role { Top, Bottom, Shoe, Bag, Outer, Accent, Other };
 enum Mode { Center, Diagonal, Layered, Editorial };
 const char* const modes[] = {"center", "diagonal", "layered", "editorial"};
@@ -69,7 +73,7 @@ QList<Slot> compose(Mode mode, const QList<Role>& roles) {
 }
 class Piece final : public QGraphicsPixmapItem {
 public:
-    Piece(const QPixmap& src, const QString& id) {
+    Piece(const QPixmap& src, const QString& id) : fullCenter_(src.width()/2.,src.height()/2.) {
         QPainterPath silhouette;
         if (src.hasAlphaChannel()) {
             // Non-zero alpha retains the complete cutout; the bitmap mask defines the interactive silhouette.
@@ -82,12 +86,14 @@ public:
                 while (end>=x && !qAlpha(row[end])) --end;
                 if (x<=end) bounds |= QRect(x,y,end-x+1,1);
             }
+            if (!bounds.isEmpty()) cropOffset_=bounds.topLeft();
             setPixmap(bounds.isEmpty() ? src : src.copy(bounds));
             silhouette.addRegion(QRegion(pixmap().mask()));
         } else { setPixmap(src); silhouette.addRect(pixmap().rect()); }
         outline_ = silhouette.simplified();
         setData(0,id); setFlag(ItemIsSelectable); setTransformationMode(Qt::SmoothTransformation);
     }
+    QPointF fullCenter() const { return fullCenter_-cropOffset_; }
     QPainterPath shape() const override { return outline_; }
     void place(const Slot& s) {
         const QRectF envelope(area.x()+s.x*area.width(),area.y()+s.y*area.height(),s.w*area.width(),s.h*area.height());
@@ -106,14 +112,16 @@ public:
         pen.setColor(QColor("#745039")); pen.setWidthF(1.6); p->setPen(pen); p->drawPath(outline_);
     }
 private:
+    QPointF fullCenter_, cropOffset_;
     QPainterPath outline_;
 };
 class SheetView final : public QGraphicsView {
 public:
     using QGraphicsView::QGraphicsView;
-    void resizeEvent(QResizeEvent* e) override { QGraphicsView::resizeEvent(e); fitInView(page,Qt::KeepAspectRatio); }
+    void resizeEvent(QResizeEvent* e) override { QGraphicsView::resizeEvent(e); fitInView(sceneRect(),Qt::KeepAspectRatio); }
     void drawBackground(QPainter* p,const QRectF& r) override {
         QLinearGradient wash(page.topLeft(),page.bottomRight()); wash.setColorAt(0,QColor("#f6f0e2")); wash.setColorAt(1,QColor("#e4d7c4")); p->fillRect(r,wash);
+        if (sceneRect()==studio) return;
         QFont f(QStringLiteral("Georgia")); f.setItalic(true); f.setPixelSize(12); p->setFont(f); p->setPen(QColor("#695747"));
         p->drawText(QRectF(15,5,540,24),Qt::AlignVCenter,QStringLiteral("The Wardrobe Study"));
         p->drawText(QRectF(15,5,540,24),Qt::AlignVCenter|Qt::AlignRight,scene()->property("mode").toString().toUpper());
@@ -150,18 +158,51 @@ EditorialFlatLay::~EditorialFlatLay() {
     disconnect(sheet_, &QGraphicsScene::selectionChanged, this, nullptr);
 }
 void EditorialFlatLay::setOutfit(const QStringList& ids,const QStringList& tags,const QString& scene) {
-    selectGarment({}); sheet_->clear();
-    QString cues=scene+tags.join(QLatin1Char(' ')); QStringList names; QList<Role> roles; QList<Piece*> pieces; QSet<QString> seen;
+    selectGarment({}); sheet_->clear(); savedLayers_.clear(); sheet_->setSceneRect(page);
+    sheet_->views().first()->fitInView(page,Qt::KeepAspectRatio);
+    QString cues=scene+tags.join(QLatin1Char(' ')); QStringList names; QList<Role> roles; QList<Piece*> pieces;
     for (const auto& id : ids) {
-        const auto* g=catalog_.find(id); if (!g || seen.contains(id)) continue;
-        const auto src=catalog_.pixmap(*g,QSize(640,640)); if (src.isNull()) continue;
-        seen.insert(id); names.append(g->name); cues+=g->name+g->subcategory+g->styleTags.join(QLatin1Char(' ')); roles.append(roleOf(*g));
-        auto* piece=new Piece(src,id); piece->setToolTip(g->name); sheet_->addItem(piece); pieces.append(piece);
+        const auto* g=catalog_.find(id); const auto name=g?g->name:"缺件 · "+id;
+        auto src=g?catalog_.pixmap(*g,{640,640}):QPixmap();
+        const auto studioPix=g?catalog_.pixmap(*g,{156,186}):QPixmap();
+        double ratio=1;
+        if (src.isNull() || studioPix.isNull()) src=missingTile(id);
+        else if(src.size()==QSize(640,640) && studioPix.size()==QSize(156,186))ratio=640./156.;
+        else if (src.width()>80 && studioPix.width()>18 && src.height()>80 && studioPix.height()>18) {
+            // Catalog adds 40px / 9px transparent margins to these two image sizes.
+            ratio=src.width()>src.height()?double(src.width()-80)/(studioPix.width()-18):double(src.height()-80)/(studioPix.height()-18);
+        }
+        names.append(name); if(g)cues+=g->name+g->subcategory+g->styleTags.join(QLatin1Char(' ')); roles.append(g?roleOf(*g):Other);
+        auto* piece=new Piece(src,id); piece->setToolTip(name); piece->setData(1,pieces.size()); piece->setData(2,ratio); sheet_->addItem(piece); pieces.append(piece);
     }
     const auto mode=chooseMode(roles,cues); mode_=QLatin1String(modes[mode]);
     const auto placements=compose(mode,roles);
     for (int i=0;i<pieces.size();++i) { pieces[i]->place(placements[i]); pieces[i]->setZValue(roles[i]==Outer ? 0 : roles[i]==Bag || roles[i]==Accent ? 2 : 1); }
     setAccessibleDescription(names.join(QStringLiteral("、"))); sheet_->setProperty("count",int(pieces.size())); sheet_->setProperty("mode",mode_); sheet_->update();
+}
+QList<JournalLayer> EditorialFlatLay::layers() const {
+    if (sheet_->sceneRect()==studio) return savedLayers_;
+    QList<JournalLayer> result; result.resize(sheet_->items().size());
+    const double fit=studio.width()/page.width();
+    for(auto* item:sheet_->items()) {
+        const auto* piece=static_cast<Piece*>(item); const auto t=item->sceneTransform();
+        result[item->data(1).toInt()]={item->data(0).toString(),studio.center()+(piece->mapToScene(piece->fullCenter())-page.center())*fit,
+            std::hypot(t.m11(),t.m12())*item->data(2).toDouble()*fit,std::atan2(t.m12(),t.m11())*180/std::acos(-1.),item->zValue()};
+    }
+    return result;
+}
+void EditorialFlatLay::setLayers(const QList<JournalLayer>& layers) {
+    selectGarment({}); sheet_->clear(); savedLayers_=layers; sheet_->setSceneRect(studio); mode_="studio";
+    QStringList names;
+    for(const auto& l:layers) {
+        const auto* g=catalog_.find(l.garmentId); if(!g)g=catalog_.findArchived(l.garmentId); const QString name=g?g->name:"缺件 · "+l.garmentId;
+        auto src=g?catalog_.pixmap(*g,{156,186}):QPixmap(); if(src.isNull())src=missingTile(l.garmentId);
+        auto* piece=new Piece(src,l.garmentId); sheet_->addItem(piece); piece->setToolTip(name); names<<name;
+        QTransform t; t.translate(l.pos.x(),l.pos.y()); t.rotate(l.rotation); t.scale(l.scale,l.scale);
+        t.translate(-piece->fullCenter().x(),-piece->fullCenter().y()); piece->setTransform(t); piece->setZValue(l.z);
+    }
+    setAccessibleDescription(names.join("、")); sheet_->setProperty("count",int(layers.size())); sheet_->setProperty("mode",mode_);
+    sheet_->views().first()->fitInView(studio,Qt::KeepAspectRatio); sheet_->update();
 }
 void EditorialFlatLay::selectGarment(const QString& id) {
     QString actual;
@@ -171,7 +212,7 @@ void EditorialFlatLay::selectGarment(const QString& id) {
     if (selected_!=actual) { selected_=actual; emit selectionChanged(actual); }
 }
 bool EditorialFlatLay::setGarmentPlacement(const QString& id,const QRectF& box,qreal angle) {
-    if (!box.isValid() || !QRectF(0,0,1,1).contains(box) || !std::isfinite(angle)) return false;
+    if (sheet_->sceneRect()==studio || !box.isValid() || !QRectF(0,0,1,1).contains(box) || !std::isfinite(angle)) return false;
     for (auto* item : sheet_->items()) if (item->data(0).toString()==id) { static_cast<Piece*>(item)->place({box.x(),box.y(),box.width(),box.height(),angle}); return true; }
     return false;
 }

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "data/Catalog.h"
+#include "data/JournalStore.h"
 #include <QWidget>
 
 class QGraphicsScene;
@@ -10,6 +11,8 @@ public:
     explicit EditorialFlatLay(const Catalog& catalog, QWidget* parent = nullptr);
     ~EditorialFlatLay() override;
     void setOutfit(const QStringList& ids, const QStringList& tags = {}, const QString& scene = {});
+    void setLayers(const QList<JournalLayer>& layers);
+    QList<JournalLayer> layers() const;
     void selectGarment(const QString& id);
     QString layoutMode() const { return mode_; }
     // Adjust a piece on the current sheet; coordinates are relative to the garment area.
@@ -22,4 +25,5 @@ private:
     QGraphicsScene* sheet_;
     QString mode_ = QStringLiteral("center");
     QString selected_;
+    QList<JournalLayer> savedLayers_;
 };

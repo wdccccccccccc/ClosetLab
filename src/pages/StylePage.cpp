@@ -1,4 +1,5 @@
 #include "StylePage.h"
+#include "WorkDetail.h"
 
 #include <QColor>
 #include <QFrame>
@@ -62,6 +63,10 @@ StylePage::StylePage(const Catalog& catalog, QWidget* parent) : QWidget(parent),
     refreshInventory();
 }
 
+void StylePage::bindWorks(JournalStore* store) {
+    works_ = store; refreshInventory();
+}
+
 void StylePage::refreshInventory() {
     const auto& catalog = catalog_;
     auto* body = new QWidget;
@@ -72,6 +77,25 @@ void StylePage::refreshInventory() {
     page->addWidget(label(QStringLiteral("STYLE NOTES  /  PERSONAL EDIT"), "kicker"));
     page->addWidget(label(QStringLiteral("个人风格"), "pageTitle"));
     page->addWidget(label(QStringLiteral("一份随衣橱生长的档案：从已收录的衣物与搭配，回看颜色、品牌与穿搭构思。"), "muted"));
+    auto* portfolio = section(page, QStringLiteral("我的作品集"));
+    int works = 0;
+    if (works_) for (const auto& r : works_->records()) {
+        if (r.diary || !r.portfolio) continue;
+        ++works;
+        auto* card = new QPushButton(r.title); card->setIcon(QIcon(WorkDetail::render(catalog,r.layers,{96,120}))); card->setIconSize({96,120});
+        portfolio->addWidget(card);
+        connect(card,&QPushButton::clicked,this,[this,id=r.id]{
+            const auto* entry = works_->find(id); if (!entry) return;
+            const auto action = WorkDetail::open(this,catalog_,*entry);
+            if (action == WorkDetail::Edit) { emit editWorkRequested(id); return; }
+            if (action == WorkDetail::Close) return;
+            if (!(action == WorkDetail::Delete ? works_->remove(id) : works_->unlinkPortfolio(id))) {
+                QMessageBox::warning(this,"未能修改作品",works_->error()); return;
+            }
+            refreshInventory(); emit worksChanged();
+        });
+    }
+    if (!works) portfolio->addWidget(label("作品集为空。目录示例不会自动加入作品集。", "muted"));
     QMap<QString, int> categories, colors, brands, uses;
     int withColor = 0, withBrand = 0, dated = 0;
     for (const auto& garment : catalog.garments) {
@@ -143,7 +167,7 @@ void StylePage::refreshInventory() {
         tile->addWidget(caption);
     }
     if (uses.isEmpty()) favorites->addWidget(label(QStringLiteral("暂无可统计的搭配单品"), "muted"));
-    auto* notes = section(page, QStringLiteral("04   搭配手记"));
+    auto* notes = section(page, QStringLiteral("04   目录搭配示例（非个人作品）"));
     if (!dated) notes->addWidget(label(QStringLiteral("尚无带日期的搭配记录；以下收录内容不代表已经穿过。"), "muted"));
     for (const auto& outfit : catalog.outfits) {
         const QString stamp = outfit.date.isValid() ? outfit.date.toString(Qt::ISODate) : QStringLiteral("未标注日期");

@@ -1,5 +1,15 @@
 #include "MainWindow.h"
 #include "pages/TodayPage.h"
+#include "pages/CalendarPage.h"
+#include "pages/StudioPage.h"
+#include <QDateEdit>
+#include <QFormLayout>
+#include <QDialogButtonBox>
+#include <QMessageBox>
+#include <QSlider>
+#include <QCheckBox>
+#include <QLineEdit>
+#include <QTimer>
 #include "widgets/EditorialFlatLay.h"
 #include <QtTest>
 #include <QComboBox>
@@ -74,6 +84,63 @@ private slots:
             QCOMPARE(group->checkedId(),i); QCOMPARE(rail->width(),220);
             QCOMPARE(window.childAt(button->mapTo(&window,button->rect().center())),button);
         }
+    }
+    void studioArchiveEntries() {
+        QTemporaryDir root; QVERIFY(root.isValid()); const auto prev=qgetenv("CLOSETLAB_DATA_DIR"); qputenv("CLOSETLAB_DATA_DIR",root.path().toUtf8()); auto reset=qScopeGuard([&]{qputenv("CLOSETLAB_DATA_DIR",prev);});
+        Catalog c(root.path()); MainWindow w(c,temp.filePath("looks"),true); w.show(); QApplication::processEvents(); auto* nav=w.findChild<QWidget*>("rail")->findChild<QButtonGroup*>(); auto* studio=w.findChild<StudioPage*>(); auto* cal=w.findChild<CalendarPage*>(); auto* pages=w.findChild<QStackedWidget*>(); QVERIFY(nav && studio && cal && pages);
+        QTest::mouseClick(nav->button(2),Qt::LeftButton); QCOMPARE(pages->currentIndex(),2); const auto layers=studio->composition(); QVERIFY(!layers.isEmpty());
+        for(const QString& name:{QString("保存到风格手记"),QString("保存到日历")}) {
+            QPushButton* button=nullptr; for(auto* b:studio->findChildren<QPushButton*>()) if(b->isVisible() && b->text()==name) button=b; QVERIFY(button);
+            QTimer::singleShot(0,&w,[]{auto* d=QApplication::activeModalWidget(); if(!d) qFatal("Missing studio save dialog"); auto* box=d->findChild<QDialogButtonBox*>(); if(!box) qFatal("Missing save controls"); QTest::mouseClick(box->button(QDialogButtonBox::Save),Qt::LeftButton);}); QTest::mouseClick(button,Qt::LeftButton);
+            JournalStore readback(root.path()); QCOMPARE(readback.records().size(),1); const auto& work=readback.records().first(); QVERIFY(work.portfolio && work.layers==layers && work.todayDates.isEmpty()); QCOMPARE(work.id,studio->editingId()); QCOMPARE(work.calendarDates.contains(QDate::currentDate()),name=="保存到日历");
+        }
+        QCOMPARE(pages->currentIndex(),3);
+    }
+    void mainWindowWorkLifecycle() {
+        const auto root=temp.filePath("work-lifecycle"); QVERIFY(QDir().mkpath(root));
+        const auto previous=qgetenv("CLOSETLAB_DATA_DIR"); qputenv("CLOSETLAB_DATA_DIR",root.toUtf8());
+        auto reset=qScopeGuard([&]{qputenv("CLOSETLAB_DATA_DIR",previous);});
+        Catalog c(root); QString id; QList<JournalLayer> saved; const auto day=QDate::currentDate();
+        auto press=[](QWidget* w,const QString& name){
+            for(auto* b:w->findChildren<QPushButton*>()) if(b->isVisible() && b->isEnabled() && (b->text()==name || b->objectName()==name)){QTest::mouseClick(b,Qt::LeftButton); return true;}
+            return false;
+        };
+        QObject callbackOwner;
+        auto modal=[&](auto fn){QTimer::singleShot(0,&callbackOwner,[fn]{auto* w=QApplication::activeModalWidget(); if(!w) qFatal("Expected active modal dialog"); auto close=qScopeGuard([&]{if(w->isVisible()) w->close();}); fn(w);});};
+        auto submit=[](QWidget* d){auto* box=d->findChild<QDialogButtonBox*>(); QVERIFY(box); auto* b=box->button(QDialogButtonBox::Save); QVERIFY(b && b->isEnabled()); QTest::mouseClick(b,Qt::LeftButton);};
+        {
+            MainWindow w(c,temp.filePath("looks"),true); w.show(); QApplication::processEvents();
+            auto* pages=w.findChild<QStackedWidget*>(); auto* today=w.findChild<TodayPage*>(); auto* studio=w.findChild<StudioPage*>(); auto* cal=w.findChild<CalendarPage*>(); auto* nav=w.findChild<QWidget*>("rail")->findChild<QButtonGroup*>(); QVERIFY(pages && today && studio && cal && nav);
+            const auto initial=today->editWork().layers; QVERIFY(press(today,"todayNextOutfit")); QVERIFY(today->editWork().layers!=initial);
+            const auto exported=today->editWork().layers; QVERIFY(press(today,"todayEditOutfit")); QCOMPARE(pages->currentIndex(),2); QVERIFY(studio->composition()==exported);
+            QVERIFY(press(studio,"添加到画布")); auto sliders=studio->findChildren<QSlider*>(); QCOMPARE(sliders.size(),2); sliders[0]->setValue(127); sliders[1]->setValue(31); saved=studio->composition(); QVERIFY(saved!=exported);
+            modal([](QWidget* d){auto* box=qobject_cast<QMessageBox*>(d); QVERIFY(box && box->button(QMessageBox::No)); box->button(QMessageBox::No)->click();});
+            QVERIFY(press(studio,"取消 / 返回今日")); QCOMPARE(pages->currentIndex(),2); QVERIFY(studio->composition()==saved && !cal->workStore()->todayWork(day));
+            modal([&](QWidget* d){QCOMPARE(d->windowTitle(),QString("保存搭配作品")); auto* form=qobject_cast<QFormLayout*>(d->layout()); QVERIFY(form); auto* title=qobject_cast<QLineEdit*>(form->itemAt(0,QFormLayout::FieldRole)->widget()); QVERIFY(title); title->setText("集成作品"); for(auto* check:d->findChildren<QCheckBox*>()) check->setChecked(true); submit(d);});
+            QVERIFY(press(studio,"保存今日搭配")); QCOMPARE(pages->currentIndex(),0); auto linked=today->editWork(); id=linked.id; QVERIFY(!id.isEmpty() && linked.layers==saved && linked.portfolio && linked.calendarDates.contains(day));
+            QVERIFY(w.grab().save(output.filePath("work-today.png")));
+            modal([&](QWidget* d){QCOMPARE(d->windowTitle(),QString("添加日历日期")); d->findChild<QDateEdit*>()->setDate(day.addDays(1)); submit(d);}); QVERIFY(press(today,"todayCalendar"));
+            auto detail=[&](QString filename){modal([&,filename](QWidget* d){QCOMPARE(d->windowTitle(),QString("作品详情 · 集成作品")); bool large=false; for(auto* l:d->findChildren<QLabel*>()) large|=l->pixmap().size()==QSize(480,600); QVERIFY(large); QVERIFY(d->grab().save(output.filePath(filename))); QVERIFY(press(d,"工作室编辑"));});};
+            QTest::mouseClick(nav->button(4),Qt::LeftButton); QCOMPARE(pages->currentIndex(),4); QApplication::processEvents(); QCOMPARE(linked.title,QString("集成作品")); detail("work-portfolio-detail.png"); QVERIFY(press(pages->currentWidget(),"集成作品")); QCOMPARE(pages->currentIndex(),2); QCOMPARE(studio->editingId(),id); QVERIFY(studio->composition()==saved);
+            modal([&](QWidget* d){submit(d);}); QVERIFY(press(studio,"保存到风格手记")); QCOMPARE(pages->currentIndex(),4);
+            QTest::mouseClick(nav->button(3),Qt::LeftButton); QCOMPARE(pages->currentIndex(),3); QApplication::processEvents(); detail("work-calendar-detail.png"); QVERIFY(press(cal,"作品详情")); QCOMPARE(pages->currentIndex(),2); QCOMPARE(studio->editingId(),id); QVERIFY(studio->composition()==saved);
+            modal([&](QWidget* d){submit(d);}); QVERIFY(press(studio,"保存到日历")); QCOMPARE(pages->currentIndex(),3); QCOMPARE(cal->workStore()->records().size(),1);
+        }
+        Catalog reopened(root); MainWindow w(reopened,temp.filePath("looks"),true); w.show(); QApplication::processEvents(); auto* today=w.findChild<TodayPage*>(); QVERIFY(today); QCOMPARE(today->editWork().id,id); auto* weather=today->findChild<WeatherService*>(); QVERIFY(weather && weather->manual(3,true)); QVERIFY(today->editWork().id==id && today->editWork().layers==saved); QSignalSpy changes(today,&TodayPage::worksChanged); QVERIFY(press(today,"todayRestoreAutomatic")); QCOMPARE(changes.count(),1); QVERIFY(today->editWork().id.isEmpty()); JournalStore disk(root); auto* retained=disk.find(id); QVERIFY(retained && retained->todayDates.isEmpty() && retained->calendarDates.contains(day.addDays(1)) && retained->portfolio && retained->layers==saved);
+    }
+    void workLayersAndRestore() {
+        Catalog c(temp.filePath("workCatalog")); JournalStore store(temp.filePath("workStore")); TodayPage page(c); page.bindWorks(&store);
+        auto* sheet=page.findChild<EditorialFlatLay*>(); auto* list=page.findChild<QListWidget*>("todayPieceList"); QVERIFY(sheet && list);
+        auto draft=page.editWork(); QVERIFY(!draft.layers.isEmpty()); const QString id=draft.layers.first().garmentId;
+        QVERIFY(sheet->setGarmentPlacement(id,QRectF(.2,.15,.3,.25),23)); auto moved=page.editWork(); QVERIFY(moved.layers!=draft.layers); QVERIFY(qAbs(moved.layers.first().rotation-23)<.001);
+        moved.layers={{id,{321,140},1.24,27,7},{id,{90,311},.6,-41,-2},{"missing-test-id",{120,90},.8,14,3}};
+        moved.title="手动构图"; moved.portfolio=true; moved.todayDates={QDate::currentDate()}; moved.calendarDates=moved.todayDates;
+        QVERIFY2(store.save(moved),qPrintable(store.error())); page.refreshInventory();
+        QVERIFY(page.findChild<WeatherService*>()->manual(2,true)); QCOMPARE(page.editWork().id,moved.id); QVERIFY(page.editWork().layers==moved.layers);
+        QCOMPARE(listed(list),QStringList({id,id,"missing-test-id"})); auto* view=sheet->findChild<QGraphicsView*>(); QCOMPARE(view->sceneRect(),QRectF(0,0,480,600));
+        auto* tile=view->scene()->items(Qt::AscendingOrder).at(1); QCOMPARE(tile->data(0).toString(),QString("missing-test-id")); QCOMPARE(tile->zValue(),3.); QVERIFY(QLineF(tile->mapToScene(QPointF(78,93)),QPointF(120,90)).length()<.001);
+        QSignalSpy calendar(&page,&TodayPage::calendarWorkRequested); page.findChild<QPushButton*>("todayCalendar")->click(); QCOMPARE(calendar.count(),1); QCOMPARE(calendar.first().first().toString(),moved.id);
+        page.findChild<QPushButton*>("todayRestoreAutomatic")->click(); QVERIFY(!store.todayWork(QDate::currentDate())); const auto* retained=store.find(moved.id); QVERIFY(retained && retained->portfolio && retained->calendarDates==moved.calendarDates && retained->layers==moved.layers); QVERIFY(page.editWork().id.isEmpty());
     }
     void A_baseline() {
         Catalog c(temp.filePath("A")); QCOMPARE(c.garments.size(),75); auto pool=snapshot("A.generated",c); QVERIFY(pool.size()>1);

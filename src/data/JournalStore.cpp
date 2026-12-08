@@ -24,8 +24,29 @@ QList<JournalLayer> journalLayout(const QStringList& ids) {
     return layers;
 }
 namespace {
+bool validDates(const QList<QDate>& dates) {
+    QSet<QDate> seen;
+    for (const auto date : dates) {
+        if (date.toString(Qt::ISODate).isEmpty() || seen.contains(date)) return false;
+        seen.insert(date);
+    }
+    return true;
+}
+QDate parseDate(const QString& text) {
+    const auto date = QDate::fromString(text, Qt::ISODate);
+    return date.toString(Qt::ISODate) == text ? date : QDate();
+}
+QJsonArray encodeDates(const QList<QDate>& dates) {
+    QJsonArray list;
+    for (const auto date : dates) list.append(date.toString(Qt::ISODate));
+    return list;
+}
 bool valid(const JournalRecord& r) {
-    if (r.title.trimmed().isEmpty() || !r.date.isValid() || (!r.diary && r.layers.isEmpty()) || r.rating < 0 || r.rating > 5) return false;
+    if (r.title.trimmed().isEmpty() || (r.diary && !r.date.isValid()) || (!r.diary && r.layers.isEmpty()) || r.rating < 0 || r.rating > 5) return false;
+    if (r.date.isValid() && r.date.toString(Qt::ISODate).isEmpty()) return false;
+    if (r.diary && (r.portfolio || !r.calendarDates.isEmpty() || !r.todayDates.isEmpty())) return false;
+    if (!validDates(r.calendarDates) || !validDates(r.todayDates)) return false;
+    for (const auto& tag : r.styleTags) if (tag.trimmed().isEmpty()) return false;
     static const QRegularExpression key("^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$");
     for (const auto& s : r.photos) if (!key.match(s).hasMatch()) return false;
     for (const auto& s : r.wornIds) if (s.trimmed().isEmpty()) return false;
@@ -44,21 +65,41 @@ JournalStore::JournalStore(const QString& directory) {
     snapshot_ = file.readAll();
     auto root = QJsonDocument::fromJson(snapshot_).object();
     error_ = QStringLiteral("个人存档格式异常，已禁止覆盖原文件。");
-    legacy_ = root["version"].toInt() == 1;
-    if ((!legacy_ && root["version"].toInt() != 2) || !root["records"].isArray()) return;
+    version_ = root["version"].toInt();
+    if (version_ < 1 || version_ > 3 || !root["records"].isArray()) return;
+    const auto legacyTime = QFileInfo(file).lastModified().toUTC();
     QList<JournalRecord> loaded;
     QSet<QString> ids;
+    QSet<QDate> occupied;
     for (const auto& entry : root["records"].toArray()) {
         const auto o = entry.toObject();
-        JournalRecord r{o["id"].toString(), o["title"].toString(), QDate::fromString(o["date"].toString(), Qt::ISODate), {}};
-        if (!o["layers"].isArray()) return;
-        if (!legacy_) {
+        const auto text = o["date"].toString();
+        JournalRecord r{o["id"].toString(), o["title"].toString(), parseDate(text), {}};
+        if (!o["date"].isString() || ((!text.isEmpty() || version_ < 3) && !r.date.isValid()) || !o["layers"].isArray()) return;
+        if (version_ >= 2) {
             if (!o["diary"].isBool() || !o["photos"].isArray() || !o["wornIds"].isArray() || !o["scene"].isString() || !o["weather"].isString() || !o["notes"].isString()) return;
             r.diary = o["diary"].toBool(); r.rating = o["rating"].toInt(-1);
             r.scene = o["scene"].toString(); r.weather = o["weather"].toString(); r.notes = o["notes"].toString();
             for (const auto& p : o["photos"].toArray()) r.photos << p.toString();
             for (const auto& g : o["wornIds"].toArray()) r.wornIds << g.toString();
         }
+        if (version_ < 3) {
+            if (!r.diary) r.calendarDates.append(r.date);
+            r.createdAt = r.updatedAt = legacyTime;
+        } else {
+            if (!o["portfolio"].isBool() || !o["calendarDates"].isArray() || !o["todayDates"].isArray() || !o["styleTags"].isArray()) return;
+            r.portfolio = o["portfolio"].toBool();
+            for (const auto& d : o["calendarDates"].toArray()) r.calendarDates << parseDate(d.toString());
+            for (const auto& d : o["todayDates"].toArray()) {
+                const auto date = parseDate(d.toString());
+                if (occupied.contains(date)) return;
+                occupied.insert(date); r.todayDates << date;
+            }
+            for (const auto& tag : o["styleTags"].toArray()) r.styleTags << tag.toString();
+            r.createdAt = QDateTime::fromString(o["createdAt"].toString(), Qt::ISODateWithMs);
+            r.updatedAt = QDateTime::fromString(o["updatedAt"].toString(), Qt::ISODateWithMs);
+        }
+        if (!r.createdAt.isValid() || !r.updatedAt.isValid() || r.updatedAt < r.createdAt) return;
         for (const auto& v : o["layers"].toArray()) {
             const auto l = v.toObject();
             for (const auto key : {"x", "y", "scale", "rotation", "z"}) if (!l[key].isDouble()) return;
@@ -81,13 +122,12 @@ bool JournalStore::save(JournalRecord& record, const QStringList& importFiles) {
     if (!valid_) return false;
     if (!valid(record)) { error_ = "日期、名称或图层无效。"; return false; }
     auto next = records_; auto r = record;
-    if (r.id.isEmpty()) { r.id = QUuid::createUuid().toString(QUuid::WithoutBraces); next.append(r); }
-    else {
-        auto it = std::find_if(next.begin(), next.end(), [&](const auto& x){ return x.id == r.id; });
-        if (it == next.end()) { error_ = "记录已不存在。"; return false; }
-        *it = r;
-    }
     const auto* original = find(r.id);
+    if (r.id.isEmpty()) r.id = QUuid::createUuid().toString(QUuid::WithoutBraces);
+    else if (!original) { error_ = "记录已不存在。"; return false; }
+    const auto now = QDateTime::currentDateTimeUtc();
+    r.createdAt = original ? original->createdAt : now;
+    r.updatedAt = original ? std::max(original->updatedAt, now) : now;
     for (const auto& p : r.photos) if (!original || !original->photos.contains(p)) { error_ = "照片引用无效。"; return false; }
     QStringList created;
     for (const auto& source : importFiles) {
@@ -99,9 +139,39 @@ bool JournalStore::save(JournalRecord& record, const QStringList& importFiles) {
         if (QImageReader(dest).read().isNull()) { error_ = "照片不能解码，未保存本次修改。"; for (const auto& p : created) QFile::remove(p); return false; }
         r.photos << key;
     }
-    for (auto& entry : next) if (entry.id == r.id) entry = r;
+    for (auto& entry : next) {
+        if (entry.id == r.id) entry = r;
+        else if (entry.todayDates.removeIf([&](QDate d){ return r.todayDates.contains(d); }))
+            entry.updatedAt = std::max(entry.updatedAt, now);
+    }
+    if (!original) next.append(r);
     if (!commit(next)) { for (const auto& p : created) QFile::remove(p); return false; }
     record = r; return true;
+}
+const JournalRecord* JournalStore::todayWork(QDate date) const {
+    for (const auto& r : records_) if (r.todayDates.contains(date)) return &r;
+    return nullptr;
+}
+bool JournalStore::unlinkToday(QDate date) {
+    if (!valid_) return false;
+    const auto* work = todayWork(date);
+    if (!work) { error_ = "当日没有关联作品。"; return false; }
+    auto r = *work; r.todayDates.removeAll(date);
+    return save(r);
+}
+bool JournalStore::unlinkCalendar(const QString& id, QDate date) {
+    if (!valid_) return false;
+    const auto* work = find(id);
+    if (!work || !work->calendarDates.contains(date)) { error_ = "作品未关联此日历日期。"; return false; }
+    auto r = *work; r.calendarDates.removeAll(date);
+    return save(r);
+}
+bool JournalStore::unlinkPortfolio(const QString& id) {
+    if (!valid_) return false;
+    const auto* work = find(id);
+    if (!work || !work->portfolio) { error_ = "作品不在个人作品集中。"; return false; }
+    auto r = *work; r.portfolio = false;
+    return save(r);
 }
 bool JournalStore::remove(const QString& id) {
     if (!valid_) return false;
@@ -118,8 +188,8 @@ bool JournalStore::commit(const QList<JournalRecord>& next) {
         error_ = "个人存档已在其他位置修改，请重新打开后再编辑。"; return false;
     }
     previous.close();
-    if (legacy_) {
-        QString backup = path_ + ".v1.bak";
+    if (version_ < 3) {
+        QString backup = path_ + QString(".v%1.bak").arg(version_);
         if (QFileInfo::exists(backup)) backup += "." + QUuid::createUuid().toString(QUuid::WithoutBraces);
         QSaveFile copy(backup);
         if (!copy.open(QIODevice::WriteOnly) || copy.write(snapshot_) != snapshot_.size() || !copy.commit()) { error_ = "无法备份旧存档，未执行迁移。"; return false; }
@@ -128,13 +198,15 @@ bool JournalStore::commit(const QList<JournalRecord>& next) {
     for (const auto& r : next) {
         QJsonArray layers;
         for (const auto& l : r.layers) layers.append(QJsonObject{{"garmentId", l.garmentId}, {"x", l.pos.x()}, {"y", l.pos.y()}, {"scale", l.scale}, {"rotation", l.rotation}, {"z", l.z}});
-        entries.append(QJsonObject{{"id", r.id}, {"title", r.title}, {"date", r.date.toString(Qt::ISODate)}, {"layers", layers}, {"diary", r.diary}, {"photos", QJsonArray::fromStringList(r.photos)}, {"wornIds", QJsonArray::fromStringList(r.wornIds)}, {"rating", r.rating}, {"scene", r.scene}, {"weather", r.weather}, {"notes", r.notes}});
+        entries.append(QJsonObject{{"id", r.id}, {"title", r.title}, {"date", r.date.toString(Qt::ISODate)}, {"layers", layers}, {"diary", r.diary}, {"photos", QJsonArray::fromStringList(r.photos)}, {"wornIds", QJsonArray::fromStringList(r.wornIds)}, {"rating", r.rating}, {"scene", r.scene}, {"weather", r.weather}, {"notes", r.notes},
+                                   {"portfolio", r.portfolio}, {"calendarDates", encodeDates(r.calendarDates)}, {"todayDates", encodeDates(r.todayDates)},
+                                   {"styleTags", QJsonArray::fromStringList(r.styleTags)}, {"createdAt", r.createdAt.toUTC().toString(Qt::ISODateWithMs)}, {"updatedAt", r.updatedAt.toUTC().toString(Qt::ISODateWithMs)}});
     }
-    const auto bytes = QJsonDocument(QJsonObject{{"version", 2}, {"records", entries}}).toJson();
+    const auto bytes = QJsonDocument(QJsonObject{{"version", 3}, {"records", entries}}).toJson();
     QSaveFile file(path_);
     if (!file.open(QIODevice::WriteOnly) || file.write(bytes) != bytes.size() || !file.commit()) { error_ = file.errorString(); return false; }
     QSet<QString> retained;
     for (const auto& r : next) for (const auto& p : r.photos) retained.insert(p);
     for (const auto& r : records_) for (const auto& p : r.photos) if (!retained.contains(p)) QFile::remove(photoPath(p));
-    legacy_ = false; snapshot_ = bytes; existed_ = true; records_ = next; error_.clear(); return true;
+    version_ = 3; snapshot_ = bytes; existed_ = true; records_ = next; error_.clear(); return true;
 }

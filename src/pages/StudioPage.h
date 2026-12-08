@@ -18,6 +18,9 @@ class StudioPage final : public QWidget {
 public:
     explicit StudioPage(const Catalog& catalog, QWidget* parent = nullptr);
     ~StudioPage() override;
+    enum class Source { Studio, Calendar, Today, Portfolio };
+    void bindWorks(JournalStore* store) { store_ = store; }
+    bool startEdit(const JournalRecord& record, Source source);
     void setCalendarEditMode(bool active);
     void loadOutfit(const QStringList& ids);
     QList<JournalLayer> composition() const;
@@ -27,13 +30,26 @@ public:
 signals:
     void saveJournalRequested(bool asCopy);
     void openCalendarRequested();
+    void openTodayRequested();
+    void openPortfolioRequested();
+    void worksChanged();
 public slots:
     void refreshInventory();
 
 private:
     bool replaceCanvas(const QList<JournalLayer>& layers, const QString& id);
     QPushButton* calendarButton_;
-    bool calendarEditMode_ = false;
+    void setSource(Source source);
+    void returnToSource();
+    void saveWork(bool portfolio, bool calendar);
+    bool canUpdate();
+    Source source_ = Source::Studio;
+    JournalStore* store_ = nullptr;
+    JournalRecord draft_;
+    QDate todayEditDate_;
+    QLabel* sourceLabel_;
+    QPushButton* workButton_;
+    QPushButton* copyButton_;
     QString editingId_;
     QList<JournalLayer> baseline_;
     void refreshLibrary();

@@ -3,6 +3,14 @@
 
 #include <QComboBox>
 #include <QFrame>
+#include <QCheckBox>
+#include <QDateEdit>
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QFormLayout>
+#include <QLineEdit>
+#include <QPlainTextEdit>
+#include <QRegularExpression>
 #include <QGraphicsScene>
 #include <QGraphicsView>
 #include <QHBoxLayout>
@@ -69,16 +77,23 @@ StudioPage::StudioPage(const Catalog& catalog, QWidget* parent)
     root->addWidget(label("搭配工作室", "pageTitle"));
     auto* journal = new QHBoxLayout;
     root->addLayout(journal);
-    journal->addWidget(label("拖动单品编排画布，保存后可从日历继续编辑。", "muted"), 1);
+    sourceLabel_ = label({}, "muted");
+    journal->addWidget(sourceLabel_, 1);
     auto* save = new QPushButton("保存到日历");
-    auto* copy = new QPushButton("另存一套");
-    calendarButton_ = new QPushButton("查看日历");
-    journal->addWidget(save); journal->addWidget(copy); journal->addWidget(calendarButton_);
-    connect(save, &QPushButton::clicked, this, [this] { emit saveJournalRequested(false); });
-    connect(copy, &QPushButton::clicked, this, [this] { emit saveJournalRequested(true); });
+    copyButton_ = new QPushButton("另存一套");
+    calendarButton_ = new QPushButton;
+    workButton_ = new QPushButton;
+    journal->addWidget(workButton_); journal->addWidget(save); journal->addWidget(copyButton_); journal->addWidget(calendarButton_);
+    setSource(Source::Studio);
+    connect(workButton_, &QPushButton::clicked, this, [this] { saveWork(source_ != Source::Today, false); });
+    connect(save, &QPushButton::clicked, this, [this] {
+        if (source_ == Source::Today || source_ == Source::Portfolio) saveWork(source_ == Source::Portfolio, true);
+        else if (canUpdate()) emit saveJournalRequested(false);
+    });
+    connect(copyButton_, &QPushButton::clicked, this, [this] { emit saveJournalRequested(true); });
     connect(calendarButton_, &QPushButton::clicked, this, [this] {
-        if (calendarEditMode_ && composition() != baseline_ && !replaceCanvas(baseline_, editingId_)) return;
-        emit openCalendarRequested();
+        if (source_ != Source::Studio && composition() != baseline_ && !replaceCanvas(baseline_, editingId_)) return;
+        returnToSource();
     });
     auto* row = new QHBoxLayout;
     row->setSpacing(10);
@@ -275,13 +290,99 @@ void StudioPage::refreshInspector() {
     rotationValue_->setText(QString("旋转 · %1°").arg(rotation_->value()));
 }
 
+void StudioPage::setSource(Source source) {
+    source_ = source;
+    const bool today = source == Source::Today, style = source == Source::Portfolio;
+    sourceLabel_->setText(today ? "编辑来源：今日穿搭" : style ? "编辑来源：风格手记" : source == Source::Calendar ? "编辑来源：穿搭日历" : "自由编排 · 搭配工作室");
+    calendarButton_->setText(today ? "取消 / 返回今日" : style ? "取消 / 返回手记" : source == Source::Calendar ? "返回日历" : "查看日历");
+    workButton_->setText(today ? "保存今日搭配" : "保存到风格手记");
+    copyButton_->setVisible(!today && !style);
+}
+
 void StudioPage::setCalendarEditMode(bool active) {
-    calendarEditMode_ = active;
-    calendarButton_->setText(active ? "返回日历" : "查看日历");
+    setSource(active ? Source::Calendar : Source::Studio);
+    if (!active) todayEditDate_ = {};
+}
+
+void StudioPage::returnToSource() {
+    if (source_ == Source::Today) emit openTodayRequested();
+    else if (source_ == Source::Portfolio) emit openPortfolioRequested();
+    else emit openCalendarRequested();
+}
+
+bool StudioPage::startEdit(const JournalRecord& record, Source source) {
+    const QDate started = QDate::currentDate();
+    if (record.diary || !replaceCanvas(record.layers, record.id)) return false;
+    draft_ = record;
+    todayEditDate_ = source == Source::Today ? started : QDate();
+    setSource(source);
+    return true;
+}
+
+bool StudioPage::canUpdate() {
+    if (!store_) return true;
+    const auto* saved = store_->find(editingId_);
+    const auto* linked = source_ == Source::Today ? store_->todayWork(todayEditDate_) : nullptr;
+    if ((saved && saved->layers != baseline_) || (source_ == Source::Today && (linked ? linked->id : QString()) != editingId_)) {
+        QMessageBox::warning(this, "作品已更新", "请从原入口重新打开最新作品，再继续编辑。");
+        return false;
+    }
+    return true;
+}
+
+void StudioPage::saveWork(bool portfolio, bool calendar) {
+    if (!store_ || !canUpdate()) return;
+    const auto* saved = store_->find(editingId_);
+    if ((!editingId_.isEmpty() && !saved) || (saved && saved->diary)) {
+        QMessageBox::warning(this, "无法更新", "原作品不存在或不是搭配作品。"); return;
+    }
+    JournalRecord work = saved ? *saved : draft_;
+    work.layers = composition();
+    if (work.layers.isEmpty()) { QMessageBox::warning(this, "无法保存", "请先添加至少一件单品。"); return; }
+    const auto previousDates = work.calendarDates;
+    QDialog dialog(this);
+    dialog.setWindowTitle("保存搭配作品");
+    QFormLayout form(&dialog);
+    QLineEdit title(work.title.isEmpty() ? QStringLiteral("我的搭配") : work.title);
+    QPlainTextEdit notes(work.notes);
+    QLineEdit tags(work.styleTags.join("，"));
+    QCheckBox includePortfolio("收录到风格手记"), includeCalendar("添加到穿搭日历");
+    includePortfolio.setChecked(work.portfolio || portfolio);
+    includePortfolio.setEnabled(!work.portfolio && !portfolio);
+    includeCalendar.setChecked(calendar);
+    QDateEdit date(source_ == Source::Today ? todayEditDate_ : QDate::currentDate());
+    date.setCalendarPopup(true); date.setEnabled(calendar);
+    connect(&includeCalendar, &QCheckBox::toggled, &date, &QDateEdit::setEnabled);
+    form.addRow("标题", &title); form.addRow("说明", &notes); form.addRow("风格标签（逗号分隔）", &tags);
+    form.addRow(&includePortfolio); form.addRow(&includeCalendar, &date);
+    QDialogButtonBox buttons(QDialogButtonBox::Save | QDialogButtonBox::Cancel);
+    form.addRow(&buttons);
+    connect(&buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    connect(&buttons, &QDialogButtonBox::accepted, &dialog, [&] {
+        work.calendarDates = previousDates;
+        work.title = title.text().trimmed();
+        if (work.title.isEmpty()) { title.setFocus(); return; }
+        work.notes = notes.toPlainText();
+        work.styleTags.clear();
+        for (const auto& part : tags.text().split(QRegularExpression("[,，、]"))) {
+            const auto tag = part.trimmed();
+            if (!tag.isEmpty() && !work.styleTags.contains(tag)) work.styleTags.append(tag);
+        }
+        work.portfolio = includePortfolio.isChecked();
+        if (includeCalendar.isChecked() && !work.calendarDates.contains(date.date())) work.calendarDates.append(date.date());
+        if (source_ == Source::Today && !work.todayDates.contains(todayEditDate_)) work.todayDates.append(todayEditDate_);
+        if (!store_->save(work)) { QMessageBox::warning(&dialog, "保存失败", store_->error()); return; }
+        dialog.accept();
+    });
+    if (dialog.exec() != QDialog::Accepted) return;
+    markSaved(work.id);
+    draft_ = work;
+    emit worksChanged();
+    if (source_ != Source::Studio) returnToSource();
 }
 
 void StudioPage::loadOutfit(const QStringList& ids) {
-    if (replaceCanvas(journalLayout(ids), {})) setCalendarEditMode(false);
+    if (replaceCanvas(journalLayout(ids), {})) { draft_ = {}; setCalendarEditMode(false); }
 }
 
 QList<JournalLayer> StudioPage::composition() const {
@@ -298,9 +399,7 @@ void StudioPage::markSaved(const QString& id) {
 }
 
 bool StudioPage::restoreRecord(const JournalRecord& record) {
-    if (!replaceCanvas(record.layers, record.id)) return false;
-    setCalendarEditMode(true);
-    return true;
+    return startEdit(record, Source::Calendar);
 }
 
 bool StudioPage::replaceCanvas(const QList<JournalLayer>& layers, const QString& id) {

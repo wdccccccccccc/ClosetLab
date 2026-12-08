@@ -1,5 +1,5 @@
 #pragma once
-#include <QDate>
+#include <QDateTime>
 #include <QPointF>
 #include <QStringList>
 #include <QByteArray>
@@ -20,6 +20,10 @@ struct JournalRecord {
     QStringList photos, wornIds;
     QString scene, weather, notes;
     int rating = 0;
+    bool portfolio = false;
+    QList<QDate> calendarDates, todayDates;
+    QStringList styleTags;
+    QDateTime createdAt, updatedAt;
 };
 QList<JournalLayer> journalLayout(const QStringList& ids);
 class JournalStore {
@@ -30,11 +34,16 @@ public:
     const JournalRecord* find(const QString& id) const;
     QString photoPath(const QString& key) const;
     bool save(JournalRecord& record, const QStringList& importFiles = {});
+    const JournalRecord* todayWork(QDate date) const;
+    bool unlinkToday(QDate date);
+    bool unlinkCalendar(const QString& id, QDate date);
+    bool unlinkPortfolio(const QString& id);
     bool remove(const QString& id);
 private:
     bool commit(const QList<JournalRecord>& next);
     QList<JournalRecord> records_;
     QString path_, error_;
     QByteArray snapshot_;
-    bool valid_ = false, existed_ = false, legacy_ = false;
+    bool valid_ = false, existed_ = false;
+    int version_ = 3;
 };

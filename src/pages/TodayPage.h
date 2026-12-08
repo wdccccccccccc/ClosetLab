@@ -1,6 +1,7 @@
 #pragma once
 
 #include "data/Weather.h"
+#include "data/JournalStore.h"
 #include <QWidget>
 #include <QMap>
 class QScrollArea;
@@ -17,8 +18,12 @@ class TodayPage : public QWidget {
 public:
     explicit TodayPage(const Catalog& catalog, QWidget* parent = nullptr);
     void refreshInventory();
+    void bindWorks(JournalStore* store);
+    JournalRecord editWork() const;
 signals:
+    void worksChanged();
     void calendarSaveRequested(QString title, QStringList ids);
+    void calendarWorkRequested(QString id);
     void editRequested(const QStringList& ids);
     void viewGarmentRequested(const QString& id);
     void browseAccessoryGroupRequested(const QString& group);
@@ -28,6 +33,11 @@ private:
     void loadLook(int index);
     void refresh();
     void showPiece(const QString& id);
+    const JournalRecord* todayWork() const;
+    JournalStore* works_ = nullptr;
+    QDate displayDate_;
+    QPushButton *restoreAuto_, *regen_, *restoreFavoriteButton_;
+    QLabel* accessoryTitle_;
     const Catalog& catalog_;
     int current_ = -1;
     QList<Outfit> looks_;
