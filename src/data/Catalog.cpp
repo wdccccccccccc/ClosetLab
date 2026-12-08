@@ -163,7 +163,8 @@ Catalog::Catalog(const QString& userDataRoot)
             const auto id = item.toString();
             if (!ids.contains(id)) {
                 qWarning() << "Unknown garment in outfit:" << outfit.name << id;
-                continue;
+                outfit.items.clear();
+                break;
             }
             outfit.items.append(id);
         }

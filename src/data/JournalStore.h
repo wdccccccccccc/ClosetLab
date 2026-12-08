@@ -34,6 +34,7 @@ public:
     const JournalRecord* find(const QString& id) const;
     QString photoPath(const QString& key) const;
     bool save(JournalRecord& record, const QStringList& importFiles = {});
+    bool importPortfolio(const QList<JournalRecord>& works);
     const JournalRecord* todayWork(QDate date) const;
     bool unlinkToday(QDate date);
     bool unlinkCalendar(const QString& id, QDate date);

@@ -40,6 +40,11 @@ QStringList ranked(const QMap<QString, int>& counts) {
     });
     return keys;
 }
+QString recorded(QString value) {
+    value = value.trimmed();
+    static const QSet<QString> missing{"未知", "未标注", "未填写", "未分类", "不详", "无", "—", "unknown", "n/a"};
+    return missing.contains(value.toLower()) ? QString() : value;
+}
 QColor swatch(const QString& name) {
     const QColor parsed(name);
     if (parsed.isValid()) return parsed;
@@ -84,10 +89,15 @@ void StylePage::refreshInventory() {
     portfolio->addLayout(gallery);
     auto* selection = new QButtonGroup(body);
     bool foundSelection = false;
-    int works = 0;
+    int works = 0, scheduledWorks = 0;
+    QMap<QString, int> uses;
     if (works_) for (const auto& r : works_->records()) {
         if (r.diary || !r.portfolio) continue;
         ++works;
+        if (std::any_of(r.calendarDates.cbegin(), r.calendarDates.cend(), [](const QDate& d) { return d.isValid(); })) ++scheduledWorks;
+        QSet<QString> pieces;
+        for (const auto& layer : r.layers) if (!layer.garmentId.isEmpty()) pieces.insert(layer.garmentId);
+        for (const auto& id : pieces) if (catalog.find(id)) ++uses[id];
         auto* row = new QHBoxLayout;
         row->setSpacing(16);
         gallery->addLayout(row, (works - 1) / 2, (works - 1) % 2);
@@ -100,7 +110,7 @@ void StylePage::refreshInventory() {
         auto* summary = new QVBoxLayout;
         row->addLayout(summary, 1);
         summary->addStretch();
-        summary->addWidget(label(QString("作品 %1  /  %2 件单品").arg(works).arg(r.layers.size()), "kicker"));
+        summary->addWidget(label(QString("作品 %1  /  %2 件单品").arg(works).arg(pieces.size()), "kicker"));
         summary->addWidget(label(r.title, "sectionTitle"));
         if (!r.styleTags.isEmpty()) summary->addWidget(label(r.styleTags.join(" · "), "muted"));
         auto* card = new QPushButton("查看详情");
@@ -128,34 +138,27 @@ void StylePage::refreshInventory() {
     if (!foundSelection) selectedWork_.clear();
     if (!works) {
         portfolio->addWidget(label("还没有个人搭配作品", "sectionTitle"));
-        portfolio->addWidget(label("在工作室完成搭配后，选择「保存到风格手记」即可收录。下方目录示例不会自动加入作品集。", "muted"));
+        portfolio->addWidget(label("在工作室完成搭配后，选择「保存到风格手记」即可收录。", "muted"));
     }
-    QMap<QString, int> categories, colors, brands, uses;
-    int withColor = 0, withBrand = 0, dated = 0;
+    QMap<QString, int> categories, colors, brands;
+    int withColor = 0, withBrand = 0;
     for (const auto& garment : catalog.garments) {
-        if (!garment.category.trimmed().isEmpty()) ++categories[garment.category.trimmed()];
-        if (!garment.color.trimmed().isEmpty()) { ++colors[garment.color.trimmed()]; ++withColor; }
-        if (!garment.brand.trimmed().isEmpty()) { ++brands[garment.brand.trimmed()]; ++withBrand; }
-    }
-    for (const auto& outfit : catalog.outfits) {
-        if (outfit.date.isValid()) ++dated;
-        QSet<QString> seen;
-        for (const auto& id : outfit.items) {
-            if (catalog.find(id) && !seen.contains(id)) {
-                ++uses[id];
-                seen.insert(id);
-            }
-        }
+        const auto category = recorded(garment.category);
+        const auto color = recorded(garment.color);
+        const auto brand = recorded(garment.brand);
+        if (!category.isEmpty()) ++categories[category];
+        if (!color.isEmpty()) { ++colors[color]; ++withColor; }
+        if (!brand.isEmpty()) { ++brands[brand]; ++withBrand; }
     }
     auto* tags = section(page, QStringLiteral("01   衣橱概览"));
-    tags->addWidget(label(QStringLiteral("%1 件衣物     /     %2 套搭配     /     %3 条有日期的搭配记录")
-        .arg(catalog.garments.size()).arg(catalog.outfits.size()).arg(dated), "sectionTitle"));
+    tags->addWidget(label(QStringLiteral("%1 件可见衣物     /     作品集共 %2 套作品     /     其中 %3 套已安排到日历")
+        .arg(catalog.garments.size()).arg(works).arg(scheduledWorks), "sectionTitle"));
     QStringList chips;
     for (const auto& category : ranked(categories).mid(0, 6)) chips << QStringLiteral("%1 · %2 件").arg(category).arg(categories.value(category));
     tags->addWidget(label(chips.isEmpty() ? QStringLiteral("尚无分类标签") : chips.join(QStringLiteral("     /     ")), "muted"));
 
     auto* palette = section(page, QStringLiteral("02   颜色与品牌"));
-    palette->addWidget(label(QStringLiteral("%1 件已标注颜色，%2 件未标注。仅统计目录填写的色名。")
+    palette->addWidget(label(QStringLiteral("%1 件已标注颜色，%2 件未标注。仅统计当前衣橱已填写的色名。")
         .arg(withColor).arg(catalog.garments.size() - withColor), "muted"));
     auto* grid = new QGridLayout;
     palette->addLayout(grid);
@@ -182,7 +185,7 @@ void StylePage::refreshInventory() {
         palette->addWidget(label(QStringLiteral("另有 %1 件单品未标注品牌。").arg(catalog.garments.size() - withBrand), "muted"));
 
     auto* favorites = section(page, QStringLiteral("03   出现在搭配中的单品"));
-    favorites->addWidget(label(QStringLiteral("按收录搭配中的出现套数排序，不代表穿着次数或个人喜好。"), "muted"));
+    favorites->addWidget(label(QStringLiteral("按当前可见单品在作品集中的出现套数排序。每套作品内相同单品只计一次，不代表穿着次数。"), "muted"));
     auto* row = new QHBoxLayout;
     favorites->addLayout(row);
     for (const auto& id : ranked(uses).mid(0, 3)) {
@@ -200,18 +203,7 @@ void StylePage::refreshInventory() {
         caption->setAlignment(Qt::AlignCenter);
         tile->addWidget(caption);
     }
-    if (uses.isEmpty()) favorites->addWidget(label(QStringLiteral("暂无可统计的搭配单品"), "muted"));
-    auto* notes = section(page, QStringLiteral("04   目录搭配示例（非个人作品）"));
-    if (!dated) notes->addWidget(label(QStringLiteral("尚无带日期的搭配记录；以下收录内容不代表已经穿过。"), "muted"));
-    for (const auto& outfit : catalog.outfits) {
-        const QString stamp = outfit.date.isValid() ? outfit.date.toString(Qt::ISODate) : QStringLiteral("未标注日期");
-        notes->addWidget(label(QStringLiteral("%1   /   %2").arg(outfit.name, stamp), "sectionTitle"));
-        QStringList details = outfit.tags;
-        if (!outfit.scene.trimmed().isEmpty()) details.prepend(outfit.scene);
-        if (!details.isEmpty()) notes->addWidget(label(details.join(QStringLiteral("   /   ")), "kicker"));
-        if (!outfit.reason.trimmed().isEmpty()) notes->addWidget(label(outfit.reason, "muted"));
-    }
-    if (catalog.outfits.isEmpty()) notes->addWidget(label(QStringLiteral("目录中尚未收录搭配。"), "muted"));
+    if (uses.isEmpty()) favorites->addWidget(label(QStringLiteral("作品集中暂无来自当前可见衣橱的单品。"), "muted"));
     page->addStretch();
     page->activate();
     scroll_->setWidget(body);

@@ -148,6 +148,22 @@ bool JournalStore::save(JournalRecord& record, const QStringList& importFiles) {
     if (!commit(next)) { for (const auto& p : created) QFile::remove(p); return false; }
     record = r; return true;
 }
+bool JournalStore::importPortfolio(const QList<JournalRecord>& works) {
+    if (!valid_) return false;
+    auto next = records_;
+    QSet<QString> ids;
+    const auto now = QDateTime::currentDateTimeUtc();
+    for (auto work : works) {
+        if (find(work.id)) continue;
+        if (QUuid(work.id).isNull() || ids.contains(work.id) || !valid(work) || !work.portfolio || work.diary || work.date.isValid() || !work.wornIds.isEmpty() || !work.photos.isEmpty() || !work.todayDates.isEmpty() || !work.calendarDates.isEmpty()) {
+            error_ = "导入作品的标识、图层或关联信息无效。"; return false;
+        }
+        ids.insert(work.id);
+        work.createdAt = work.updatedAt = now;
+        next.append(work);
+    }
+    return ids.isEmpty() || commit(next);
+}
 const JournalRecord* JournalStore::todayWork(QDate date) const {
     for (const auto& r : records_) if (r.todayDates.contains(date)) return &r;
     return nullptr;
