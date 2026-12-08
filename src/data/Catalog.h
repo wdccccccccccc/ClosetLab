@@ -41,6 +41,7 @@ public:
     bool isPersonal(const QString& id) const;
     static QStringList values(const QString& text);
     QPixmap pixmap(const Garment&, QSize, bool originalOnly = false) const;
+    QPixmap canvasPixmap(const Garment&) const;
     QString imagePath(const Garment&) const;
     static QStringList categories();
     static QStringList subcategories(const QString& category);

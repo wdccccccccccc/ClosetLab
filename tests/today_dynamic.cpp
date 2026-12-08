@@ -2,6 +2,9 @@
 #include "pages/TodayPage.h"
 #include "pages/CalendarPage.h"
 #include "pages/StudioPage.h"
+#include "widgets/GarmentItem.h"
+#include <QPainter>
+#include <QImageReader>
 #include <QDateEdit>
 #include <QFormLayout>
 #include <QDialogButtonBox>
@@ -245,15 +248,87 @@ private slots:
     void realFlatLay() {
         QFETCH(QStringList,ids); const QString fixture=qEnvironmentVariable("CLOSETLAB_REAL_INVENTORY"); if(fixture.isEmpty())QSKIP("Set CLOSETLAB_REAL_INVENTORY to real inventory snapshot");
         Catalog c(fixture); EditorialFlatLay sheet(c); sheet.resize(855,615); sheet.show(); sheet.setOutfit(ids); QApplication::processEvents(); auto* v=sheet.findChild<QGraphicsView*>(); QVERIFY(v); auto* s=v->scene(); QCOMPARE(s->items().size(),ids.size());
-        const auto pageRect=s->sceneRect(); QList<QRectF> occupied; QJsonArray pieces; QHash<QString,QPointF> centers;
-        for(auto* item:s->items()){const QString id=item->data(0).toString(); auto* g=c.find(id); QVERIFY(g && ids.contains(id)); QVERIFY2(QFileInfo::exists(c.imagePath(*g)),qPrintable(id)); auto* pix=dynamic_cast<QGraphicsPixmapItem*>(item); QVERIFY(pix && !pix->pixmap().isNull()); const QRectF box=item->sceneBoundingRect(); centers[id]=box.center(); QVERIFY(pageRect.contains(box)); for(const auto& prev:occupied)QVERIFY(!prev.intersects(box)); occupied<<box;
+        const auto pageRect=s->sceneRect(); QJsonArray pieces; QHash<QString,QPointF> centers;
+        QHash<QString,int> visible; QHash<QString,QRectF> bounds;
+        QRegion front; const QRect safe=pageRect.adjusted(0,31,0,-25).toAlignedRect();
+        for(auto* item:s->items(Qt::DescendingOrder)){const QString id=item->data(0).toString(); auto* g=c.find(id); QVERIFY(g && ids.contains(id)); QVERIFY2(QFileInfo::exists(c.imagePath(*g)),qPrintable(id)); auto* pix=dynamic_cast<QGraphicsPixmapItem*>(item); QVERIFY(pix && !pix->pixmap().isNull()); const QRectF box=item->sceneBoundingRect(); centers[id]=box.center();
+            // Measure the painted silhouette on its entire transformed extent (not a clipped screenshot).
+            const QRect raster=box.toAlignedRect(); QImage mask(raster.size(),QImage::Format_ARGB32_Premultiplied); mask.fill(Qt::transparent);
+            {QPainter p(&mask); p.translate(-raster.topLeft()); p.setWorldTransform(item->sceneTransform(),true); p.drawPixmap(pix->offset(),pix->pixmap());}
+            QRegion ink; int total=0, covered=0;
+            for(int y=0;y<mask.height();++y){const auto* row=reinterpret_cast<const QRgb*>(mask.constScanLine(y)); int x=0;
+                while(x<mask.width()){while(x<mask.width() && qAlpha(row[x])<64)++x; const int start=x;
+                    while(x<mask.width() && qAlpha(row[x])>=64){covered+=front.contains(raster.topLeft()+QPoint(x,y)); ++x;}
+                    if(x>start){total+=x-start; ink+=QRect(raster.x()+start,raster.y()+y,x-start,1);}}}
+            QVERIFY2(total>0 && safe.contains(ink.boundingRect()),qPrintable(id+" contour crosses artwork boundary"));
+            QVERIFY2(covered<=total*.12,qPrintable(id+QString(" effective occlusion %1/%2").arg(covered).arg(total)));
+            const QRect extent=ink.boundingRect(); const auto core=ink.intersected(extent.adjusted(extent.width()/5,extent.height()/5,-extent.width()/5,-extent.height()/5));
+            auto pixels=[](const QRegion& r){int n=0; for(const QRect& rect:r)n+=rect.width()*rect.height(); return n;};
+            QVERIFY2(pixels(core & front)<=qMax(2,pixels(core)/50),qPrintable(id+" core obscured"));
+            if(QStringList{"B4241900","B6068115","N2241WOMCY_D001","E3366WOMCY_D03S"}.contains(id)) QVERIFY2(covered<=qMax(2,total/50),qPrintable(id+" jewelry obscured"));
+            front+=ink; visible[id]=total-covered; bounds[id]=extent;
             const bool card=item->shape().contains(item->boundingRect().adjusted(1,1,-1,-1)); if(id=="exp-goods-486203" || id=="exp-goods-486760")QVERIFY2(card,qPrintable(id));
             QPoint hit(-1,-1); const auto screen=v->mapFromScene(box).boundingRect().intersected(v->viewport()->rect()); for(int y=screen.top();y<=screen.bottom() && hit.x()<0;y+=2)for(int x=screen.left();x<=screen.right();x+=2)if(v->itemAt(x,y)==item){hit={x,y};break;} QVERIFY2(hit.x()>=0,qPrintable(id)); QTest::mouseClick(v->viewport(),Qt::LeftButton,{},hit); QCOMPARE(s->selectedItems(),QList<QGraphicsItem*>{item});
-            pieces.append(QJsonObject{{"id",id},{"name",g->name},{"category",g->category},{"subcategory",g->subcategory},{"originalCard",card},{"bounds",QJsonArray{box.x(),box.y(),box.width(),box.height()}}});
+            pieces.append(QJsonObject{{"id",id},{"name",g->name},{"category",g->category},{"subcategory",g->subcategory},{"originalCard",card},{"inkPixels",total},{"occludedPixels",covered},{"bounds",QJsonArray{box.x(),box.y(),box.width(),box.height()}}});
         }
+        const auto coat=QStringLiteral("exp-goods-487423");
+        if(ids.contains(coat)){
+            QVERIFY(bounds[coat].height()>bounds[coat].width()*1.3);
+            for(const auto& id:ids){const auto category=c.find(id)->filterCategory();
+                if(category=="包袋" || category=="鞋履" || category=="配饰") QVERIFY2(visible[coat]>visible[id],qPrintable(id));}
+        }
+        if(ids.contains("cap-478306")) QVERIFY(bounds["cap-478306"].center().y()<bounds["bag-481610"].center().y());
+        if(ids.contains("exp-zara-00255157")) for(const auto& id:ids.mid(1)) QVERIFY(visible[ids.first()]>visible[id]*2);
         sheet.selectGarment({}); const QString tag=QString::fromLatin1(QTest::currentDataTag()); QVERIFY(sheet.grab().save(output.filePath(tag+".png"))); const auto mode=sheet.layoutMode(); const auto layers=sheet.layers(); QCOMPARE(layers.size(),ids.size()); sheet.setLayers(layers); QCOMPARE(sheet.layers(),layers); const auto studio=s->sceneRect(); const double fit=studio.width()/pageRect.width();
         for(auto* item:s->items()){const auto id=item->data(0).toString(); const auto expected=studio.center()+(centers[id]-pageRect.center())*fit; QVERIFY2(QLineF(item->sceneBoundingRect().center(),expected).length()<5,qPrintable(id));}
         evidence["flatLay."+tag]=QJsonObject{{"mode",mode},{"pieces",pieces}};
+    }
+    void realCompositionFamilies() {
+        const QString fixture=qEnvironmentVariable("CLOSETLAB_REAL_INVENTORY"); if(fixture.isEmpty())QSKIP("Set CLOSETLAB_REAL_INVENTORY");
+        Catalog c(fixture); EditorialFlatLay sheet(c); auto* view=sheet.findChild<QGraphicsView*>(); QVERIFY(view);
+        QHash<QString,QList<QPointF>> signatures;
+        for(const auto& ids:QList<QStringList>{{"top-483461","pants-436604","bag-481610"},{"exp-goods-487423","top-450259","pants-436604","shoes-11561810700"},{"exp-zara-00255157","N2241WOMCY_D001","E3366WOMCY_D03S"},{"B4241900","B6068115"},{"exp-goods-486087","skirt-453595","exp-goods-486203"},{"top-483461"}}){
+            for(const auto& id:ids) QVERIFY(c.find(id)); sheet.setOutfit(ids); const auto mode=sheet.layoutMode(); QVERIFY(!mode.isEmpty());
+            // Position and area of the dominant piece, plus spread of the rest, independent of IDs and counts.
+            QRectF hero, cluster; for(auto* it:view->scene()->items()){const auto r=it->sceneBoundingRect(); cluster|=r; if(r.width()*r.height()>hero.width()*hero.height())hero=r;}
+            const auto scene=view->sceneRect(); signatures[mode]<<QPointF(hero.center().x()/scene.width(),cluster.height()/scene.height());
+        }
+        QVERIFY2(signatures.size()>=3,qPrintable("Only these layout families were exercised: "+signatures.keys().join(", ")));
+        const auto keys=signatures.keys(); for(int i=0;i<keys.size();++i)for(int j=0;j<i;++j){qreal separation=0;
+            for(auto a:signatures[keys[i]])for(auto b:signatures[keys[j]])separation=qMax(separation,QLineF(a,b).length());
+            QVERIFY2(separation>.05,qPrintable(keys[i]+" and "+keys[j]+" have indistinguishable geometry"));}
+    }
+    void realStudioTransforms_data() {
+        QTest::addColumn<QString>("id"); QTest::newRow("top")<<QString("top-483461"); QTest::newRow("long-coat")<<QString("exp-goods-487423"); QTest::newRow("bag")<<QString("bag-481610");
+    }
+    void realStudioTransforms() {
+        QFETCH(QString,id); const QString fixture=qEnvironmentVariable("CLOSETLAB_REAL_INVENTORY"); if(fixture.isEmpty())QSKIP("Set CLOSETLAB_REAL_INVENTORY");
+        Catalog c(fixture); const auto* g=c.find(id); QVERIFY(g); const QSize original=QImageReader(c.imagePath(*g)).size(); QVERIFY(original.isValid());
+        const auto source=c.canvasPixmap(*g); QVERIFY(!source.isNull()); QTemporaryDir archive; QVERIFY(archive.isValid()); JournalStore store(archive.path());
+        StudioPage page(c); page.bindWorks(&store); page.resize(1300,820); page.show(); QApplication::processEvents();
+        auto* library=page.findChild<QListWidget*>("studioLibrary"); auto* view=page.findChild<QGraphicsView*>("studioCanvas"); auto* zoom=page.findChild<QSlider*>("studioScale"); auto* rotate=page.findChild<QSlider*>("studioRotation"); auto* add=page.findChild<QPushButton*>("primary"); QVERIFY(library && view && zoom && rotate && add);
+        int row=0; while(row<library->count() && library->item(row)->data(Qt::UserRole).toString()!=id)++row; QVERIFY(row<library->count()); library->setCurrentRow(row); QTest::mouseClick(add,Qt::LeftButton);
+        auto selected=view->scene()->selectedItems(); QCOMPARE(selected.size(),1); auto* piece=dynamic_cast<GarmentItem*>(selected.first()); QVERIFY(piece); QCOMPARE(piece->garmentId(),id);
+        const auto texture=piece->pixmap().toImage(); QCOMPARE(texture,source.toImage()); const auto initial=piece->sceneBoundingRect(); QCOMPARE(piece->scale(),1.);
+        const auto oldTexture=c.pixmap(*g,{156,186}); const auto legacy=oldTexture.deviceIndependentSize(); QVERIFY(qAbs(initial.width()-legacy.width())<=2 && qAbs(initial.height()-legacy.height())<=2);
+        // Compare actual texture pixels to 3x logical footprint, capped by the real source's longest side.
+        const int backing=qMax(texture.width(),texture.height()); QVERIFY2(backing>=qMin(qMax(original.width(),original.height()),qRound(qMax(initial.width(),initial.height())*3))*.90,qPrintable(id+" uses thumbnail-resolution backing"));
+        QJsonArray samples; QImage zoomed;
+        for(int percent:{100,150,200,300,50,300}){
+            zoom->setValue(percent); QApplication::processEvents(); const qreal factor=percent/100.; QCOMPARE(piece->scale(),factor); const QRectF rect=piece->sceneBoundingRect();
+            QVERIFY(qAbs(rect.width()-initial.width()*factor)<1 && qAbs(rect.height()-initial.height()*factor)<1); QCOMPARE(piece->pixmap().toImage(),texture);
+            const auto screen=view->viewport()->grab().toImage(); QString suffix=QString::number(percent); if(percent==300){if(!zoomed.isNull()){QCOMPARE(screen,zoomed); suffix+="-after-shrink";} else zoomed=screen;}
+            QVERIFY(screen.save(output.filePath("studio-"+id+"-"+suffix+".png"))); samples.append(QJsonObject{{"percent",percent},{"sceneWidth",rect.width()},{"sceneHeight",rect.height()}});
+        }
+        rotate->setValue(21); QCOMPARE(piece->rotation(),21.); const auto before=piece->pos(); QPoint start(-1,-1); const auto r=view->mapFromScene(piece->sceneBoundingRect()).boundingRect().intersected(view->viewport()->rect().adjusted(0,0,-38,-30));
+        for(int y=r.top();start.x()<0 && y<=r.bottom();y+=4)for(int x=r.left();x<=r.right();x+=4)if(view->itemAt(x,y)==piece){start={x,y};break;} QVERIFY(start.x()>=0); const QPoint end=start+QPoint(36,28);
+        QTest::mousePress(view->viewport(),Qt::LeftButton,{},start); QTest::mouseMove(view->viewport(),(start+end)/2); QTest::mouseMove(view->viewport(),end); QTest::mouseRelease(view->viewport(),Qt::LeftButton,{},end);
+        QVERIFY(QLineF(before+view->mapToScene(end)-view->mapToScene(start),piece->pos()).length()<3); const auto layers=page.composition(); QCOMPARE(layers.size(),1); QCOMPARE(layers.first().scale,3.); QCOMPARE(layers.first().rotation,21.); QCOMPARE(layers.first().pos,piece->pos());
+        auto* save=page.findChild<QPushButton*>("studioSaveWork"); QVERIFY(save); QTimer::singleShot(0,&page,[]{auto* dlg=qobject_cast<QDialog*>(QApplication::activeModalWidget()); if(!dlg)qFatal("Missing save dialog"); const auto guard=qScopeGuard([&]{if(dlg->isVisible())dlg->reject();}); auto* box=dlg->findChild<QDialogButtonBox*>(); QVERIFY(box && box->button(QDialogButtonBox::Save)); box->button(QDialogButtonBox::Save)->click();}); QTest::mouseClick(save,Qt::LeftButton);
+        JournalStore readback(archive.path()); const auto* saved=readback.find(page.editingId()); QVERIFY(saved && saved->layers==layers);
+        StudioPage reopened(c); reopened.bindWorks(&readback); QVERIFY(reopened.restoreRecord(*saved)); QVERIFY(reopened.composition()==layers); auto* restoredView=reopened.findChild<QGraphicsView*>("studioCanvas"); QVERIFY(restoredView); auto restored=restoredView->scene()->items(); QCOMPARE(restored.size(),1); auto* restoredPiece=dynamic_cast<GarmentItem*>(restored.first()); QVERIFY(restoredPiece); QCOMPARE(restoredPiece->pixmap().toImage(),texture);
+        reopened.resize(page.size()); reopened.show(); QApplication::processEvents(); QVERIFY(reopened.grab().save(output.filePath("studio-"+id+"-restored.png")));
+        evidence["studio."+id]=QJsonObject{{"original",QJsonArray{original.width(),original.height()}},{"backing",QJsonArray{texture.width(),texture.height()}},{"legacyBacking",QJsonArray{oldTexture.width(),oldTexture.height()}},{"devicePixelRatio",source.devicePixelRatio()},{"scales",samples},{"savedRotation",layers.first().rotation},{"savedPosition",QJsonArray{piece->pos().x(),piece->pos().y()}}};
     }
     void realInventoryMatrix() {
         const QString fixture=qEnvironmentVariable("CLOSETLAB_REAL_INVENTORY"); if(fixture.isEmpty()) QSKIP("Set CLOSETLAB_REAL_INVENTORY to a read-only copy of the real inventory");

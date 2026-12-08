@@ -37,11 +37,12 @@ Role roleOf(const Garment& g) {
     if (c=="配饰" || c=="包包及配饰" || c=="首饰") return Jewel;
     return Other;
 }
-// Ignore Catalog's synthetic 40 px margin when judging whether an image is a cutout.
+// Exclude the legacy nine logical pixels of padding from the alpha-quality check.
 QRect foreground(const QPixmap& src, Role role) {
     if (!src.hasAlphaChannel()) return {};
     const QImage img=src.toImage().convertToFormat(QImage::Format_ARGB32);
-    const QRect inner=img.rect().adjusted(40,40,-40,-40);
+    const int margin=qRound(9*src.devicePixelRatio());
+    const QRect inner=img.rect().adjusted(margin,margin,-margin,-margin);
     if (inner.isEmpty()) return {};
     QRect bounds; int clear=0, solid=0, fringe=0;
     for (int y=inner.top();y<=inner.bottom();++y) {
@@ -61,61 +62,100 @@ QRect foreground(const QPixmap& src, Role role) {
     return bounds;
 }
 struct Slot { double x,y,w,h,angle; };
-struct Profile { Role role; double aspect; bool card; };
-QList<Slot> compose(const QList<Profile>& items, QString& mode) {
-    QList<int> garments, accessories; QList<Slot> slotsOut(items.size());
-    for (int i=0;i<items.size();++i) (items[i].role<=Top ? garments : accessories).append(i);
-    auto order=[&](int a,int b){return items[a].role!=items[b].role ? items[a].role<items[b].role : items[a].aspect<items[b].aspect;};
-    std::stable_sort(garments.begin(),garments.end(),order); std::stable_sort(accessories.begin(),accessories.end(),order);
-    auto grid=[&](const QList<int>& indices, QRectF zone){
-        if (indices.isEmpty()) return;
-        double aspect=0; for (int i:indices) aspect+=qBound(.35,items[i].aspect,2.8);
-        const int n=int(indices.size()), cols=qBound(1,int(std::round(std::sqrt(n*zone.width()*area.width()/(zone.height()*area.height())/(aspect/n)))),n);
-        const int rows=(n+cols-1)/cols;
-        for (int k=0;k<n;++k) {
-            const int count=qMin(cols,n-k/cols*cols); double w=zone.width()/count,h=zone.height()/rows;
-            const auto& p=items[indices[k]]; const double fill=p.role==Jewel ? .97 : .92;
-            slotsOut[indices[k]]={zone.x()+(k%cols+(1-fill)/2)*w,zone.y()+(k/cols+(1-fill)/2)*h,w*fill,h*fill,
-                                  p.card || p.role==Jewel ? 0. : p.role==Belt || p.role==Scarf ? -5. : p.role==Bag ? 4. : 0.};
+struct Profile { Role role; QSize size; QRegion ink; double density; bool card; };
+int inkArea(const QRegion& r) {
+    int sum=0; for (auto rect:r) sum+=rect.width()*rect.height(); return sum;
+}
+Profile profileOf(Role role,const QPixmap& image,bool card) {
+    // Use a bounded alpha mask for placement; painting and picking retain the source detail.
+    QImage sample=image.toImage().scaled(64,64,Qt::KeepAspectRatio,Qt::SmoothTransformation);
+    sample=sample.convertToFormat(QImage::Format_ARGB32);
+    QRegion ink;
+    for (int y=0;y<sample.height();++y) {
+        const auto row=reinterpret_cast<const QRgb*>(sample.constScanLine(y));
+        for (int x=0;x<sample.width();) {
+            if (qAlpha(row[x])<=8) { ++x; continue; }
+            const int start=x++; while (x<sample.width() && qAlpha(row[x])>8) ++x;
+            ink+=QRect(start,y,x-start,1);
         }
+    }
+    if (ink.isEmpty()) ink=sample.rect();
+    return {role,sample.size(),ink,double(inkArea(ink))/(sample.width()*sample.height()),card};
+}
+struct ArtDirection { double x,y,span,tilt; };
+ArtDirection direction(Role role) {
+    switch (role) {
+    case LongCoat: case Dress: return {.60,.51,265,5};
+    case Bottom: return {.60,.61,218,6};
+    case Outer: case Top: return {.58,.31,195,-6};
+    case Hat: return {.77,.18,93,-10};
+    case Glasses: return {.53,.16,85,9};
+    case Scarf: return {.75,.34,132,-12};
+    case Belt: return {.55,.55,111,13};
+    case Bag: return {.78,.56,131,7};
+    case Gloves: return {.86,.72,83,-8};
+    case Jewel: return {.70,.27,76,3};
+    case Shoe: return {.68,.84,126,-9};
+    default: return {.65,.43,112,6};
+    }
+}
+QList<Slot> compose(const QList<Profile>& items,QString& mode,QList<int>& order) {
+    QList<Slot> result(items.size());
+    auto weight=[](const Profile& p) {
+        const double length=direction(p.role).span;
+        const double aspect=double(qMin(p.size.width(),p.size.height()))/qMax(p.size.width(),p.size.height());
+        return length*length*(.35+.65*p.density)*std::sqrt(aspect)*(p.role<=Top ? 3. : 1.);
     };
-    QRectF body(0,0,1,1), side=body;
-    if (!garments.isEmpty() && !accessories.isEmpty()) {
-        const double rail=qBound(.27,.19+.065*accessories.size(),.48);
-        body.setWidth(1-rail); side.setLeft(1-rail);
-    }
-    mode="center";
-    if (!garments.isEmpty() && garments.size()>1 && (items[garments.first()].role<=Dress || items[garments.first()].aspect<.85)) {
-        int hero=garments.takeFirst(); const double width=body.width()*(garments.size()==1 ? .54 : .46);
-        grid({hero},QRectF(0,0,width,1)); body.setLeft(width); mode="layered";
-    } else if (accessories.size()>1) mode="editorial";
-    grid(garments,body); grid(accessories,side);
-    // Each accessory claims a distinct cell near its natural position in the side rail.
-    QList<Slot> cells; for (int i:accessories) cells.append(slotsOut[i]);
-    for (int i:accessories) {
-        QPointF anchor(.5,.5);
-        switch (items[i].role) {
-        case Hat: anchor={.55,.13}; break;
-        case Glasses: anchor={.85,.22}; break;
-        case Scarf: anchor={.22,.30}; break;
-        case Belt: anchor={.25,.52}; break;
-        case Bag: anchor={.72,.58}; break;
-        case Gloves: anchor={.84,.70}; break;
-        case Jewel: anchor={.30,.68}; break;
-        case Shoe: anchor={.48,.90}; break;
-        default: break;
+    for (int i=0;i<items.size();++i) order<<i;
+    std::stable_sort(order.begin(),order.end(),[&](int a,int b){return weight(items[a])>weight(items[b]);});
+    const Role lead=order.isEmpty() ? Other : items[order.first()].role;
+    const bool stillLife=lead>Top, fullLength=lead==LongCoat || lead==Dress;
+    mode=items.size()<2 ? "center" : stillLife ? "still life" : fullLength ? "layered" : "diagonal";
+    const double crowd=qMin(1.,std::sqrt(5./qMax(1,int(items.size()))));
+    QRegion occupied,protectedInk;
+    for (int rank=0;rank<order.size();++rank) {
+        const int i=order[rank]; const auto& p=items[i]; auto d=direction(p.role);
+        const bool thin=p.role==Jewel || p.role==Glasses || p.role==Belt || p.density<.24;
+        if (!rank) {
+            d.x=items.size()==1 ? .46 : stillLife ? .39 : fullLength ? .26 : .34;
+            d.y=stillLife ? .57 : fullLength ? .49 : .44;
+            d.span=stillLife ? 170 : fullLength ? 306 : 264;
+            d.tilt=fullLength ? -3 : -6;
         }
-        const QPointF target(side.x()+side.width()*anchor.x(),side.y()+side.height()*anchor.y());
-        auto distance=[&](const Slot& s){ return std::hypot((s.x+s.w/2-target.x())*area.width(),(s.y+s.h/2-target.y())*area.height()); };
-        const auto it=std::min_element(cells.begin(),cells.end(),[&](const Slot& a,const Slot& b){return distance(a)<distance(b);});
-        const double angle=slotsOut[i].angle; Slot cell=*it; cells.erase(it); cell.angle=angle;
-        if (accessories.size()==1 && body!=side) {
-            cell.h=qMin(cell.h,items[i].role==Scarf ? .64 : .42);
-            cell.y=qBound(0.,target.y()-cell.h/2,1.-cell.h);
+        if (p.card) d.tilt=0;
+        double best=1e30; QRegion bestInk; bool foundClear=false;
+        for (double shrink:{1.,.86,.73,.60,.46}) {
+            for (double offset:{0.,-7.,7.}) {
+                if (p.card && offset!=0) continue;
+                const double angle=d.tilt+offset;
+                QTransform turn; turn.rotate(angle);
+                const auto rotated=turn.mapRect(QRectF(QPointF(),p.size));
+                const double scale=qMin(d.span*crowd*shrink/qMax(p.size.width(),p.size.height()),
+                    qMin((area.width()-10)/rotated.width(),(area.height()-10)/rotated.height()));
+                const double w=rotated.width()*scale/area.width(),h=rotated.height()*scale/area.height();
+                QTransform tr; tr.rotate(angle); tr.scale(scale,scale); tr.translate(-p.size.width()/2.,-p.size.height()/2.);
+                const QRegion stamp=tr.map(p.ink); const int mass=qMax(1,inkArea(stamp));
+                // A spiral probes both sides of the anchor, not just a dedicated accessory rail.
+                for (int k=0;k<75;++k) {
+                    const double rad=.060*std::sqrt(k),phi=k*2.399963+rank*.71;
+                    const double x=qBound(w/2+.006,d.x+rad*std::cos(phi),1-w/2-.006);
+                    const double y=qBound(h/2+.009,d.y+rad*1.42*std::sin(phi),1-h/2-.009);
+                    const QRegion ink=stamp.translated(qRound(x*area.width()),qRound(y*area.height()));
+                    const int overlap=inkArea(ink & occupied), core=inkArea(ink & protectedInk);
+                    const bool clear=core==0 && (thin ? overlap==0 : overlap<=mass*.035);
+                    const double score=(clear ? 0. : 1000.)+180.*(overlap+5*core)/mass+
+                        std::hypot(x-d.x,(y-d.y)*.72)+(1-shrink)*.84+std::abs(offset)*.002;
+                    if (score<best) { best=score; result[i]={x-w/2,y-h/2,w,h,angle}; bestInk=ink; foundClear=clear; }
+                }
+            }
+            if (foundClear && best<(1-shrink+.13)*.84) break;
         }
-        slotsOut[i]=cell;
+        occupied|=bestInk;
+        const auto bounds=bestInk.boundingRect();
+        // Reserve the central silhouette; for jewellery and narrow straps reserve every strand.
+        protectedInk|=thin || p.card ? bestInk : bestInk.intersected(bounds.adjusted(bounds.width()/6,bounds.height()/7,-bounds.width()/6,-bounds.height()/7));
     }
-    return slotsOut;
+    return result;
 }
 class Piece final : public QGraphicsPixmapItem {
 public:
@@ -219,35 +259,32 @@ void EditorialFlatLay::setOutfit(const QStringList& ids,const QStringList& tags,
     QStringList names; QList<Profile> profiles; QList<Piece*> pieces;
     for (const auto& id : ids) {
         const auto* g=catalog_.find(id); const auto name=g?g->name:"缺件 · "+id;
-        auto src=g?catalog_.pixmap(*g,{640,640}):QPixmap();
-        const auto studioPix=g?catalog_.pixmap(*g,{156,186}):QPixmap();
+        auto src=g?catalog_.canvasPixmap(*g):QPixmap();
+        if (src.isNull()) src=missingTile(id);
+        const double ratio=src.devicePixelRatio();
         const Role role=g?roleOf(*g):Other;
         QRect crop=g && !catalog_.imagePath(*g).isEmpty() ? foreground(src,role) : QRect();
         const bool card=crop.isEmpty();
-        if (card && g) { src=catalog_.pixmap(*g,{640,640},true); crop=src.rect().adjusted(40,40,-40,-40); }
-        double ratio=1;
-        if (src.isNull() || studioPix.isNull()) src=missingTile(id);
-        else if(src.size()==QSize(640,640) && studioPix.size()==QSize(156,186))ratio=640./156.;
-        else if (src.width()>80 && studioPix.width()>18 && src.height()>80 && studioPix.height()>18) {
-            // Catalog adds 40px / 9px transparent margins to these two image sizes.
-            ratio=src.width()>src.height()?double(src.width()-80)/(studioPix.width()-18):double(src.height()-80)/(studioPix.height()-18);
-        }
+        const int padding=qRound(9*ratio);
+        if (card && g) crop=src.rect().adjusted(padding,padding,-padding,-padding);
+        // Piece crops in physical pixels. Convert its transform to logical units only at the journal boundary.
+        src.setDevicePixelRatio(1);
         names.append(name);
         auto* piece=new Piece(src,id,crop,card); piece->setToolTip(name); piece->setData(1,pieces.size()); piece->setData(2,ratio); sheet_->addItem(piece); pieces.append(piece);
-        profiles.append({role,piece->boundingRect().width()/piece->boundingRect().height(),card});
+        profiles.append(profileOf(role,piece->pixmap(),card));
     }
-    const auto placements=compose(profiles,mode_);
-    for (int i=0;i<pieces.size();++i) { pieces[i]->place(placements[i]); pieces[i]->setZValue(profiles[i].role<=Top ? 1 : 2); }
+    QList<int> order; const auto placements=compose(profiles,mode_,order);
+    for (int rank=0;rank<order.size();++rank) { const int i=order[rank]; pieces[i]->place(placements[i]); pieces[i]->setZValue(rank+1); }
     setAccessibleDescription(names.join(QStringLiteral("、"))); sheet_->setProperty("count",int(pieces.size())); sheet_->setProperty("mode",mode_); sheet_->update();
 }
 QList<JournalLayer> EditorialFlatLay::layers() const {
     if (sheet_->sceneRect()==studio) return savedLayers_;
-    QList<JournalLayer> result; result.resize(sheet_->items().size());
+    QList<JournalLayer> result;
     const double fit=studio.width()/page.width();
-    for(auto* item:sheet_->items()) {
+    for(auto* item:sheet_->items(Qt::AscendingOrder)) {
         const auto* piece=static_cast<Piece*>(item); const auto t=item->sceneTransform();
-        result[item->data(1).toInt()]={item->data(0).toString(),studio.center()+(piece->mapToScene(piece->fullCenter())-page.center())*fit,
-            std::hypot(t.m11(),t.m12())*item->data(2).toDouble()*fit,std::atan2(t.m12(),t.m11())*180/std::acos(-1.),item->zValue()};
+        result.append({item->data(0).toString(),studio.center()+(piece->mapToScene(piece->fullCenter())-page.center())*fit,
+            std::hypot(t.m11(),t.m12())*item->data(2).toDouble()*fit,std::atan2(t.m12(),t.m11())*180/std::acos(-1.),item->zValue()});
     }
     return result;
 }
@@ -256,9 +293,10 @@ void EditorialFlatLay::setLayers(const QList<JournalLayer>& layers) {
     QStringList names;
     for(const auto& l:layers) {
         const auto* g=catalog_.find(l.garmentId); if(!g)g=catalog_.findArchived(l.garmentId); const QString name=g?g->name:"缺件 · "+l.garmentId;
-        auto src=g?catalog_.pixmap(*g,{156,186}):QPixmap(); if(src.isNull())src=missingTile(l.garmentId);
+        auto src=g?catalog_.canvasPixmap(*g):QPixmap(); if(src.isNull())src=missingTile(l.garmentId);
+        const double ratio=src.devicePixelRatio(); src.setDevicePixelRatio(1);
         auto* piece=new Piece(src,l.garmentId); sheet_->addItem(piece); piece->setToolTip(name); names<<name;
-        QTransform t; t.translate(l.pos.x(),l.pos.y()); t.rotate(l.rotation); t.scale(l.scale,l.scale);
+        QTransform t; t.translate(l.pos.x(),l.pos.y()); t.rotate(l.rotation); t.scale(l.scale/ratio,l.scale/ratio);
         t.translate(-piece->fullCenter().x(),-piece->fullCenter().y()); piece->setTransform(t); piece->setZValue(l.z);
     }
     setAccessibleDescription(names.join("、")); sheet_->setProperty("count",int(layers.size())); sheet_->setProperty("mode",mode_);

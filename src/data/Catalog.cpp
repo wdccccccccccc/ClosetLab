@@ -1,5 +1,6 @@
 #include "Catalog.h"
 
+#include <QCache>
 #include <QCoreApplication>
 #include <QDebug>
 #include <QDir>
@@ -332,12 +333,15 @@ QString Catalog::imagePath(const Garment& g) const {
     return path == g.image && path.startsWith("images/") ? containedFile(catalogDir(),path) : QString();
 }
 
-QPixmap Catalog::pixmap(const Garment& g, QSize size, bool originalOnly) const {
-    if (size.isEmpty()) return {};
-    const auto path = imagePath(g);
-    QPixmap source;
+namespace {
+QByteArray fileDigest(const QString& path) {
+    QFile file(path);
+    QCryptographicHash hash(QCryptographicHash::Sha256);
+    return !path.isEmpty() && file.open(QIODevice::ReadOnly) && hash.addData(&file) ? hash.result().toHex() : QByteArray();
+}
+QString acceptedCut(const Garment& g, const QString& userRoot_, const QString& path, const QByteArray& canvasDigest = {}, QString* cutDigest = nullptr) {
     QString cut;
-    if (!originalOnly && QRegularExpression(QStringLiteral("^[A-Za-z0-9_{}-]+$")).match(g.id).hasMatch()) {
+    if (QRegularExpression(QStringLiteral("^[A-Za-z0-9_{}-]+$")).match(g.id).hasMatch()) {
         QDir root(userRoot_);
         QString prefix = "cutouts/v2/";
         if (g.source == Garment::Source::Example) {
@@ -355,23 +359,33 @@ QPixmap Catalog::pixmap(const Garment& g, QSize size, bool originalOnly) const {
             if (entry["id"] == g.id && entry["version"] == "v2" && entry["status"] == "accepted" && entry["rgbMatchesSource"].toBool() && hashFormat.match(digest).hasMatch() && hashFormat.match(outputDigest).hasMatch()) {
                 // pixmap() runs on the GUI thread. Avoid hashing a multi-MB unchanged photo on every repaint.
                 struct Signature { qint64 size; QDateTime modified; QByteArray hash; };
-                static QHash<QString, Signature> signatures;
+                static QCache<QString, Signature> signatures(256);
                 auto fingerprint = [](const QString& file) {
                     const QFileInfo fileInfo(file);
-                    auto it = signatures.constFind(file);
-                    if (it == signatures.cend() || it->size != fileInfo.size() || it->modified != fileInfo.lastModified()) {
-                        QFile input(file); QCryptographicHash hash(QCryptographicHash::Sha256);
-                        QByteArray value;
-                        if (input.open(QIODevice::ReadOnly) && hash.addData(&input)) value = hash.result().toHex();
-                        it = signatures.insert(file, {fileInfo.size(), fileInfo.lastModified(), value});
-                    }
-                    return it->hash;
+                    auto* sig = signatures.object(file);
+                    if (sig && sig->size == fileInfo.size() && sig->modified == fileInfo.lastModified()) return sig->hash;
+                    auto value = fileDigest(file);
+                    signatures.insert(file, new Signature{fileInfo.size(), fileInfo.lastModified(), value});
+                    return value;
                 };
                 const auto candidate = containedFile(root,prefix + g.id + '-' + digest + ".png");
-                if (!path.isEmpty() && !candidate.isEmpty() && fingerprint(path) == digest.toLatin1() && fingerprint(candidate) == outputDigest.toLatin1()) cut = candidate;
+                if (!path.isEmpty() && !candidate.isEmpty() && (canvasDigest.isEmpty() ? fingerprint(path) : canvasDigest) == digest.toLatin1() &&
+                    (canvasDigest.isEmpty() ? fingerprint(candidate) : fileDigest(candidate)) == outputDigest.toLatin1()) {
+                    cut = candidate;
+                    if (cutDigest) *cutDigest = outputDigest;
+                }
             }
         }
     }
+    return cut;
+}
+}
+
+QPixmap Catalog::pixmap(const Garment& g, QSize size, bool originalOnly) const {
+    if (size.isEmpty()) return {};
+    const auto path = imagePath(g);
+    QPixmap source;
+    const QString cut = originalOnly ? QString() : acceptedCut(g,userRoot_,path);
     const auto key = QStringLiteral("catalog:%1:%2:%3:%4:%5x%6").arg(path, cut).arg(QFileInfo(path).lastModified().toMSecsSinceEpoch()).arg(QFileInfo(cut).lastModified().toMSecsSinceEpoch()).arg(size.width()).arg(size.height());
     if (QPixmapCache::find(key, &source)) return source;
     auto read = [&](const QString& relative, QSize limit) {
@@ -406,4 +420,54 @@ QPixmap Catalog::pixmap(const Garment& g, QSize size, bool originalOnly) const {
     hanger << QPointF(0, -9) << QPointF(0, -5) << QPointF(-24, 10) << QPointF(24, 10) << QPointF(0, -5);
     p.drawPolyline(hanger);
     return placeholder;
+}
+
+QPixmap Catalog::canvasPixmap(const Garment& g) const {
+    const QSize logical(156,186);
+    const int padding = 9;
+    const auto path = imagePath(g);
+    const auto digest = fileDigest(path);
+    QString cutDigest;
+    const auto cut = digest.isEmpty() ? QString() : acceptedCut(g,userRoot_,path,digest,&cutDigest);
+    const auto key = QStringLiteral("canvas:%1:%2:%3:%4").arg(path,QString::fromLatin1(digest),cut,cutDigest);
+    static QCache<QString,QPixmap> cache(64*1024); // KiB, independent of thumbnail eviction.
+    if (auto* cached = cache.object(key)) return *cached;
+    QImage original = digest.isEmpty() ? QImage() : QImageReader(path).read();
+    if (original.isNull()) {
+        auto placeholder = pixmap(g,logical*6,true);
+        placeholder.setDevicePixelRatio(6);
+        return placeholder;
+    }
+    QImage image = original;
+    if (!cut.isEmpty()) {
+        QImageReader reader(cut);
+        if (reader.size() == original.size()) {
+            auto matte = reader.read();
+            if (!matte.isNull() && matte.hasAlphaChannel()) {
+                matte = matte.convertToFormat(QImage::Format_ARGB32);
+                original = original.convertToFormat(QImage::Format_ARGB32);
+                bool clear = false, opaque = false, matches = true;
+                for (int y=0; y<matte.height() && matches; ++y) {
+                    const auto* row = reinterpret_cast<const QRgb*>(matte.constScanLine(y));
+                    const auto* src = reinterpret_cast<const QRgb*>(original.constScanLine(y));
+                    for (int x=0; x<matte.width(); ++x) {
+                        clear |= qAlpha(row[x]) == 0;
+                        opaque |= qAlpha(row[x]) == 255;
+                        if (qAlpha(row[x]) && ((row[x]^src[x]) & 0xffffff)) { matches=false; break; }
+                    }
+                }
+                if (clear && opaque && matches) image = matte;
+            }
+        }
+    }
+    const QSize content = image.size().scaled(logical-QSize(2*padding,2*padding),Qt::KeepAspectRatio).expandedTo(QSize(1,1));
+    const int density = qBound(1,qMin(image.width()/content.width(),image.height()/content.height()),8);
+    QPixmap framed((content+QSize(2*padding,2*padding))*density);
+    framed.fill(Qt::transparent);
+    QPainter painter(&framed);
+    painter.drawImage(QPoint(padding*density,padding*density),image.scaled(content*density,Qt::IgnoreAspectRatio,Qt::SmoothTransformation));
+    painter.end();
+    framed.setDevicePixelRatio(density);
+    cache.insert(key,new QPixmap(framed),qMax(1,framed.width()*framed.height()*4/1024));
+    return framed;
 }

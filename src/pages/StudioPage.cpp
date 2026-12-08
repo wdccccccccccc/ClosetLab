@@ -160,7 +160,7 @@ StudioPage::StudioPage(const Catalog& catalog, QWidget* parent)
     scaleValue_ = label({}, "muted");
     scale_ = new QSlider(Qt::Horizontal);
     scale_->setObjectName("studioScale");
-    scale_->setRange(25, 200);
+    scale_->setRange(25, 300);
     right->addWidget(scaleValue_);
     right->addWidget(scale_);
     rotationValue_ = label({}, "muted");
@@ -340,8 +340,7 @@ void StudioPage::refreshLibrary() {
 }
 
 GarmentItem* StudioPage::addItem(const Garment& garment, const QPointF& center) {
-    const QSize size(156, 186);
-    const auto pix = catalog_.pixmap(garment, size);
+    const auto pix = catalog_.canvasPixmap(garment);
     auto* item = new GarmentItem(garment.id, pix);
     const auto existing = scene_->items(Qt::DescendingOrder);
     item->setZValue(existing.isEmpty() ? 0 : existing.first()->zValue() + 1);
