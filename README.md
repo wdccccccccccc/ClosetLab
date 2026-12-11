@@ -25,7 +25,11 @@ ClosetLab 使用 C++17 和 Qt 6 Widgets 开发，面向 Windows x64。衣物照�
 
 ## 版本与下载
 
-在 [GitHub Releases](https://github.com/wdccccccccccc/ClosetLab/releases) 查看版本说明与附件。使用 Windows 压缩包时，先完整解压到一个文件夹，再双击 `ClosetLab.exe`。请将 `resources`、Qt 插件和 DLL 保留在解压目录中。GitHub 自动提供的 **Source code** 压缩包用于自行构建。
+[下载 ClosetLab v0.1.0（Windows x64）](https://github.com/wdccccccccccc/ClosetLab/releases/download/v0.1.0/ClosetLab-v0.1.0-windows-x64.zip) · [查看版本说明和 SHA-256](https://github.com/wdccccccccccc/ClosetLab/releases/tag/v0.1.0)
+
+完整解压 ZIP 后，双击 `ClosetLab.exe`。压缩包附带 Qt 和 Visual C++ 运行库，请保留解压后的目录结构。GitHub 的 **Source code** 附件供自行构建使用。
+
+这个公开版本有 75 张目录引用的商品图未随包提供，部分示例单品会缺图。你可以导入自己的衣物照片体验搭配功能。穿搭灵感图库初始为空。
 
 ## 从源码构建
 
