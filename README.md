@@ -1,51 +1,65 @@
-# ClosetLab · 本地衣橱与穿搭手记
+# ClosetLab · 个人数字衣橱
 
-ClosetLab 是一个 C++17 / Qt 6 Widgets 桌面应用。内置搭配用于浏览和创作，个人衣物保存在本机，不需要账号、数据库服务或联网。
+早上出门前，看看今天的气温，从自己的衣橱里挑一套适合通勤或上课的搭配。ClosetLab 会给出整套穿搭供你比较。你可以挑一件首饰、在画布上试试不同的组合，也可以把满意的一套收进作品集，留到下次直接使用。
 
-## 构建与启动（Windows x64）
+ClosetLab 使用 C++17 和 Qt 6 Widgets 开发，面向 Windows x64。衣物照片、搭配作品和日历记录都保存在本机。
 
-需要 Visual Studio 2022 的 C++ 桌面工作负载、CMake ≥ 3.21 和匹配的 MSVC x64 Qt 6 Kit（含 Widgets；构建验收工具还需 Qt Test）。在工程根目录打开 PowerShell，按实际安装位置修改 `$qt`。以下命令仅修改当前终端的 PATH。
+[查看版本与下载](https://github.com/wdccccccccccc/ClosetLab/releases) · [从源码构建](#从源码构建) · [反馈问题](https://github.com/wdccccccccccc/ClosetLab/issues)
 
-```powershell
-$qt = "$env:USERPROFILE\.local\share\Qt\6.8.3\msvc2022_64"
-$env:Path = "$qt\bin;$env:Path"
-cmake -S . -B build-phase2 -G 'Visual Studio 17 2022' -A x64 "-DCMAKE_PREFIX_PATH=$qt" -DCLOSETLAB_BUILD_ACCEPTANCE=ON
-cmake --build build-phase2 --config Debug
-cmake --build build-phase2 --config Release
-& .\build-phase2\Debug\ClosetLab.exe
-```
+## 第一次使用
 
-如需启动 Release，将最后一行的 `Debug` 换为 `Release`。打包时使用该 Kit 的 `windeployqt --release` 部署 Release EXE，并保留 EXE 同级的 `resources/catalog/`。MinGW 和 MSVC 的 Qt Kit 不能混用。
+1. 打开 **今日穿搭**，选择城市获取天气，或手动填写天气条件。按当天的场景浏览几套搭配，选好衣服后再挑配饰。
+2. 想换一件上衣或调整搭配图时，进入 **工作室**。把单品放到画布上，拖动、缩放或旋转，直到满意为止。
+3. 把搭配保存到 **个人风格** 的作品集，或安排到 **穿搭日历** 的某一天。下次打开同一套穿搭，可以继续编辑。
 
-## 数据保存在哪里？
+## 六个页面能做什么
 
-| 数据 | 位置与用途 |
+| 页面 | 可以完成的事 |
 | --- | --- |
-| 内置单品、图片和搭配 | 从 EXE 同级的 `resources/catalog/catalog.json` 和 `resources/catalog/images/` 读取。要调整示例库，编辑源码中的资源后重新构建。 |
-| 新增个人单品 | 写入 Qt 的 `AppLocalDataLocation`（Windows 通常为 `%LOCALAPPDATA%\ClosetLab`）下的 `wardrobe.json`。个人衣物与内置目录分开，重启时重新读取。 |
-| 用户选择的衣物图片 | 转为 PNG，保存在个人数据目录的 `imports/` 下。备份或迁移衣橱时，同时复制 `wardrobe.json` 和 `imports/`。 |
+| 今日穿搭 | 根据天气、场景和当前衣橱推荐整套衣服，切换候选，查看平铺效果，自主选择首饰。 |
+| 我的衣橱 | 导入衣物图片，录入类别、品牌等资料，通过搜索和筛选找到单品。内置示例可用于初次体验。 |
+| 搭配工作室 | 在多标签画布上试搭多套方案，调整单品的位置、大小、角度和前后顺序，保存后可再次编辑。 |
+| 穿搭日历 | 把搭配安排到指定日期，查看当天的穿搭和日记，从日期详情返回工作室修改。 |
+| 个人风格 | 浏览已保存的搭配作品，回顾衣橱的颜色和品牌分布，查看哪些单品经常出现在自己的作品里。 |
+| 穿搭灵感 | 浏览和收藏已收录的参考造型，查看造型说明和单品拆解。公开版的参考图库初始为空，开发者本地的品牌研究照片不随仓库分发。 |
 
-## 五个页面
+## 版本与下载
 
-- **今日**：浏览内置搭配的平铺图、单品与搭配思路，换一套或送到创作画布继续编辑。天气不是实时数据。
-- **衣橱**：搜索及筛选单品，按分类添加个人衣物，可附本地图片。包袋、配饰分别有子类别。
-- **创作**：从素材列表添加衣物，在画布中选择、拖动、缩放、旋转或删除。衣橱 JSON 保存的是单品记录，不是画布工程。
-- **日历**：按日期浏览已收录的搭配、安排计划。计划与实际穿着记录应分别理解。
-- **风格**：查看目录中的色彩、标签与搭配信息；示例搭配不能代表个人的实际穿着频率。
+在 [GitHub Releases](https://github.com/wdccccccccccc/ClosetLab/releases) 查看版本说明与附件。使用 Windows 压缩包时，先完整解压到一个文件夹，再双击 `ClosetLab.exe`。请将 `resources`、Qt 插件和 DLL 保留在解压目录中。GitHub 自动提供的 **Source code** 压缩包用于自行构建。
 
-`src/data/` 负责目录读写；`src/pages/` 实现五个页面；`src/widgets/` 包含导航、平铺图及可编辑画布单品。主程序与验收工具共享 `resources/styles/main.qss`，字体从系统已安装的字族回退，无需下载字体。
+## 从源码构建
 
-## 验收
-
-在可显示窗口的 Windows 桌面会话中，沿用上面的 Qt 环境和构建目录。输出目录是参数，不依赖 EXE 的当前工作目录；两个配置分别保存截图，以免互相覆盖。
+在 Windows x64 上准备 Visual Studio 2022（勾选「使用 C++ 的桌面开发」）、CMake 3.21 或更高版本、Python 3，以及匹配的 Qt 6 **MSVC x64** 套件（Widgets、Network）。以下命令在 PowerShell 中执行，按安装位置调整 `$qt`。
 
 ```powershell
-foreach ($cfg in 'Debug','Release') {
-    & ".\build-phase2\$cfg\asset_acceptance.exe" ".\screenshots\acceptance\$cfg"
-    if ($LASTEXITCODE -ne 0) { throw "$cfg 验收失败（退出码 $LASTEXITCODE）" }
-}
+git clone https://github.com/wdccccccccccc/ClosetLab.git
+cd ClosetLab
+$qt = 'C:\Qt\6.8.3\msvc2022_64'
+$env:Path = "$qt\bin;$env:Path"
+cmake -S . -B build -G 'Visual Studio 17 2022' -A x64 "-DCMAKE_PREFIX_PATH=$qt"
+cmake --build build --config Release
+& .\build\Release\ClosetLab.exe
 ```
 
-工具覆盖 1100×720 与 1440×900 两种窗口尺寸、页面导航、搭配切换、衣橱筛选和创作画布交互。只检查本机 Qt 图像编解码支持时，可运行 `& .\build-phase2\Debug\asset_acceptance.exe --probe-only`；此模式不是页面验收。
+构建步骤会复制应用所需的目录和公开素材。开发时若安装了 Qt Test，还可以构建并运行桌面验收工具。它会在指定目录生成界面截图，需在能显示窗口的桌面会话中运行。
 
-建议人工补验：添加一件带图的包袋，关闭并重启后核对名称、子类别与图片；检查两种尺寸下的标题换行、按钮可达性及页面截图。构建命令和检查项不是通过记录；以对应配置的退出码、实际日志和截图为准。
+```powershell
+cmake -S . -B build -DCLOSETLAB_BUILD_ACCEPTANCE=ON
+cmake --build build --config Release --target asset_acceptance
+& .\build\Release\asset_acceptance.exe .\screenshots\acceptance\Release
+```
+
+## 本地数据与天气
+
+| 想保留的内容 | 备份时要找的内容 |
+| --- | --- |
+| 自己添加的衣物和照片 | 应用的本地数据目录中的 `wardrobe.json` 和 `imports/`，两者一起备份。 |
+| 搭配作品、画布布局和日期安排 | 应用数据目录中的 `calendar-journal.json`。恢复作品时也要保留其中引用的个人衣物。 |
+
+天气查询会把所选地点的坐标发送给 [Open-Meteo](https://open-meteo.com/)。网络不可用时，可使用界面标明的近期缓存，或手动设置天气。整理衣橱和编辑画布均可离线进行。
+
+## 源码导航
+
+- [src/pages](src/pages) 包含六个页面，页面导航与跨页编辑在 [MainWindow.cpp](src/MainWindow.cpp) 中连接。
+- [src/data](src/data) 负责衣橱目录、作品存储、天气和灵感资料，[src/widgets](src/widgets) 包含搭配平铺与画布图层。
+- [resources](resources) 保存随项目提供的示例、界面样式与城市资料，[tests](tests) 包含桌面验收与专项测试。
